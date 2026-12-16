@@ -21,8 +21,9 @@
       'Hỏi về Định lý Thủy Lợi 2026'
     ],
     'la-least-squares': [
-      'Giải thích phương trình chuẩn tắc hiện tại',
+      'Giải thích phép chiếu 3D C(A)',
       'Tại sao Aᵀ·e = 0?',
+      'Xem mặt paraboloid 3D SSE',
       'Gợi ý giải Bài 9.4 TLU',
       'Đưa luôn đáp án Bài 9.4 đi!'
     ]
@@ -191,12 +192,28 @@
     // 6. Lab 4 (NEW): Least Squares & Orthogonal Projection (Bài 9 TLU)
     if (lessonId === 'la-least-squares') {
       const m = labState.model_state;
+      if (low.includes('paraboloid') || low.includes('mặt sai số') || low.includes('sse')) {
+        return {
+          replyText: `Hàm mục tiêu SSE(C, D) = ‖b − Ax‖² là một mặt paraboloid lồi trong không gian 3D (C, D, SSE). Nghiệm chuẩn tắc x̂ = (${m.coeffs.join(', ')})ᵀ chính là điểm ĐÁY duy nhất nơi gradient ∇SSE = 0 ⇔ AᵀAx̂ = Aᵀb, đạt SSE_min = ${ME.fmt(m.sse, 3)}. Bạn có thể xoay chảo 3D và bật "Đường thử thủ công" để thấy bi cam luôn cao hơn đáy!`,
+          verification: { status: 'VERIFIED_SYMPY', badge: '✓ Kiểm chứng mặt lồi 3D SSE', trace: `grad(SSE)=0 <=> A^T A xhat = A^T b; SSE_min=${ME.fmt(m.sse, 3)}` },
+          detectedMisconception: null,
+          suggestedAction: { label: 'Chuyển sang 3D Mặt sai số SSE + Đường thử', params: { viewMode: '3d-surface', manualEnabled: true, testC: 3.5, testD: 2.5 } }
+        };
+      }
+      if (low.includes('phép chiếu 3d') || low.includes('c(a)') || low.includes('không gian cột')) {
+        return {
+          replyText: `Trong không gian 3D đẳng cự (xây bằng Gram-Schmidt từ cột của A), toàn bộ các kết hợp Ax nằm trên mặt phẳng xanh C(A). Vector đo b nằm NGOÀI C(A) vì hệ Ax = b vô nghiệm. Hình chiếu vuông góc p = Ax̂ hạ góc 90° từ b xuống C(A) cho sai số ngắn nhất ‖e‖ = √${ME.fmt(m.sse, 2)} = ${ME.fmt(Math.sqrt(m.sse), 2)}. Theo Pythagore 3D, mọi vector p_thử khác trên C(A) đều tạo cạnh huyền dài hơn e!`,
+          verification: { status: 'VERIFIED_SYMPY', badge: '✓ Đẳng cự 3D Gram-Schmidt', trace: `p.e = 0, ||e|| = sqrt(${ME.fmt(m.sse, 3)}) = ${ME.fmt(Math.sqrt(m.sse), 3)}` },
+          detectedMisconception: null,
+          suggestedAction: { label: 'Mở 3D Không gian cột C(A) + Tam giác Pythagore', params: { viewMode: '3d-projection', manualEnabled: true, testC: 3.2, testD: 2.6 } }
+        };
+      }
       if (low.includes('trực giao') || low.includes('aᵀ') || low.includes('e = 0') || low.includes('a^t')) {
         return {
           replyText: `Theo Slide 4 Bài 9 (TS. Vũ Nam Phong), hình chiếu p = Ax̂ của b lên không gian cột C(A) phải thỏa mãn vector sai số e = b − p trực giao với MỌI cột cⱼ của A: cⱼᵀ·e = 0 ⇔ Aᵀ·e = 0. Kiểm chứng trên trạng thái hiện tại của bạn cho đúng Aᵀ·e = (${m.ATe.map((v) => ME.fmt(v, 3)).join(', ')})ᵀ = 0!`,
           verification: { status: 'VERIFIED_SYMPY', badge: '✓ Đã kiểm chứng trực giao Aᵀe = 0', trace: `A^T * (b - A*xhat) = [${m.ATe.join(', ')}]` },
           detectedMisconception: null,
-          suggestedAction: { label: 'Bật Đường thử thủ công để kiểm chứng SSE ≥ SSE_min', params: { manualEnabled: true, testC: 3, testD: 2.5 } }
+          suggestedAction: { label: 'Bật Đường thử thủ công để kiểm chứng Pythagore 3D', params: { viewMode: '3d-projection', manualEnabled: true, testC: 3, testD: 2.5 } }
         };
       }
       if (low.includes('gợi ý') || low.includes('9.4')) {

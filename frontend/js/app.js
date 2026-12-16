@@ -3,7 +3,30 @@
   const ME = MM.MathEngine;
   const CUR = MM.Curriculum;
   const REN = MM.Renderers;
+  const E3D = MM.Engine3D;
+  const REN3D = MM.LabRenderers3D;
   const TUT = MM.TutorEngine;
+
+  const VIEW_MODES = {
+    'calc-derivative': [
+      { id: '3d-surface', label: '3D Mặt cong & Tiếp diện' },
+      { id: '2d', label: '2D Đồ thị phẳng' }
+    ],
+    'calc-riemann': [
+      { id: '3d-prisms', label: '3D Khối Riemann' },
+      { id: '3d-revolution', label: '3D Khối tròn xoay' },
+      { id: '2d', label: '2D Hình chữ nhật' }
+    ],
+    'la-linear-transform-2d': [
+      { id: '3d-space', label: '3D Không gian ℝ³' },
+      { id: '2d', label: '2D Mặt phẳng ℝ²' }
+    ],
+    'la-least-squares': [
+      { id: '3d-projection', label: '3D Không gian cột C(A)' },
+      { id: '3d-surface', label: '3D Mặt sai số SSE' },
+      { id: '2d', label: '2D Dữ liệu (Kéo điểm)' }
+    ]
+  };
 
   const STORAGE_KEY = 'mathmotion-ai-v2-tiqi';
 
@@ -63,19 +86,37 @@
     searchQuery: '',
     sidebarCollapsed: false,
 
-    // Hero Sandbox
+    // Hero Sandbox (Defaults to Live Interactive 3D)
     heroPreviewId: 'calc-derivative',
+    heroDim: '3d',
+    heroCam: E3D.createCamera({ yaw: 0.74, pitch: 0.4, dist: 8.5 }),
     heroPlaying: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     heroSpeed: 1,
     heroPhase: 0,
     heroRaf: 0,
     heroLastTs: 0,
 
+    // Per-Lab Active View Mode (Defaults to True 3D!) & Persistent 3D Cameras
+    labViewMode: {
+      'calc-derivative': '3d-surface',
+      'calc-riemann': '3d-prisms',
+      'la-linear-transform-2d': '3d-space',
+      'la-least-squares': '3d-projection'
+    },
+    labCams: {
+      'calc-derivative': E3D.createCamera({ yaw: 0.72, pitch: 0.44, dist: 9.2, target: [0, 0, 0.15] }),
+      'calc-riemann': E3D.createCamera({ yaw: 0.68, pitch: 0.4, dist: 8.8, target: [0, 0, 0.2] }),
+      'la-linear-transform-2d': E3D.createCamera({ yaw: 0.74, pitch: 0.36, dist: 10.6, target: [0.6, 0.5, 0.4] }),
+      'la-least-squares': E3D.createCamera({ yaw: -0.92, pitch: 0.34, dist: 9.0, target: [0.55, 0.15, 0.25] })
+    },
+    spinRaf: 0,
+    spinLastTs: 0,
+
     // Live parameters for all 4 Labs
     labParams: {
       'calc-derivative': { funcId: 'x2', x0: 3, h: 1 },
       'calc-riemann': { modeId: 'x2_pos', n: 6, rule: 'left' },
-      'la-linear-transform-2d': { matrix: [2, 1, 0, 3], t: 1, probeVec: [1, 2] },
+      'la-linear-transform-2d': { matrix: [2, 1, 0, 3], zScale: 1.2, t: 1, probeVec: [1, 2], probeZ: 1 },
       'la-least-squares': {
         presetId: 'tlu_94',
         points: clonePts(ME.LEAST_SQUARES_PRESETS.tlu_94.points),
@@ -209,48 +250,69 @@
     $('wb-sidebar')?.classList.remove('drawer-open');
 
     if (route === 'home') {
+      stopCamSpin();
       renderHomePrimers();
       renderHomeRoadmap();
       startHeroLoop();
     } else {
       stopHeroLoop();
     }
-    if (route === 'library') renderLibrary();
+    if (route === 'library') { stopCamSpin(); renderLibrary(); }
     if (route === 'lab') openLabView(runtime.activeLabId);
-    if (route === 'dashboard') renderDashboard();
-    if (route === 'admin') renderAdmin();
+    if (route === 'dashboard') { stopCamSpin(); renderDashboard(); }
+    if (route === 'admin') { stopCamSpin(); renderAdmin(); }
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  /* ==================== VIEW A: HOME (HERO SANDBOX + PRIMERS + TLU ROADMAP) ==================== */
+  /* ==================== VIEW A: HOME (HERO SANDBOX 3D/2D + PRIMERS + TLU ROADMAP) ==================== */
   function renderHeroPreviewFrame() {
-    const wrap = $('hero-preview-canvas');
+    const canvas3d = $('hero-canvas-3d');
+    const svg2d = $('hero-svg-2d');
     const readout = $('hero-preview-readout');
-    if (!wrap || !readout) return;
+    if (!canvas3d || !svg2d || !readout) return;
+
+    const is3d = runtime.heroDim === '3d';
+    canvas3d.hidden = !is3d;
+    svg2d.hidden = is3d;
 
     const wave = 0.5 - 0.5 * Math.cos(runtime.heroPhase * Math.PI * 2);
+    const cw = Math.max(300, canvas3d.parentElement?.clientWidth ? canvas3d.parentElement.clientWidth - 24 : 520);
+    const ch = Math.round((cw * 310) / 540);
 
     if (runtime.heroPreviewId === 'calc-derivative') {
       const h = Math.max(0.01, 1.0 - 0.99 * wave);
       const st = ME.computeDerivativeState('x2', 3, h);
-      wrap.innerHTML = REN.renderDerivativeSVG(st, { compact: true, uid: 'hero1' });
-      readout.textContent = `h = ${ME.fmt(st.h, 2)} · Δy/Δx = ${ME.fmt(st.secantSlope, 2)} → 6`;
+      if (is3d) REN3D.renderDerivative3D(canvas3d, st, runtime.heroCam, { compact: true, width: cw, height: ch });
+      else svg2d.innerHTML = REN.renderDerivativeSVG(st, { compact: true, uid: 'hero1' });
+      readout.textContent = `h = ${ME.fmt(st.h, 2)} · Δz/Δx = ${ME.fmt(st.secantSlope, 2)} → 6`;
     } else if (runtime.heroPreviewId === 'calc-riemann') {
       const n = Math.round(3 + 33 * wave);
       const st = ME.computeRiemannState('x2_pos', n, 'mid');
-      wrap.innerHTML = REN.renderRiemannSVG(st, { compact: true, uid: 'hero2' });
+      if (is3d) REN3D.renderRiemann3D(canvas3d, st, runtime.heroCam, { compact: true, subMode: 'prisms', width: cw, height: ch });
+      else svg2d.innerHTML = REN.renderRiemannSVG(st, { compact: true, uid: 'hero2' });
       readout.textContent = `n = ${st.n} · Mₙ = ${ME.fmt(st.signedSum, 3)} → 9`;
     } else if (runtime.heroPreviewId === 'la-linear-transform-2d') {
-      const st = ME.computeMatrixState([2, 1, 0, 3], wave, [1, 1]);
-      wrap.innerHTML = REN.renderMatrixSVG(st, { compact: true, uid: 'hero3' });
-      readout.textContent = `t = ${ME.fmt(wave, 2)} · det = 6 · A·v = (3,3)`;
+      if (is3d) {
+        const st3 = ME.computeMatrix3DState([2, 1, 0, 3], 1.2, wave, [1, 1, 1]);
+        REN3D.renderMatrix3D(canvas3d, st3, runtime.heroCam, { compact: true, width: cw, height: ch });
+        readout.textContent = `t = ${ME.fmt(wave, 2)} · det(A₃) = 7.2 · ℝ³`;
+      } else {
+        const st = ME.computeMatrixState([2, 1, 0, 3], wave, [1, 1]);
+        svg2d.innerHTML = REN.renderMatrixSVG(st, { compact: true, uid: 'hero3' });
+        readout.textContent = `t = ${ME.fmt(wave, 2)} · det = 6 · A·v = (3,3)`;
+      }
     } else {
       const tc = 4.0 - 3.0 * wave;
       const td = 2.0 + 2.0 * wave;
       const st = ME.computeLeastSquaresState('tlu_94', ME.LEAST_SQUARES_PRESETS.tlu_94.points, 1, true, tc, td);
-      wrap.innerHTML = REN.renderLeastSquaresSVG(st, { compact: true, uid: 'hero4' });
-      readout.textContent = `SSE thử = ${ME.fmt(st.manualSSE, 1)} → SSE min = 44`;
+      if (is3d) {
+        REN3D.renderLeastSquares3D(canvas3d, st, runtime.heroCam, { compact: true, subMode: 'projection', width: cw, height: ch });
+        readout.textContent = `3D C(A): ‖e_thử‖²=${ME.fmt(st.manualSSE, 1)} → 44`;
+      } else {
+        svg2d.innerHTML = REN.renderLeastSquaresSVG(st, { compact: true, uid: 'hero4' });
+        readout.textContent = `SSE thử = ${ME.fmt(st.manualSSE, 1)} → SSE min = 44`;
+      }
     }
   }
 
@@ -260,6 +322,9 @@
     const dt = Math.min(0.08, (ts - runtime.heroLastTs) / 1000);
     runtime.heroLastTs = ts;
     runtime.heroPhase = (runtime.heroPhase + dt * 0.14 * runtime.heroSpeed) % 1;
+    if (runtime.heroDim === '3d') {
+      runtime.heroCam.yaw += dt * 0.22 * runtime.heroSpeed;
+    }
     renderHeroPreviewFrame();
     runtime.heroRaf = requestAnimationFrame(heroTick);
   }
@@ -452,6 +517,7 @@
     return {
       lesson_id: lesson.id,
       tlu_reference: lesson.tluRef,
+      view_mode: runtime.labViewMode[lesson.id] || '2d',
       step_index: prog.currentStep + 1,
       step_goal: step.title,
       role: appData.role,
@@ -477,11 +543,102 @@
     }
 
     renderSyllabusSidebar();
+    renderStageModeBar();
     renderLabControlsShell();
     renderLabStep();
     renderLabVisuals();
     renderTutorQuickPrompts();
     renderTutorMessages();
+  }
+
+  /* ==================== 3D / 2D VIEW MODE & CAMERA CONTROLS ==================== */
+  function isLab3DActive(labId = runtime.activeLabId) {
+    return (runtime.labViewMode[labId] || '2d') !== '2d';
+  }
+
+  function renderStageModeBar() {
+    const id = runtime.activeLabId;
+    const modes = VIEW_MODES[id] || [];
+    const active = runtime.labViewMode[id] || modes[0]?.id || '2d';
+    const wrap = $('stage-view-modes');
+    if (wrap) {
+      wrap.innerHTML = modes
+        .map(
+          (m) =>
+            `<button class="mode-pill ${m.id === active ? 'active' : ''}" data-view-mode="${m.id}" role="tab" aria-selected="${m.id === active}" type="button">${m.label}</button>`
+        )
+        .join('');
+      wrap.querySelectorAll('[data-view-mode]').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          runtime.labViewMode[id] = btn.dataset.viewMode;
+          if (!isLab3DActive(id)) stopCamSpin();
+          renderStageModeBar();
+          renderLabControlsShell();
+          renderLabVisuals();
+        })
+      );
+    }
+    const camBar = $('cam-3d-controls');
+    if (camBar) camBar.hidden = !isLab3DActive(id);
+    const spinBtn = $('btn-cam-spin');
+    if (spinBtn) spinBtn.classList.toggle('active', Boolean(runtime.labCams[id]?.autoSpin));
+  }
+
+  function stopCamSpin() {
+    cancelAnimationFrame(runtime.spinRaf);
+    runtime.spinRaf = 0;
+    Object.values(runtime.labCams).forEach((c) => { c.autoSpin = false; });
+    if ($('btn-cam-spin')) $('btn-cam-spin').classList.remove('active');
+  }
+
+  function camSpinTick(ts) {
+    const cam = runtime.labCams[runtime.activeLabId];
+    if (!cam || !cam.autoSpin || runtime.route !== 'lab' || !isLab3DActive()) {
+      runtime.spinRaf = 0;
+      return;
+    }
+    if (!runtime.spinLastTs) runtime.spinLastTs = ts;
+    const dt = Math.min(0.08, (ts - runtime.spinLastTs) / 1000);
+    runtime.spinLastTs = ts;
+    cam.yaw += dt * 0.55;
+    renderLabVisuals();
+    runtime.spinRaf = requestAnimationFrame(camSpinTick);
+  }
+
+  function toggleCamSpin() {
+    const cam = runtime.labCams[runtime.activeLabId];
+    if (!cam || !isLab3DActive()) return;
+    cam.autoSpin = !cam.autoSpin;
+    if ($('btn-cam-spin')) $('btn-cam-spin').classList.toggle('active', cam.autoSpin);
+    if (cam.autoSpin) {
+      runtime.spinLastTs = 0;
+      cancelAnimationFrame(runtime.spinRaf);
+      runtime.spinRaf = requestAnimationFrame(camSpinTick);
+    } else {
+      cancelAnimationFrame(runtime.spinRaf);
+      runtime.spinRaf = 0;
+    }
+  }
+
+  function applyCamPreset(preset) {
+    const cam = runtime.labCams[runtime.activeLabId];
+    if (!cam) return;
+    if (preset === 'iso') {
+      cam.yaw = cam.baseYaw;
+      cam.pitch = cam.basePitch;
+      cam.dist = cam.baseDist;
+    } else if (preset === 'top') {
+      cam.yaw = 0.01;
+      cam.pitch = 1.38;
+    } else if (preset === 'front') {
+      cam.yaw = Math.PI * 0.5;
+      cam.pitch = 0.12;
+    } else if (preset === 'zoom-in') {
+      cam.dist = Math.max(3.8, cam.dist * 0.85);
+    } else if (preset === 'zoom-out') {
+      cam.dist = Math.min(16, cam.dist * 1.18);
+    }
+    renderLabVisuals();
   }
 
   function renderLabControlsShell() {
@@ -550,6 +707,7 @@
         <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Ảnh A·v</span>
       `;
       const [a, b, c, d] = p.matrix;
+      const in3d = isLab3DActive('la-linear-transform-2d');
       controlsEl.innerHTML = `
         <div class="slider-row">
           <div class="slider-head"><label for="ctrl-t">Tiến trình biến đổi t (I → A)</label><output id="out-t">${ME.fmt(p.t, 2)}</output></div>
@@ -561,6 +719,16 @@
           <div class="param-box"><div class="slider-head"><label for="mat-c">c (2,1)</label><output id="out-mc">${ME.fmt(c, 1)}</output></div><input id="mat-c" data-mat-idx="2" type="range" min="-3" max="3" step="0.5" value="${c}" /></div>
           <div class="param-box"><div class="slider-head"><label for="mat-d">d (2,2)</label><output id="out-md">${ME.fmt(d, 1)}</output></div><input id="mat-d" data-mat-idx="3" type="range" min="-3" max="3" step="0.5" value="${d}" /></div>
         </div>
+        ${
+          in3d
+            ? `
+            <div class="slider-row" style="margin-top:10px;">
+              <div class="slider-head"><label for="ctrl-zscale">Hệ số trục Oz (s_z — kéo về 0 để ép khối 3D thành phẳng!)</label><output id="out-zscale">${ME.fmt(p.zScale, 1)}</output></div>
+              <input id="ctrl-zscale" type="range" min="-1.5" max="2" step="0.1" value="${p.zScale}" />
+            </div>
+            `
+            : ''
+        }
       `;
     } else {
       // Lab 4: Least Squares
@@ -698,6 +866,13 @@
           renderLabVisuals();
         })
       );
+      $('ctrl-zscale')?.addEventListener('input', (e) => {
+        stopLabPlayback();
+        p.zScale = Number(e.target.value);
+        p.t = 1;
+        bump();
+        renderLabVisuals();
+      });
     } else {
       document.querySelectorAll('[data-ls-preset]').forEach((btn) =>
         btn.addEventListener('click', () => {
@@ -750,12 +925,40 @@
   function renderLabVisuals() {
     const id = runtime.activeLabId;
     const st = getCurrentComputedState();
-    const svgWrap = $('lab-svg-container');
+    const viewMode = runtime.labViewMode[id] || '2d';
+    const is3d = viewMode !== '2d';
+    const canvas3d = $('lab-canvas-3d');
+    const svg2d = $('lab-svg-2d');
+    const legendEl = $('lab-legend');
     const tel = $('lab-telemetry');
 
+    if (canvas3d) canvas3d.hidden = !is3d;
+    if (svg2d) svg2d.hidden = is3d;
+
+    const cw = Math.max(320, canvas3d?.parentElement?.clientWidth ? canvas3d.parentElement.clientWidth - 28 : 740);
+    const ch = Math.round((cw * 405) / 740);
+    const cam = runtime.labCams[id];
+
     if (id === 'calc-derivative') {
-      $('stage-model-title').textContent = `${st.funcLabel} tại x₀ = ${ME.fmt(st.x0, 1)}`;
-      svgWrap.innerHTML = REN.renderDerivativeSVG(st, { compact: false, uid: 'lab1' });
+      $('stage-model-title').textContent = is3d
+        ? `3D Mặt cong & Tiếp diện · ${st.funcLabel} tại x₀ = ${ME.fmt(st.x0, 1)}`
+        : `${st.funcLabel} tại x₀ = ${ME.fmt(st.x0, 1)}`;
+      if (is3d) {
+        REN3D.renderDerivative3D(canvas3d, st, cam, { compact: false, width: cw, height: ch });
+        legendEl.innerHTML = `
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--teal)"></i>Mặt cong 3D z = F(x,y)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--heading)"></i>Lát cắt y = 0</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Cát tuyến 3D AB</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--blue)"></i>Mặt phẳng tiếp xúc tại A</span>
+        `;
+      } else {
+        svg2d.innerHTML = REN.renderDerivativeSVG(st, { compact: false, uid: 'lab1' });
+        legendEl.innerHTML = `
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--heading)"></i>Đồ thị f(x)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Cát tuyến AB</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--blue)"></i>Tiếp tuyến chuẩn tại x₀</span>
+        `;
+      }
       if ($('out-h')) $('out-h').textContent = ME.fmt(st.h, 2);
       if ($('out-x0')) $('out-x0').textContent = ME.fmt(st.x0, 1);
       tel.innerHTML =
@@ -764,42 +967,129 @@
         metricRow('Độ dốc cát tuyến Δy/Δx', ME.fmt(st.secantSlope, 3), 'highlight') +
         metricRow('Đạo hàm chuẩn f′(x₀)', ME.fmt(st.exactSlope, 2));
     } else if (id === 'calc-riemann') {
-      $('stage-model-title').textContent = st.modeLabel;
-      svgWrap.innerHTML = REN.renderRiemannSVG(st, { compact: false, uid: 'lab2' });
+      const subMode = viewMode === '3d-revolution' ? 'revolution' : 'prisms';
+      $('stage-model-title').textContent =
+        viewMode === '3d-revolution'
+          ? `3D Khối tròn xoay quanh Ox · ${st.modeLabel}`
+          : is3d
+            ? `3D Khối thể tích Riemann · ${st.modeLabel}`
+            : st.modeLabel;
+      if (is3d) {
+        REN3D.renderRiemann3D(canvas3d, st, cam, { compact: false, subMode, width: cw, height: ch });
+        legendEl.innerHTML =
+          subMode === 'revolution'
+            ? `
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--teal)"></i>Đĩa trụ 3D bán kính Rᵢ = |f(xᵢ*)|</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--heading)"></i>Đường sinh y = f(x)</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Phần đổi dấu f(x) &lt; 0</span>
+            `
+            : `
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--teal)"></i>Khối dương f(x) &gt; 0 (trên mặt z=0)</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Khối âm f(x) &lt; 0 (dưới mặt z=0)</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--heading)"></i>Đường cong chuẩn f(x)</span>
+            `;
+      } else {
+        svg2d.innerHTML = REN.renderRiemannSVG(st, { compact: false, uid: 'lab2' });
+        legendEl.innerHTML = `
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--teal)"></i>Diện tích dương (f &gt; 0)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Diện tích âm (f &lt; 0)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--heading)"></i>Đồ thị f(x)</span>
+        `;
+      }
       if ($('out-n')) $('out-n').textContent = String(st.n);
       tel.innerHTML =
         metricRow('Độ rộng mỗi đoạn Δx', ME.fmt(st.dx, 3)) +
         metricRow(`Tổng Riemann (${st.ruleName})`, ME.fmt(st.signedSum, 4), 'highlight') +
-        metricRow('Tích phân đại số có dấu', String(st.exactIntegral)) +
-        metricRow('Diện tích hình học', String(st.geometricArea), st.modeId === 'signed_linear' ? 'alert' : '');
+        (viewMode === '3d-revolution'
+          ? metricRow('Thể tích đĩa 3D (Vₙ = πΣf²Δx)', ME.fmt(st.revolutionApprox, 3), 'highlight') +
+            metricRow('Thể tích tròn xoay chuẩn V', st.revolutionExactLabel)
+          : metricRow('Tích phân đại số có dấu', String(st.exactIntegral)) +
+            metricRow('Diện tích hình học', String(st.geometricArea), st.modeId === 'signed_linear' ? 'alert' : ''));
     } else if (id === 'la-linear-transform-2d') {
-      $('stage-model-title').textContent = `Biến đổi tuyến tính 2D · t = ${ME.fmt(st.t, 2)}`;
-      svgWrap.innerHTML = REN.renderMatrixSVG(st, { compact: false, uid: 'lab3' });
-      REN.bindMatrixPointerDrag(svgWrap, (newVec) => {
-        runtime.labParams['la-linear-transform-2d'].probeVec = newVec;
-        renderLabVisuals();
-      });
+      const p = runtime.labParams[id];
+      const st3 = ME.computeMatrix3DState(p.matrix, p.zScale, p.t, [p.probeVec[0], p.probeVec[1], p.probeZ]);
+      $('stage-model-title').textContent = is3d
+        ? `Biến đổi tuyến tính 3D (ℝ³) · t = ${ME.fmt(st.t, 2)}`
+        : `Biến đổi tuyến tính 2D · t = ${ME.fmt(st.t, 2)}`;
+      if (is3d) {
+        REN3D.renderMatrix3D(canvas3d, st3, cam, { compact: false, width: cw, height: ch });
+        legendEl.innerHTML = `
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--teal)"></i>î′ &amp; Khối hộp (V = |det|)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--blue)"></i>ĵ′</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:#d97706"></i>k̂′ (trục Oz)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--violet)"></i>Vector thử v</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Ảnh A₃·v</span>
+        `;
+      } else {
+        svg2d.innerHTML = REN.renderMatrixSVG(st, { compact: false, uid: 'lab3' });
+        REN.bindMatrixPointerDrag(svg2d, (newVec) => {
+          runtime.labParams['la-linear-transform-2d'].probeVec = newVec;
+          renderLabVisuals();
+        });
+        legendEl.innerHTML = `
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--teal)"></i>Cột 1 (î′)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--blue)"></i>Cột 2 (ĵ′)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--violet)"></i>Vector thử v (kéo được)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Ảnh A·v</span>
+        `;
+      }
       if ($('out-t')) $('out-t').textContent = ME.fmt(st.t, 2);
+      if ($('out-zscale')) $('out-zscale').textContent = ME.fmt(p.zScale, 1);
       ['out-ma', 'out-mb', 'out-mc', 'out-md'].forEach((oid, i) => {
         if ($(oid)) $(oid).textContent = ME.fmt(st.matrix[i], 1);
       });
-      tel.innerHTML =
-        metricRow('Định thức det(A)', ME.fmt(st.det, 2), st.det <= 0 ? 'alert' : 'highlight') +
-        metricRow('Vector thử v', `(${st.probeVec[0]}, ${st.probeVec[1]})ᵀ`) +
-        metricRow('Ảnh biến đổi A·v', `(${st.transformedVec[0]}, ${st.transformedVec[1]})ᵀ`) +
-        metricRow('Vector riêng', st.isEigenvector ? `TRÙNG (λ=${st.approxLambda})` : 'Chưa trùng phương', st.isEigenvector ? 'highlight' : '');
+      tel.innerHTML = is3d
+        ? metricRow('Định thức 3D det(A₃)', ME.fmt(st3.det3, 2), st3.det3 <= 0 ? 'alert' : 'highlight') +
+          metricRow('Định thức lát Oxy det(A₂)', ME.fmt(st3.det2, 2)) +
+          metricRow('Ảnh biến đổi A₃·v', `(${st3.av.join(', ')})ᵀ`) +
+          metricRow('Vector riêng 3D', st3.isEigenvector ? `TRÙNG (λ=${st3.approxLambda})` : 'Chưa trùng phương', st3.isEigenvector ? 'highlight' : '')
+        : metricRow('Định thức det(A)', ME.fmt(st.det, 2), st.det <= 0 ? 'alert' : 'highlight') +
+          metricRow('Vector thử v', `(${st.probeVec[0]}, ${st.probeVec[1]})ᵀ`) +
+          metricRow('Ảnh biến đổi A·v', `(${st.transformedVec[0]}, ${st.transformedVec[1]})ᵀ`) +
+          metricRow('Vector riêng', st.isEigenvector ? `TRÙNG (λ=${st.approxLambda})` : 'Chưa trùng phương', st.isEigenvector ? 'highlight' : '');
     } else {
-      $('stage-model-title').textContent = st.source;
-      svgWrap.innerHTML = REN.renderLeastSquaresSVG(st, { compact: false, uid: 'lab4' });
-      REN.bindLeastSquaresPointDrag(svgWrap, st, (ptIdx, newY) => {
-        runtime.labParams['la-least-squares'].points[ptIdx][1] = newY;
-        renderLabVisuals();
-      });
+      const subMode = viewMode === '3d-surface' ? 'surface' : 'projection';
+      $('stage-model-title').textContent =
+        viewMode === '3d-projection'
+          ? `3D Không gian cột C(A) & Phép chiếu · ${st.source}`
+          : viewMode === '3d-surface'
+            ? `3D Mặt Paraboloid sai số SSE(C,D) · ${st.source}`
+            : st.source;
+      if (is3d) {
+        REN3D.renderLeastSquares3D(canvas3d, st, cam, { compact: false, subMode, width: cw, height: ch });
+        legendEl.innerHTML =
+          subMode === 'surface'
+            ? `
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--teal)"></i>Đáy tối ưu (Ĉ, D̂, SSE_min)</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Bi thử nghiệm SSE(C_test, D_test)</span>
+            `
+            : `
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--teal)"></i>Mặt phẳng C(A) &amp; Hình chiếu p = A·x̂</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--blue)"></i>Vector đo b ∉ C(A)</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Sai số trực giao e ⊥ C(A) (90°)</span>
+              <span class="legend-item"><i class="legend-swatch" style="background:var(--violet)"></i>Vector thử p_thử (Pythagore 3D)</span>
+            `;
+      } else {
+        svg2d.innerHTML = REN.renderLeastSquaresSVG(st, { compact: false, uid: 'lab4' });
+        REN.bindLeastSquaresPointDrag(svg2d, st, (ptIdx, newY) => {
+          runtime.labParams['la-least-squares'].points[ptIdx][1] = newY;
+          renderLabVisuals();
+        });
+        legendEl.innerHTML = `
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--heading)"></i>Điểm đo (kéo được)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--teal)"></i>Đường tối thiểu (AᵀAx̂=Aᵀb)</span>
+          <span class="legend-item"><i class="legend-swatch" style="background:var(--accent)"></i>Sai số eᵢ &amp; Hình vuông eᵢ²</span>
+        `;
+      }
       if ($('out-lsc')) $('out-lsc').textContent = ME.fmt(st.testC, 2);
       if ($('out-lsd')) $('out-lsd').textContent = ME.fmt(st.testD, 2);
+      const proj3d = ME.computeLeastSquares3DProjection(st);
       tel.innerHTML =
         metricRow('Đường tối thiểu (AᵀAx̂=Aᵀb)', st.eqText, 'highlight') +
         metricRow('Tổng bình phương sai số min (SSE)', ME.fmt(st.sse, 3), 'highlight') +
+        (viewMode === '3d-projection'
+          ? metricRow('Chuẩn 3D: ‖b‖ / ‖p‖ / ‖e‖', `${ME.fmt(proj3d.normB, 2)} / ${ME.fmt(proj3d.normP, 2)} / ${ME.fmt(proj3d.normE, 2)}`)
+          : '') +
         (st.manualEnabled ? metricRow('SSE đường thử thủ công', ME.fmt(st.manualSSE, 3), st.manualSSE > st.sse + 0.05 ? 'alert' : 'highlight') : '') +
         metricRow('Kiểm tra trực giao Aᵀ·e', `(${st.ATe.map((v) => ME.fmt(v, 3)).join(', ')})ᵀ = 0`);
     }
@@ -1073,12 +1363,18 @@
 
   function applyStepPreset(labId, presetAction) {
     if (!presetAction) return;
+    const copy = JSON.parse(JSON.stringify(presetAction));
+    if (copy.viewMode) {
+      runtime.labViewMode[labId] = copy.viewMode;
+      delete copy.viewMode;
+      renderStageModeBar();
+    }
     const p = runtime.labParams[labId];
-    if (labId === 'la-least-squares' && presetAction.presetId) {
-      const pr = ME.LEAST_SQUARES_PRESETS[presetAction.presetId];
+    if (labId === 'la-least-squares' && copy.presetId) {
+      const pr = ME.LEAST_SQUARES_PRESETS[copy.presetId];
       if (pr) p.points = clonePts(pr.points);
     }
-    Object.assign(p, JSON.parse(JSON.stringify(presetAction)));
+    Object.assign(p, copy);
   }
 
   function goToStep(targetIdx) {
@@ -1337,6 +1633,48 @@
     else stopHeroLoop();
   });
   $('hero-speed-select').addEventListener('change', (e) => { runtime.heroSpeed = Number(e.target.value) || 1; });
+  document.querySelectorAll('[data-hero-dim]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      runtime.heroDim = btn.dataset.heroDim;
+      document.querySelectorAll('[data-hero-dim]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderHeroPreviewFrame();
+    })
+  );
+
+  // Attach Interactive 3D Orbit Drag & Wheel Zoom to Hero & Lab Canvases
+  if ($('hero-canvas-3d')) {
+    E3D.attachOrbitControls(
+      $('hero-canvas-3d'),
+      () => runtime.heroCam,
+      () => renderHeroPreviewFrame()
+    );
+  }
+  if ($('lab-canvas-3d')) {
+    E3D.attachOrbitControls(
+      $('lab-canvas-3d'),
+      () => runtime.labCams[runtime.activeLabId],
+      () => {
+        if ($('btn-cam-spin')) $('btn-cam-spin').classList.remove('active');
+        renderLabVisuals();
+      }
+    );
+  }
+
+  // 3D Camera Preset Buttons
+  document.querySelectorAll('[data-cam-preset]').forEach((btn) =>
+    btn.addEventListener('click', () => applyCamPreset(btn.dataset.camPreset))
+  );
+  $('btn-cam-spin')?.addEventListener('click', toggleCamSpin);
+
+  // Re-render HiDPI 3D canvases cleanly on resize
+  let resizeTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (runtime.route === 'home' && runtime.heroDim === '3d') renderHeroPreviewFrame();
+      else if (runtime.route === 'lab' && isLab3DActive()) renderLabVisuals();
+    }, 90);
+  });
 
   // Library Filters
   $('library-search').addEventListener('input', (e) => { runtime.searchQuery = e.target.value; renderLibrary(); });
@@ -1356,6 +1694,7 @@
     } else {
       runtime.sidebarCollapsed = !runtime.sidebarCollapsed;
       $('wb-grid').classList.toggle('sidebar-collapsed', runtime.sidebarCollapsed);
+      if (isLab3DActive()) setTimeout(() => renderLabVisuals(), 50);
     }
   });
   $('close-sidebar-btn').addEventListener('click', () => $('wb-sidebar').classList.remove('drawer-open'));

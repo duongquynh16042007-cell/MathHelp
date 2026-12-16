@@ -130,6 +130,12 @@
       rects.push({ xLeft, xRight, xSample, height: h, area });
     }
     const ruleName = rule === 'left' ? 'Trái (Lₙ)' : rule === 'right' ? 'Phải (Rₙ)' : 'Trung điểm (Mₙ)';
+    const exactRevMap = {
+      x2_pos: { exact: (243 * Math.PI) / 5, label: '243π/5 ≈ 152.681' },
+      signed_linear: { exact: 12 * Math.PI, label: '12π ≈ 37.699' }
+    };
+    const revInfo = exactRevMap[mode.id] || exactRevMap.x2_pos;
+    const revSum = rects.reduce((acc, r) => acc + Math.PI * r.height * r.height * dx, 0);
     return {
       modeId: mode.id,
       modeLabel: mode.label,
@@ -138,6 +144,9 @@
       exactIntegral: mode.exactIntegral,
       geometricArea: mode.geometricArea,
       error: Math.abs(signedSum - mode.exactIntegral),
+      revolutionApprox: round(revSum, 3),
+      revolutionExact: round(revInfo.exact, 3),
+      revolutionExactLabel: revInfo.label,
       formulaExpr: `Σ f(xᵢ*)·Δx = ${fmt(signedSum, 4)}   |   ${mode.formulaBase}`,
       formulaExplain:
         mode.id === 'signed_linear'
@@ -407,6 +416,159 @@
     return { isCorrect: false, misconceptionCode: null, feedback: 'Không tìm thấy bài tập này.', sympyTrace: 'UNKNOWN_PROBLEM' };
   }
 
+  /* ==================== 3D EXTENSIONS: MATRIX R^3 & LEAST SQUARES ISOMETRIC C(A) ==================== */
+  function computeMatrix3DState(matrix2x2, zScale = 1.2, t = 1, probeVec3 = [1, 1, 1], shearZ = [0, 0]) {
+    const [a, b, c, d] = matrix2x2;
+    const [sx, sy] = shearZ;
+    const sz = zScale;
+    const clampT = Math.max(0, Math.min(1, t));
+
+    const A = [
+      [a, b, sx],
+      [c, d, sy],
+      [0, 0, sz]
+    ];
+    const M = [
+      [1 + (a - 1) * clampT, b * clampT, sx * clampT],
+      [c * clampT, 1 + (d - 1) * clampT, sy * clampT],
+      [0, 0, 1 + (sz - 1) * clampT]
+    ];
+
+    const det2 = a * d - b * c;
+    const det3 = det2 * sz;
+    const currDet3 = (M[0][0] * M[1][1] - M[0][1] * M[1][0]) * M[2][2];
+
+    const applyMat = (mat, v) => [
+      mat[0][0] * v[0] + mat[0][1] * v[1] + mat[0][2] * v[2],
+      mat[1][0] * v[0] + mat[1][1] * v[1] + mat[1][2] * v[2],
+      mat[2][0] * v[0] + mat[2][1] * v[1] + mat[2][2] * v[2]
+    ];
+
+    const av = applyMat(A, probeVec3);
+    const mv = applyMat(M, probeVec3);
+
+    const cx = probeVec3[1] * av[2] - probeVec3[2] * av[1];
+    const cy = probeVec3[2] * av[0] - probeVec3[0] * av[2];
+    const cz = probeVec3[0] * av[1] - probeVec3[1] * av[0];
+    const vNorm = Math.hypot(probeVec3[0], probeVec3[1], probeVec3[2]);
+    const avNorm = Math.hypot(av[0], av[1], av[2]);
+    const crossNorm = Math.hypot(cx, cy, cz);
+    const isEigenvector = vNorm > 0.1 && (avNorm < 0.05 || crossNorm / (vNorm * avNorm) < 0.045);
+    let approxLambda = null;
+    if (isEigenvector) {
+      approxLambda = (probeVec3[0] * av[0] + probeVec3[1] * av[1] + probeVec3[2] * av[2]) / (vNorm * vNorm);
+    }
+
+    return {
+      A,
+      M,
+      t: round(clampT, 2),
+      zScale: round(sz, 2),
+      det2: round(det2, 3),
+      det3: round(det3, 3),
+      currDet3: round(currDet3, 3),
+      probeVec3: probeVec3.map((x) => round(x, 2)),
+      av: av.map((x) => round(x, 2)),
+      mv: mv.map((x) => round(x, 2)),
+      isEigenvector,
+      approxLambda: approxLambda !== null ? round(approxLambda, 2) : null,
+      applyMat
+    };
+  }
+
+  function computeLeastSquares3DProjection(lsState) {
+    const pts = lsState.points;
+    const m = pts.length;
+    const dotN = (u, v) => u.reduce((s, ui, i) => s + ui * v[i], 0);
+    const normN = (u) => Math.sqrt(dotN(u, u));
+    const subN = (u, v) => u.map((ui, i) => ui - v[i]);
+    const scaleN = (u, k) => u.map((ui) => ui * k);
+
+    const a1 = pts.map(() => 1);
+    const a2 = pts.map(([t]) => t);
+    const b = pts.map(([, y]) => y);
+    const p = lsState.pVec.slice();
+    const e = lsState.eVec.slice();
+
+    let q1, q2;
+    if (lsState.degree === 1) {
+      const n1 = normN(a1) || 1;
+      q1 = scaleN(a1, 1 / n1);
+      const u2 = subN(a2, scaleN(q1, dotN(a2, q1)));
+      const n2 = normN(u2) || 1;
+      q2 = scaleN(u2, 1 / n2);
+    } else {
+      const np = normN(p) || 1;
+      q1 = scaleN(p, 1 / np);
+      let cand = subN(a1, scaleN(q1, dotN(a1, q1)));
+      if (normN(cand) < 1e-6) cand = subN(a2, scaleN(q1, dotN(a2, q1)));
+      const nc = normN(cand) || 1;
+      q2 = scaleN(cand, 1 / nc);
+    }
+
+    const normE = normN(e);
+    const q3 = normE > 1e-8 ? scaleN(e, 1 / normE) : Array(m).fill(0);
+
+    const to3D = (v) => [dotN(v, q1), dotN(v, q2), normE > 1e-8 ? dotN(v, q3) : 0];
+    const pRaw = to3D(p);
+    const bRaw = to3D(b);
+    const a1Raw = to3D(a1);
+    const a2Raw = to3D(a2);
+
+    const normB = normN(b);
+    const normP = normN(p);
+
+    let pTestRaw = null;
+    let eTestLen = null;
+    let pythagDelta = null;
+    if (lsState.manualEnabled && lsState.degree === 1) {
+      const pTest = pts.map(([t]) => lsState.testC + lsState.testD * t);
+      pTestRaw = to3D(pTest);
+      const eTest = subN(b, pTest);
+      eTestLen = normN(eTest);
+      const diffP = subN(pTest, p);
+      pythagDelta = dotN(diffP, diffP);
+    }
+
+    const maxLen = Math.max(normB, normP, normN(a2), 1);
+    const dispScale = 3.2 / maxLen;
+    const sc = (v) => [v[0] * dispScale, v[1] * dispScale, v[2] * dispScale];
+
+    const a1Norm = normN(a1) || 1;
+    const a2Norm = normN(a2) || 1;
+    const a1Dir = sc(scaleN(a1Raw, (maxLen * 0.55) / a1Norm));
+    const a2Dir = sc(scaleN(a2Raw, (maxLen * 0.55) / a2Norm));
+
+    return {
+      dispScale,
+      p3: sc(pRaw),
+      b3: sc(bRaw),
+      e3: [0, 0, bRaw[2] * dispScale],
+      a1Dir,
+      a2Dir,
+      pTest3: pTestRaw ? sc(pTestRaw) : null,
+      normB: round(normB, 3),
+      normP: round(normP, 3),
+      normE: round(normE, 3),
+      normETest: eTestLen !== null ? round(eTestLen, 3) : null,
+      pythagDelta: pythagDelta !== null ? round(pythagDelta, 3) : null
+    };
+  }
+
+  function evalLeastSquaresSSE(lsState, cVal, dVal) {
+    if (lsState.degree === 2) {
+      const c0 = lsState.coeffs[0];
+      return lsState.points.reduce((acc, [t, y]) => {
+        const diff = y - (c0 + cVal * t + dVal * t * t);
+        return acc + diff * diff;
+      }, 0);
+    }
+    return lsState.points.reduce((acc, [t, y]) => {
+      const diff = y - (cVal + dVal * t);
+      return acc + diff * diff;
+    }, 0);
+  }
+
   window.MathMotion.MathEngine = {
     round,
     fmt,
@@ -417,7 +579,10 @@
     computeDerivativeState,
     computeRiemannState,
     computeMatrixState,
+    computeMatrix3DState,
     computeLeastSquaresState,
+    computeLeastSquares3DProjection,
+    evalLeastSquaresSSE,
     verifyExerciseAnswer
   };
 })();

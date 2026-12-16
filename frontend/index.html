@@ -131,13 +131,22 @@
               <div class="sandbox-tabs" role="tablist" aria-label="Chọn mô hình xem thử">
                 <button class="sandbox-tab active" data-preview="calc-derivative" role="tab" aria-selected="true" type="button">01 Đạo hàm</button>
                 <button class="sandbox-tab" data-preview="calc-riemann" role="tab" aria-selected="false" type="button">02 Tích phân</button>
-                <button class="sandbox-tab" data-preview="la-linear-transform-2d" role="tab" aria-selected="false" type="button">03 Ma trận 2D</button>
-                <button class="sandbox-tab" data-preview="la-least-squares" role="tab" aria-selected="false" type="button">04 Bình phương TT</button>
+                <button class="sandbox-tab" data-preview="la-linear-transform-2d" role="tab" aria-selected="false" type="button">03 Ma trận 3D</button>
+                <button class="sandbox-tab" data-preview="la-least-squares" role="tab" aria-selected="false" type="button">04 Phép chiếu 3D</button>
               </div>
-              <span class="live-chip"><i></i> LIVE</span>
+              <div class="sandbox-bar-right">
+                <div class="dim-pill-switch" role="group" aria-label="Chế độ 3D hoặc 2D">
+                  <button class="dim-pill active" id="hero-dim-3d" data-hero-dim="3d" type="button">3D</button>
+                  <button class="dim-pill" id="hero-dim-2d" data-hero-dim="2d" type="button">2D</button>
+                </div>
+                <span class="live-chip"><i></i> LIVE</span>
+              </div>
             </div>
 
-            <div class="drafting-plate" id="hero-preview-canvas"></div>
+            <div class="drafting-plate" id="hero-preview-canvas">
+              <canvas id="hero-canvas-3d" class="canvas-3d hero-canvas-3d" aria-label="Mô hình Toán học 3D tương tác (kéo để xoay)"></canvas>
+              <div id="hero-svg-2d" hidden></div>
+            </div>
 
             <div class="sandbox-footer">
               <button class="ctl-btn" id="hero-play-btn" type="button">❚❚ Dừng</button>
@@ -395,14 +404,30 @@
           <div class="stage-frame">
             <div class="stage-toolbar">
               <div>
-                <span class="mono-kicker-xs" id="stage-kicker">MÔ HÌNH ĐỘNG ĐỒNG BỘ</span>
+                <span class="mono-kicker-xs" id="stage-kicker">MÔ HÌNH ĐỘNG ĐỒNG BỘ 3D / 2D</span>
                 <h2 id="stage-model-title"></h2>
               </div>
               <div class="preset-group" id="stage-presets"></div>
             </div>
 
-            <!-- Interactive SVG Canvas on Tactile Drafting Plate -->
-            <div class="drafting-plate stage-svg-box" id="lab-svg-container"></div>
+            <!-- 3D / 2D View Mode Switcher & 3D Orbit Camera Controls -->
+            <div class="stage-mode-bar" id="stage-mode-bar">
+              <div class="view-mode-pills" id="stage-view-modes" role="tablist" aria-label="Chế độ hiển thị 3D và 2D"></div>
+              <div class="cam-controls" id="cam-3d-controls" aria-label="Điều khiển góc nhìn 3D">
+                <button class="cam-btn" data-cam-preset="iso" type="button" title="Góc nhìn nghiêng chuẩn">Góc chuẩn</button>
+                <button class="cam-btn" data-cam-preset="top" type="button" title="Nhìn từ trên xuống">Trên</button>
+                <button class="cam-btn" data-cam-preset="front" type="button" title="Nhìn chính diện">Chính diện</button>
+                <button class="cam-btn" id="btn-cam-spin" type="button" title="Tự xoay 360°">↻ Xoay</button>
+                <button class="cam-btn cam-icon" data-cam-preset="zoom-in" type="button" aria-label="Phóng to 3D">+</button>
+                <button class="cam-btn cam-icon" data-cam-preset="zoom-out" type="button" aria-label="Thu nhỏ 3D">−</button>
+              </div>
+            </div>
+
+            <!-- Interactive 3D Canvas & 2D SVG on Tactile Drafting Plate -->
+            <div class="drafting-plate stage-svg-box" id="lab-svg-container">
+              <canvas id="lab-canvas-3d" class="canvas-3d lab-canvas-3d" aria-label="Mô hình Toán học 3D tương tác (kéo để xoay, cuộn để thu phóng)"></canvas>
+              <div id="lab-svg-2d" hidden></div>
+            </div>
 
             <!-- Legend -->
             <div class="stage-legend" id="lab-legend"></div>
@@ -705,6 +730,8 @@
     <script src="js/mathEngine.js"></script>
     <script src="js/curriculumData.js"></script>
     <script src="js/labRenderers.js"></script>
+    <script src="js/engine3d.js"></script>
+    <script src="js/labRenderers3d.js"></script>
     <script src="js/tutorEngine.js"></script>
     <script src="js/app.js"></script>
   </body>
