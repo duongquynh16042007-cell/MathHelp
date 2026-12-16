@@ -1,737 +1,453 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi" data-theme="light">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#e4e8ec" id="meta-theme-color" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4ebe0" id="meta-theme-color" />
+    <title>MathMotion AI — Học Toán 3D Tương Tác · TLU AI Challenge 2027</title>
     <meta
       name="description"
-      content="MathMotion AI — Nền tảng học Toán đại học tương tác qua 4 Phòng thí nghiệm động và Gia sư AI Socratic kiểm chứng toán học (TLU AI Challenge 2027)."
+      content="Nền tảng học Toán đại học tương tác 3D Isometric theo phong cách Designed to Scale kết hợp Gia sư AI Socratic kiểm chứng SymPy cho sinh viên Trường Đại học Thủy lợi."
     />
-    <title>MathMotion AI — Phòng thí nghiệm Toán động &amp; Gia sư AI Socratic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap"
+      rel="stylesheet"
+    />
     <link rel="stylesheet" href="css/styles.css" />
   </head>
   <body>
-    <!-- Ambient Architectural Grid & Glows -->
-    <div class="bg-grid-layer" aria-hidden="true"></div>
-    <div class="bg-glow-left" aria-hidden="true"></div>
-    <div class="bg-glow-right" aria-hidden="true"></div>
+    <div class="dts-app" id="dts-app">
+      <!-- ==================== TOP NAVIGATION BAR (44px, Designed-to-Scale Exact) ==================== -->
+      <header class="topbar" role="banner">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="mobile-menu-btn" type="button" aria-label="Mở danh mục bài học">☰</button>
+          <a href="#learn" class="brand-link" data-section="learn" aria-label="MathMotion AI Trang học tương tác">
+            <span class="brand-svg" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                <polygon points="12 2 21 7 12 12 3 7 12 2" fill="var(--green)"/>
+                <polyline points="3 12 12 17 21 12"/>
+                <polyline points="3 17 12 22 21 17"/>
+              </svg>
+            </span>
+            <span class="brand-title">MathMotion <mark>AI</mark></span>
+          </a>
 
-    <!-- Floating Frosted Header (dilum.dev inspired) -->
-    <header class="site-header" id="site-header">
-      <div class="header-pill">
-        <a class="brand" href="#home" data-route="home" aria-label="MathMotion AI — Trang chủ">
-          <span class="brand-orb" aria-hidden="true">∫</span>
-          <span class="brand-meta">
-            <strong>MATHMOTION</strong>
-            <small>TLU · LAB TOÁN &amp; AI</small>
-          </span>
-        </a>
-
-        <nav class="nav-track" aria-label="Điều hướng chính">
-          <button class="nav-pill active" data-route="home" type="button">
-            <span class="nav-dot" aria-hidden="true"></span>Trang chủ
-          </button>
-          <button class="nav-pill" data-route="library" type="button">
-            <span class="nav-dot" aria-hidden="true"></span>Thư viện
-          </button>
-          <button class="nav-pill" data-route="lab" data-lab="la-least-squares" type="button">
-            <span class="nav-dot" aria-hidden="true"></span>Phòng thí nghiệm
-          </button>
-          <button class="nav-pill" data-route="dashboard" type="button">
-            <span class="nav-dot" aria-hidden="true"></span>Cá nhân
-          </button>
-          <button class="nav-pill admin-only" data-route="admin" id="nav-admin" type="button" hidden>
-            <span class="nav-dot" aria-hidden="true"></span>Quản trị
-          </button>
-        </nav>
-
-        <div class="header-controls">
-          <div class="role-pill" title="Chuyển vai trò kiểm thử phân quyền RBAC">
-            <span class="role-beacon" id="role-dot" aria-hidden="true"></span>
-            <label for="role-select" class="sr-only">Vai trò truy cập</label>
-            <select id="role-select" aria-label="Chế độ phân quyền">
-              <option value="guest">Khách</option>
-              <option value="student">Sinh viên TLU</option>
-              <option value="admin">Quản trị / GV</option>
-            </select>
-          </div>
-
-          <button
-            class="icon-circle-btn"
-            id="theme-toggle"
-            type="button"
-            aria-label="Chuyển đổi giao diện Sáng / Tối"
-            title="Chuyển chế độ Sáng / Tối"
-          >
-            <span id="theme-icon" aria-hidden="true">☾</span>
-          </button>
-
-          <button class="btn-chip-auth" id="auth-cta" type="button">Đăng nhập mẫu</button>
-        </div>
-      </div>
-    </header>
-
-    <!-- ==================== VIEW A: HOME ==================== -->
-    <main id="view-home" class="portal-shell view-panel">
-      <!-- Hero Rack Panel -->
-      <section class="rack-panel hero-panel" aria-labelledby="hero-title">
-        <div class="hero-grid">
-          <div class="hero-copy">
-            <div class="mono-kicker">
-              <span class="beacon-dot" aria-hidden="true"></span>
-              <span>// TLU AI CHALLENGE 2027 · CHẾ ĐỘ KHÁCH DÙNG THỬ</span>
-            </div>
-            <h1 id="hero-title">
-              Thấy bản chất Toán<br />
-              <span class="accent-gradient">qua từng tham số động.</span>
-            </h1>
-            <p class="hero-lead">
-              Nền tảng học Toán đại học kết hợp <strong>04 Phòng thí nghiệm động 10 bước</strong>
-              (gắn trực tiếp Giải tích 1 <code>MATH111</code> &amp; Toán 3 / Đại số tuyến tính ĐH Thủy lợi)
-              cùng <strong>Gia sư AI Socratic</strong> kiểm chứng độc lập bằng SymPy — không giải hộ, không ảo giác.
-            </p>
-
-            <div class="hero-cta-row">
-              <button class="btn-orb-primary" id="hero-start-lab" type="button">
-                <span>Mở Phòng thí nghiệm</span>
-                <span class="orb-arrow" aria-hidden="true">→</span>
-              </button>
-              <button class="btn-tactile" data-route="library" type="button">
-                Thư viện 13 Tiết TLU
-              </button>
-            </div>
-
-            <div class="hero-stats-strip" aria-label="Thông số phiên bản MVP">
-              <div class="stat-tile">
-                <strong>04 Lab</strong>
-                <span>Giải tích 1 &amp; Toán 3</span>
-              </div>
-              <div class="stat-tile">
-                <strong>10 bước</strong>
-                <span>Khám phá + Cổng dự đoán</span>
-              </div>
-              <div class="stat-tile">
-                <strong>18 lỗi</strong>
-                <span>AI chẩn đoán tư duy</span>
-              </div>
-            </div>
-
-            <div class="honest-notice">
-              <span class="notice-tag">MINH BẠCH</span>
-              <p>
-                Bản thiết kế &amp; bộ kiểm chứng toán xác định cục bộ (16/12/2026); dữ liệu khảo sát AMAS và thử nghiệm đối chứng trên sinh viên TLU đang theo kế hoạch đánh giá.
-              </p>
-            </div>
-          </div>
-
-          <!-- Interactive Guest Hero Sandbox (SportCoach + Algo Lab tactile paper) -->
-          <div class="hero-sandbox" aria-label="Xem thử nhanh 4 mô hình Toán động">
-            <div class="sandbox-bar">
-              <div class="sandbox-tabs" role="tablist" aria-label="Chọn mô hình xem thử">
-                <button class="sandbox-tab active" data-preview="calc-derivative" role="tab" aria-selected="true" type="button">01 Đạo hàm</button>
-                <button class="sandbox-tab" data-preview="calc-riemann" role="tab" aria-selected="false" type="button">02 Tích phân</button>
-                <button class="sandbox-tab" data-preview="la-linear-transform-2d" role="tab" aria-selected="false" type="button">03 Ma trận 3D</button>
-                <button class="sandbox-tab" data-preview="la-least-squares" role="tab" aria-selected="false" type="button">04 Phép chiếu 3D</button>
-              </div>
-              <div class="sandbox-bar-right">
-                <div class="dim-pill-switch" role="group" aria-label="Chế độ 3D hoặc 2D">
-                  <button class="dim-pill active" id="hero-dim-3d" data-hero-dim="3d" type="button">3D</button>
-                  <button class="dim-pill" id="hero-dim-2d" data-hero-dim="2d" type="button">2D</button>
-                </div>
-                <span class="live-chip"><i></i> LIVE</span>
-              </div>
-            </div>
-
-            <div class="drafting-plate" id="hero-preview-canvas">
-              <canvas id="hero-canvas-3d" class="canvas-3d hero-canvas-3d" aria-label="Mô hình Toán học 3D tương tác (kéo để xoay)"></canvas>
-              <div id="hero-svg-2d" hidden></div>
-            </div>
-
-            <div class="sandbox-footer">
-              <button class="ctl-btn" id="hero-play-btn" type="button">❚❚ Dừng</button>
-              <label class="ctl-speed">
-                <span>Tốc độ</span>
-                <select id="hero-speed-select" aria-label="Tốc độ xem thử">
-                  <option value="0.5">0.5×</option>
-                  <option value="1" selected>1×</option>
-                  <option value="1.5">1.5×</option>
-                  <option value="2">2×</option>
-                </select>
-              </label>
-              <span class="sunken-chip mono" id="hero-preview-readout">h = 1.00 · Δy/Δx = 7.00</span>
-              <button class="link-arrow-btn" id="hero-open-full" type="button">Học 10 bước ↗</button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION 01: INTERACTIVE PRIMERS / LABS (dilum.dev Horizontal Split Cards) -->
-      <section class="rack-panel" aria-labelledby="sec-labs-title">
-        <div class="section-header">
-          <div class="section-index-wrap">
-            <div class="index-tile" aria-hidden="true">01</div>
-            <div class="index-dots" aria-hidden="true"><span></span><span class="on"></span><span></span></div>
-          </div>
-          <div class="section-titles">
-            <div class="mono-kicker">
-              <span class="beacon-dot" aria-hidden="true"></span>
-              <span>// PHÒNG THÍ NGHIỆM TƯƠNG TÁC (MVP)</span>
-            </div>
-            <h2 id="sec-labs-title">04 bài học động gắn sát đề cương ĐH Thủy lợi</h2>
-            <p class="section-sub">Mỗi bài được cấu trúc 10 bước sư phạm: tình huống thực tế → kéo tham số trực tiếp → cổng dự đoán → kiểm chứng công thức.</p>
-          </div>
-          <button class="btn-tactile btn-sm" data-route="library" type="button">Tất cả học liệu →</button>
-        </div>
-
-        <div class="primer-stack" id="home-primer-stack"></div>
-      </section>
-
-      <!-- SECTION 02: PEDAGOGY & NEURO-SYMBOLIC AI -->
-      <section class="rack-panel" aria-labelledby="sec-pillars-title">
-        <div class="section-header">
-          <div class="section-index-wrap">
-            <div class="index-tile" aria-hidden="true">02</div>
-            <div class="index-dots" aria-hidden="true"><span></span><span class="on"></span><span></span></div>
-          </div>
-          <div class="section-titles">
-            <div class="mono-kicker">
-              <span class="beacon-dot" aria-hidden="true"></span>
-              <span>// CƠ SỞ KHOA HỌC &amp; KIẾN TRÚC AI</span>
-            </div>
-            <h2 id="sec-pillars-title">Thiết kế vì hiệu quả tư duy — không vì hiệu ứng trang trí</h2>
-            <p class="section-sub">Áp dụng Nguyên lý Mạch lạc (Mayer), Active Learning (Freeman 2014) và Rào chắn Socratic (Bastani 2024).</p>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <article class="glass-card">
-            <div class="card-badge-row">
-              <span class="mono-tag">01 · TRỰC QUAN HÓA</span>
-              <span class="pill-accent">60fps SVG Xác định</span>
-            </div>
-            <h3>Đồng bộ Hình học ↔ Bảng số ↔ Biểu thức</h3>
-            <p>Kéo trực tiếp vector <strong>v</strong> săn vector riêng hoặc kéo các điểm thực nghiệm <code>(tᵢ, yᵢ)</code> thấy ngay hình vuông sai số <code>eᵢ²</code> và phương trình chuẩn tắc <code>AᵀAx̂ = Aᵀb</code> cập nhật tức thời.</p>
-          </article>
-          <article class="glass-card">
-            <div class="card-badge-row">
-              <span class="mono-tag">02 · SƯ PHẠM KHÁM PHÁ</span>
-              <span class="pill-teal">Cổng dự đoán</span>
-            </div>
-            <h3>Bắt buộc dự đoán trước khi hiện định lý</h3>
-            <p>Người học tự quan sát quy luật từ mô hình và đưa ra dự đoán bản chất trước khi hệ thống mở khóa công thức đại số, kết thúc bằng bài tập truy xuất không gợi ý.</p>
-          </article>
-          <article class="glass-card">
-            <div class="card-badge-row">
-              <span class="mono-tag">03 · NEURO-SYMBOLIC AI</span>
-              <span class="pill-blue">Kiểm chứng SymPy</span>
-            </div>
-            <h3>Gia sư AI Socratic 3 mức &amp; Chống ảo giác</h3>
-            <p>AI đọc trực tiếp <code>Lab-State JSON</code>, từ chối đưa thẳng đáp án khi bài chưa xong, chẩn đoán 18 mã lỗi tư duy và gắn nhãn minh bạch trạng thái kiểm chứng toán học.</p>
-          </article>
-          <article class="glass-card">
-            <div class="card-badge-row">
-              <span class="mono-tag">04 · BẢN ĐỊA HÓA TLU</span>
-              <span class="pill-violet">13 Tiết Toán 3 CNTT</span>
-            </div>
-            <h3>Đối chiếu trực tiếp bài giảng &amp; đề luyện tập TLU</h3>
-            <p>Khởi điểm từ Giải tích 1 (<code>MATH111</code>) và bộ 13 tiết Toán 3 / Đại số tuyến tính CNTT (TS. Vũ Nam Phong) kèm bài tập thực tế như Bài 9.4, Parabol Slide 9 và Đề 2 Câu 5.</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- SECTION 03: TLU 13-LESSON SYLLABUS MAP -->
-      <section class="rack-panel" aria-labelledby="sec-tlu-title">
-        <div class="section-header">
-          <div class="section-index-wrap">
-            <div class="index-tile" aria-hidden="true">03</div>
-            <div class="index-dots" aria-hidden="true"><span></span><span class="on"></span><span></span></div>
-          </div>
-          <div class="section-titles">
-            <div class="mono-kicker">
-              <span class="beacon-dot" aria-hidden="true"></span>
-              <span>// ĐỐI CHIẾU CHƯƠNG TRÌNH ĐÀO TẠO ĐH THỦY LỢI</span>
-            </div>
-            <h2 id="sec-tlu-title">Bản đồ 13 Tiết Toán 3 (ĐSTT CNTT) &amp; Giải tích 1</h2>
-            <p class="section-sub">Phân tách rõ các học phần đã có Phòng thí nghiệm tương tác (MVP) và lộ trình mở rộng Giai đoạn 2.</p>
-          </div>
-        </div>
-        <div class="tlu-roadmap-grid" id="home-tlu-roadmap"></div>
-      </section>
-
-      <!-- SECTION 04: 3 USER ROLES (RBAC) -->
-      <section class="rack-panel" aria-labelledby="sec-roles-title">
-        <div class="section-header">
-          <div class="section-index-wrap">
-            <div class="index-tile" aria-hidden="true">04</div>
-            <div class="index-dots" aria-hidden="true"><span></span><span class="on"></span><span></span></div>
-          </div>
-          <div class="section-titles">
-            <div class="mono-kicker">
-              <span class="beacon-dot" aria-hidden="true"></span>
-              <span>// PHÂN QUYỀN TRUY CẬP (RBAC)</span>
-            </div>
-            <h2 id="sec-roles-title">Ba vai trò rõ ràng trên cùng nền tảng</h2>
-            <p class="section-sub">Dùng bộ chọn vai trò ở thanh điều hướng trên cùng hoặc bấm trực tiếp thẻ bên dưới để kiểm thử.</p>
-          </div>
-        </div>
-
-        <div class="grid-3">
-          <article class="glass-card role-card">
-            <span class="mono-tag">VAI TRÒ 01 · KHÁCH</span>
-            <h3>Trải nghiệm ngay không cần đăng nhập</h3>
-            <ul class="check-list">
-              <li>Mở trọn bộ 04 Phòng thí nghiệm động 10 bước</li>
-              <li>Hỏi Gia sư AI Socratic (giới hạn 10 lượt/phiên)</li>
-              <li>Lưu tiến độ tạm trên trình duyệt hiện tại</li>
-            </ul>
-            <button class="btn-tactile btn-full" data-switch-role="guest" type="button">Dùng ở chế độ Khách</button>
-          </article>
-
-          <article class="glass-card role-card role-featured">
-            <span class="mono-tag accent">VAI TRÒ 02 · SINH VIÊN TLU</span>
-            <h3>Không gian cá nhân &amp; Chẩn đoán lỗ hổng</h3>
-            <ul class="check-list">
-              <li>Theo dõi biểu đồ thành thạo theo từng khái niệm</li>
-              <li>Tự động gom 18 mã lỗi tư duy và đề xuất bài ôn</li>
-              <li>Tương tác đầy đủ với AI Math Tutor Socratic</li>
-            </ul>
-            <button class="btn-orb-primary btn-full" data-switch-role="student" type="button">
-              <span>Mở không gian Sinh viên</span>
-              <span class="orb-arrow" aria-hidden="true">→</span>
+          <nav class="top-tabs" aria-label="Chế độ học tập">
+            <button class="top-tab active" data-section="learn" type="button">
+              <span class="tab-ico" aria-hidden="true">▤</span> Học tương tác
             </button>
-          </article>
-
-          <article class="glass-card role-card">
-            <span class="mono-tag blue">VAI TRÒ 03 · QUẢN TRỊ / GIẢNG VIÊN</span>
-            <h3>Kiểm duyệt học liệu &amp; Nhật ký Pilot</h3>
-            <ul class="check-list">
-              <li>Rà soát 04 Lab MVP &amp; 20 kịch bản QA chống ảo giác</li>
-              <li>Xem log AI Tutor &amp; lỗi tư duy ẩn danh (không PII)</li>
-              <li>Xuất tệp CSV/JSON phục vụ đánh giá thực nghiệm</li>
-            </ul>
-            <button class="btn-tactile btn-full" data-switch-role="admin" type="button">Mở chế độ Quản trị</button>
-          </article>
-        </div>
-      </section>
-    </main>
-
-    <!-- ==================== VIEW B: LIBRARY ==================== -->
-    <main id="view-library" class="portal-shell view-panel" hidden>
-      <section class="rack-panel">
-        <div class="section-header compact">
-          <div class="section-titles">
-            <div class="mono-kicker">
-              <span class="beacon-dot" aria-hidden="true"></span>
-              <span>// THƯ VIỆN HỌC LIỆU SỐ TƯƠNG TÁC</span>
-            </div>
-            <h1>Danh mục môn học &amp; Phòng thí nghiệm động</h1>
-            <p class="section-sub">Lọc theo học phần ĐH Thủy lợi, độ khó hoặc tìm nhanh khái niệm bạn cần trực quan hóa.</p>
-          </div>
+            <button class="top-tab" data-section="practice" type="button">
+              <span class="tab-ico" aria-hidden="true">⚙</span> Luyện tập
+            </button>
+            <button class="top-tab" data-section="blueprints" type="button">
+              <span class="tab-ico" aria-hidden="true">❖</span> Bản đồ TLU
+            </button>
+            <button class="top-tab" data-section="cheatsheets" type="button">
+              <span class="tab-ico" aria-hidden="true">⌘</span> AI &amp; Công thức
+            </button>
+          </nav>
         </div>
 
-        <div class="filter-toolbar" role="search">
-          <div class="search-field">
-            <label for="library-search" class="sr-only">Tìm kiếm học liệu</label>
-            <input id="library-search" type="search" placeholder="Tìm: đạo hàm, Riemann, vector riêng, bình phương tối thiểu, SVD..." />
-          </div>
-          <div class="filter-pills" id="course-filters" role="group" aria-label="Lọc theo môn học">
-            <button class="filter-pill active" data-course="all" type="button">Tất cả <span class="count-badge" id="cnt-all">6</span></button>
-            <button class="filter-pill" data-course="MATH111" type="button">Giải tích 1 <span class="count-badge" id="cnt-calc">2</span></button>
-            <button class="filter-pill" data-course="MATH-LA" type="button">Toán 3 / ĐSTT <span class="count-badge" id="cnt-la">2</span></button>
-            <button class="filter-pill" data-course="COMING" type="button">Mở rộng GĐ2 <span class="count-badge" id="cnt-coming">2</span></button>
-          </div>
-          <select id="difficulty-filter" class="ctl-select" aria-label="Lọc theo độ khó">
-            <option value="all">Mọi độ khó</option>
-            <option value="co-ban">Cơ bản</option>
-            <option value="trung-binh">Trung bình</option>
-          </select>
-        </div>
-
-        <div class="library-grid" id="library-grid"></div>
-      </section>
-    </main>
-
-    <!-- ==================== VIEW C: 3-PANE LAB WORKBENCH (Algo Lab + Designed to Scale) ==================== -->
-    <main id="view-lab" class="workbench-shell view-panel" hidden>
-      <!-- Top Workbench Bar -->
-      <div class="wb-topbar">
-        <div class="wb-top-left">
-          <button class="ctl-btn" id="toggle-syllabus-btn" type="button" aria-label="Ẩn hoặc hiện danh mục bài học">
-            ☰ Học phần
+        <div class="topbar-right">
+          <button class="search-trigger" id="open-search-btn" type="button" aria-label="Tìm bài học và khái niệm (Ctrl K)">
+            <span class="search-ico" aria-hidden="true">⌕</span>
+            <span class="search-placeholder">Tìm bài học, lỗi sai, công thức…</span>
+            <kbd>Ctrl K</kbd>
           </button>
-          <button class="ctl-btn" data-route="library" type="button">← Thư viện</button>
-          <div class="wb-title-wrap">
-            <span class="mono-kicker-xs" id="lab-kicker">TOÁN 3 CNTT · BÀI 9 (TS. VŨ NAM PHONG)</span>
-            <h1 id="lab-title">Phép chiếu vuông góc &amp; Bình phương tối thiểu</h1>
-          </div>
-        </div>
-        <div class="wb-top-right">
-          <label for="quick-lab-select" class="sr-only">Đổi nhanh phòng thí nghiệm</label>
-          <select id="quick-lab-select" class="ctl-select">
-            <option value="calc-derivative">Lab 1 · Đạo hàm (Giải tích 1)</option>
-            <option value="calc-riemann">Lab 2 · Tích phân Riemann (Giải tích 1)</option>
-            <option value="la-linear-transform-2d">Lab 3 · Ma trận 2D &amp; Vector riêng (ĐSTT)</option>
-            <option value="la-least-squares">Lab 4 · Phép chiếu &amp; Bình phương TT (Bài 9 TLU)</option>
-          </select>
-          <div class="wb-progress-box">
-            <span class="mono" id="lab-step-counter">BƯỚC 01 / 10</span>
-            <div class="progress-bar-track"><i id="lab-progress-fill"></i></div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 3-Pane Grid: Collapsible Left Tree | Center Stage + Step Rail + Dark Proof Block | Right Inspector -->
-      <div class="wb-grid" id="wb-grid">
-        <!-- PANE 1: Collapsible TLU Syllabus Tree -->
-        <aside class="wb-sidebar" id="wb-sidebar" aria-label="Danh mục học phần TLU">
-          <div class="wb-sidebar-head">
-            <span class="mono-kicker-xs">HỌC PHẦN ĐH THỦY LỢI</span>
-            <button class="icon-xs-btn mobile-only" id="close-sidebar-btn" type="button" aria-label="Đóng danh mục">×</button>
+          <label class="role-chip" aria-label="Chế độ phân quyền">
+            <span class="role-dot" id="role-dot"></span>
+            <select id="role-select">
+              <option value="guest">Khách</option>
+              <option value="student">SV TLU</option>
+              <option value="admin">Admin/GV</option>
+            </select>
+          </label>
+
+          <button class="icon-btn" id="theme-toggle" type="button" aria-label="Chuyển giao diện Sáng / Tối" title="Sáng / Tối">
+            <span id="theme-icon">☾</span>
+          </button>
+
+          <button class="badge-tlu" id="open-progress-badge" type="button" title="Hồ sơ tiến độ & Quản trị minh bạch">
+            <span class="badge-mark">TLU</span>
+            <span class="badge-text"><small>AI Challenge</small><strong>2027</strong></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ==================== MAIN WORKSPACE AREA ==================== -->
+      <div class="app-body" id="app-body">
+        <!-- LEFT COURSE SIDEBAR (Visible in Learn section, drawer on mobile) -->
+        <aside class="sidebar" id="course-sidebar" aria-label="Danh mục khóa học ĐH Thủy lợi">
+          <div class="sidebar-head">
+            <span class="sidebar-title">
+              <span class="folder-dot dark"></span> Giáo trình TLU
+            </span>
+            <span class="sidebar-count">04 Lab MVP</span>
+            <button class="icon-btn-xs mobile-only" id="close-sidebar-btn" type="button" aria-label="Đóng danh mục">×</button>
           </div>
-          <div class="syllabus-tree" id="wb-syllabus-tree"></div>
-          <div class="wb-sidebar-foot">
-            <div class="foot-row">
-              <span class="mono-kicker-xs">TIẾN ĐỘ MVP</span>
-              <span class="mono" id="sidebar-progress-text">0 / 4 Lab</span>
-            </div>
-            <div class="progress-bar-track"><i id="sidebar-progress-fill" style="width:0%"></i></div>
-          </div>
+
+          <div class="sidebar-tree" id="sidebar-tree"></div>
+
+          <button class="sidebar-progress" id="sidebar-progress-btn" type="button">
+            <span>TIẾN ĐỘ</span>
+            <strong id="sidebar-progress-text">0 / 4 &gt;</strong>
+          </button>
         </aside>
 
-        <!-- PANE 2: Center Interactive Visual Stage + Bottom Numbered Step Rail + Dark Symbolic Block -->
-        <section class="wb-stage-col" aria-label="Sân khấu trực quan hóa động">
-          <div class="stage-frame">
-            <div class="stage-toolbar">
+        <!-- ==================== SECTION 1: LEARN (4-ZONE DESIGNED-TO-SCALE STUDIO) ==================== -->
+        <div class="section-learn" id="section-learn">
+          <!-- CENTER STAGE COLUMN -->
+          <main class="stage-col" aria-label="Sân khấu mô hình 3D tương tác">
+            <!-- Lesson Header -->
+            <div class="lesson-header">
+              <div class="lesson-head-main">
+                <div class="lesson-crumb" id="lesson-crumb">02. Toán 3 / ĐSTT CNTT / Bài 2 của 2</div>
+                <h1 id="lesson-title">Phép chiếu vuông góc &amp; Bình phương tối thiểu</h1>
+                <p class="lesson-sub" id="lesson-subtitle"></p>
+              </div>
+              <div class="lesson-meta-pills" id="lesson-meta-pills"></div>
+            </div>
+
+            <!-- Interactive Stage Card -->
+            <section class="stage-card" aria-label="Không gian trực quan hóa Toán học 3D">
+              <!-- Top Overlay Bar: Floating KPI Chips + Stage Tools -->
+              <div class="stage-hud-bar">
+                <div class="kpi-strip" id="stage-kpi-strip" aria-live="polite"></div>
+                <div class="stage-tools">
+                  <div class="stage-mode-switch" role="tablist" aria-label="Chế độ xem sân khấu">
+                    <button class="sm-btn active" data-stage-view="iso" role="tab" aria-selected="true" type="button">Mô hình 3D</button>
+                    <button class="sm-btn" data-stage-view="geo3d" role="tab" aria-selected="false" type="button">Đồ thị 3D</button>
+                    <button class="sm-btn" data-stage-view="geo2d" role="tab" aria-selected="false" type="button">Đồ thị 2D</button>
+                  </div>
+                  <button class="tool-btn" id="btn-replay" type="button" title="Chạy lại bước (R)">↻ Replay</button>
+                  <button class="tool-btn" id="btn-pause" type="button" title="Tạm dừng / Chạy hoạt ảnh (Space)">❚❚ Pause</button>
+                  <button class="tool-btn" id="btn-params-toggle" type="button" title="Mở thanh tinh chỉnh tham số & Preset TLU">⚙ Tham số</button>
+                </div>
+              </div>
+
+              <!-- Collapsible Live Parameters & Presets Drawer (Synced with Iso 3D, Geo 3D, Geo 2D) -->
+              <div class="params-drawer" id="params-drawer" hidden>
+                <div class="params-drawer-top">
+                  <div class="preset-row" id="stage-presets"></div>
+                  <div class="geo3d-cam-bar" id="geo3d-cam-bar" hidden>
+                    <button class="cam-mini-btn" data-geo3d-sub="primary" id="btn-geo3d-sub-a" type="button">Không gian cột C(A)</button>
+                    <button class="cam-mini-btn" data-geo3d-sub="secondary" id="btn-geo3d-sub-b" type="button">Mặt sai số SSE</button>
+                    <button class="cam-mini-btn" data-cam-preset="iso" type="button">Góc chuẩn</button>
+                    <button class="cam-mini-btn" data-cam-preset="top" type="button">Trên</button>
+                    <button class="cam-mini-btn" id="btn-cam-spin" type="button">↻ Xoay</button>
+                    <button class="cam-mini-btn" data-cam-preset="zoom-in" type="button">+</button>
+                    <button class="cam-mini-btn" data-cam-preset="zoom-out" type="button">−</button>
+                  </div>
+                </div>
+                <div class="params-controls" id="lab-controls"></div>
+                <div class="formula-strip">
+                  <span class="formula-badge">✓ SymPy-Verified</span>
+                  <code id="lab-formula-expr"></code>
+                </div>
+              </div>
+
+              <!-- Stage Visual Viewport: 1) Pure-SVG 2:1 Isometric 3D  2) Orbitable 3D Canvas  3) Draggable 2D SVG -->
+              <div class="stage-viewport" id="stage-viewport">
+                <div class="stage-layer-iso" id="stage-iso-wrap"></div>
+                <div class="stage-layer-geo3d" id="stage-geo3d-wrap" hidden>
+                  <canvas id="lab-canvas-3d" class="canvas-3d" aria-label="Đồ thị Toán 3D xoay 360 độ"></canvas>
+                </div>
+                <div class="stage-layer-geo2d" id="stage-geo2d-wrap" hidden></div>
+              </div>
+
+              <!-- Bottom Stage Legend & Node Inspection Hint -->
+              <div class="stage-bottom-bar">
+                <div class="stage-legend" id="stage-legend"></div>
+                <span class="stage-click-hint" id="stage-click-hint">Nhấp vào bất kỳ khối 3D nào để xem công thức</span>
+              </div>
+            </section>
+
+            <!-- Bottom Numbered Step Scrubber Card (IN THIS LESSON · 1..10) -->
+            <nav class="timeline-card" aria-label="Tiến trình 10 bước trong bài học">
+              <div class="timeline-head">
+                <span class="mono-label">TRONG BÀI HỌC NÀY</span>
+                <span class="mono-muted" id="timeline-step-text">Bước 1 / 10</span>
+              </div>
+              <div class="timeline-rail" id="timeline-rail"></div>
+            </nav>
+          </main>
+
+          <!-- RIGHT NARRATIVE RAIL (Story Card + Node Inspector / AI Tutor + YOU'LL LEARN) -->
+          <aside class="rail-col" aria-label="Kịch bản học tập và Gia sư AI">
+            <!-- Quick Rail Switcher: Story Guide vs AI Tutor Socratic -->
+            <div class="rail-switch" role="tablist">
+              <button class="rail-tab active" data-rail-tab="story" role="tab" aria-selected="true" type="button">Hướng dẫn bước</button>
+              <button class="rail-tab" data-rail-tab="tutor" role="tab" aria-selected="false" type="button">AI Tutor <span class="mini-tag">Socratic</span></button>
+            </div>
+
+            <!-- RAIL PANEL A: NARRATIVE STORY CARD + YOU'LL LEARN -->
+            <div class="rail-pane" id="rail-pane-story">
+              <!-- Clickable Isometric Node Inspector Banner (Shown when user clicks a 3D block) -->
+              <div class="node-inspector" id="node-inspector" hidden>
+                <div class="ni-head">
+                  <span class="ni-badge">KHỐI 3D ĐANG CHỌN</span>
+                  <button class="icon-btn-xs" id="close-node-inspector" type="button" aria-label="Đóng thông tin khối">×</button>
+                </div>
+                <strong id="ni-title"></strong>
+                <div class="ni-role" id="ni-role"></div>
+                <code class="ni-formula" id="ni-formula"></code>
+                <p id="ni-desc"></p>
+              </div>
+
+              <!-- Story Card -->
+              <article class="card story-card">
+                <div class="story-meta">
+                  <span class="mono-muted" id="story-step-num">BƯỚC 1 / 10</span>
+                  <span class="tag-pill" id="story-tag-pill">VẤN ĐỀ</span>
+                </div>
+
+                <h2 id="story-title"></h2>
+                <p class="story-body" id="story-body"></p>
+
+                <!-- Interactive Prediction Gate / Exercise / Quiz / Summary Box -->
+                <div class="task-box" id="story-task-box" hidden></div>
+
+                <!-- Semantic Callout Box (KEY IDEA / GOOD TO KNOW / WATCH OUT) -->
+                <div class="callout-card" id="story-callout">
+                  <span class="callout-ico" id="story-callout-ico" aria-hidden="true">!</span>
+                  <div class="callout-content">
+                    <div class="callout-label" id="story-callout-label">LƯU Ý BẢN CHẤT</div>
+                    <p id="story-callout-text"></p>
+                  </div>
+                </div>
+
+                <!-- WHAT CHANGED Diff List -->
+                <div class="changed-box" id="story-changed-box">
+                  <div class="mono-label">THAY ĐỔI Ở BƯỚC NÀY</div>
+                  <ul class="changed-list" id="story-changed-list"></ul>
+                </div>
+
+                <!-- Navigation Footer -->
+                <div class="story-footer">
+                  <button class="pop-btn" id="btn-prev-step" type="button">← Trước</button>
+                  <button class="pop-btn pop-btn-green flex-1" id="btn-next-step" type="button">Tiếp theo →</button>
+                </div>
+                <div class="kbd-bar">
+                  <kbd>←</kbd><kbd>→</kbd> chuyển bước · <kbd>R</kbd> chạy lại · <kbd>Space</kbd> dừng
+                </div>
+              </article>
+
+              <!-- Bottom YOU'LL LEARN Checklist Card -->
+              <section class="card learn-list-card" aria-label="Mục tiêu đạt được">
+                <div class="mono-label">BẠN SẼ NẮM VỮNG</div>
+                <ul class="learn-checklist" id="youll-learn-list"></ul>
+              </section>
+            </div>
+
+            <!-- RAIL PANEL B: CONTEXT-AWARE AI MATH TUTOR SOCRATIC -->
+            <div class="rail-pane" id="rail-pane-tutor" hidden>
+              <div class="card tutor-card">
+                <div class="tutor-head">
+                  <div>
+                    <strong>Gia sư AI Socratic</strong>
+                    <small id="tutor-quota-label">Đồng bộ Lab-State · Chế độ Khách (10/10)</small>
+                  </div>
+                  <button class="cam-mini-btn" id="toggle-json-btn" type="button">JSON</button>
+                </div>
+
+                <div class="json-box" id="state-json-box" hidden>
+                  <pre id="state-json-pre"></pre>
+                </div>
+
+                <div class="tier-row" role="group" aria-label="Mức gợi ý Socratic">
+                  <button class="tier-btn active" data-tier="1" type="button">Mức 1 · Trực giác</button>
+                  <button class="tier-btn" data-tier="2" type="button">Mức 2 · Hướng giải</button>
+                  <button class="tier-btn" data-tier="3" type="button">Mức 3 · Từng bước</button>
+                </div>
+
+                <div class="prompt-chips" id="tutor-quick-prompts"></div>
+                <div class="chat-feed" id="tutor-messages" aria-live="polite"></div>
+
+                <form class="chat-form" id="tutor-form">
+                  <input id="tutor-input" type="text" placeholder="Hỏi về khối 3D, Aᵀe=0 hoặc thử đòi đáp án..." autocomplete="off" />
+                  <button class="pop-btn pop-btn-green" type="submit">Gửi</button>
+                </form>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- ==================== SECTION 2: PRACTICE (LUYỆN TẬP & 18 MÃ LỖI TƯ DUY) ==================== -->
+        <section class="section-full" id="section-practice" hidden aria-label="Luyện tập và chẩn đoán 18 mã lỗi tư duy">
+          <div class="full-container">
+            <div class="full-head">
               <div>
-                <span class="mono-kicker-xs" id="stage-kicker">MÔ HÌNH ĐỘNG ĐỒNG BỘ 3D / 2D</span>
-                <h2 id="stage-model-title"></h2>
+                <div class="lesson-crumb">THỰC HÀNH CHẨN ĐOÁN · KIỂM CHỨNG XÁC ĐỊNH</div>
+                <h1>Luyện tập bài tập TLU &amp; Bắt lỗi tư duy</h1>
+                <p class="lesson-sub">Thử nhập cả đáp án đúng lẫn các lỗi sinh viên hay mắc (như 0/0, nhầm diện tích = 5, quên cột 1 ra 4.31) để xem hệ thống phân loại đúng mã lỗi.</p>
               </div>
-              <div class="preset-group" id="stage-presets"></div>
+              <button class="pop-btn pop-btn-green" data-section="learn" type="button">← Quay lại Sân khấu 3D</button>
             </div>
-
-            <!-- 3D / 2D View Mode Switcher & 3D Orbit Camera Controls -->
-            <div class="stage-mode-bar" id="stage-mode-bar">
-              <div class="view-mode-pills" id="stage-view-modes" role="tablist" aria-label="Chế độ hiển thị 3D và 2D"></div>
-              <div class="cam-controls" id="cam-3d-controls" aria-label="Điều khiển góc nhìn 3D">
-                <button class="cam-btn" data-cam-preset="iso" type="button" title="Góc nhìn nghiêng chuẩn">Góc chuẩn</button>
-                <button class="cam-btn" data-cam-preset="top" type="button" title="Nhìn từ trên xuống">Trên</button>
-                <button class="cam-btn" data-cam-preset="front" type="button" title="Nhìn chính diện">Chính diện</button>
-                <button class="cam-btn" id="btn-cam-spin" type="button" title="Tự xoay 360°">↻ Xoay</button>
-                <button class="cam-btn cam-icon" data-cam-preset="zoom-in" type="button" aria-label="Phóng to 3D">+</button>
-                <button class="cam-btn cam-icon" data-cam-preset="zoom-out" type="button" aria-label="Thu nhỏ 3D">−</button>
-              </div>
-            </div>
-
-            <!-- Interactive 3D Canvas & 2D SVG on Tactile Drafting Plate -->
-            <div class="drafting-plate stage-svg-box" id="lab-svg-container">
-              <canvas id="lab-canvas-3d" class="canvas-3d lab-canvas-3d" aria-label="Mô hình Toán học 3D tương tác (kéo để xoay, cuộn để thu phóng)"></canvas>
-              <div id="lab-svg-2d" hidden></div>
-            </div>
-
-            <!-- Legend -->
-            <div class="stage-legend" id="lab-legend"></div>
-
-            <!-- Dynamic Controls -->
-            <div class="stage-params" id="lab-controls"></div>
-
-            <!-- Playback Controls -->
-            <div class="stage-playback">
-              <button class="ctl-btn accent-ctl" id="lab-play-btn" type="button">▶ Chạy mô phỏng</button>
-              <button class="ctl-btn" id="lab-replay-btn" type="button">↻ Đặt lại</button>
-              <label class="ctl-speed">
-                <span>Tốc độ</span>
-                <select id="lab-speed-select" aria-label="Tốc độ hoạt ảnh">
-                  <option value="0.5">0.5×</option>
-                  <option value="1" selected>1×</option>
-                  <option value="1.5">1.5×</option>
-                  <option value="2">2×</option>
-                </select>
-              </label>
-              <span class="kbd-hint">Space: Chạy/Dừng · R: Đặt lại · ←/→: Chuyển bước</span>
-            </div>
-          </div>
-
-          <!-- Numbered Step Rail (Algo Lab style right under diagram) -->
-          <nav class="step-rail-card" aria-label="Thanh tiến trình 10 bước">
-            <div class="step-rail-head">
-              <span class="mono-kicker-xs">TRONG BÀI HỌC NÀY · 10 BƯỚC SƯ PHẠM</span>
-              <span class="mono-kicker-xs" id="rail-step-summary">Bước 1 / 10</span>
-            </div>
-            <ol class="step-rail-list" id="lab-step-list"></ol>
-          </nav>
-
-          <!-- Dark Symbolic / SymPy Derivation Panel (High contrast in both Light & Dark themes) -->
-          <div class="symbolic-code-card" aria-live="polite">
-            <div class="code-card-head">
-              <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="code-title">BIỂU THỨC ĐỒNG BỘ &amp; KIỂM CHỨNG XÁC ĐỊNH</span>
-              <span class="verify-badge verified" id="formula-verify-pill">✓ SymPy-Ready Verified</span>
-            </div>
-            <div class="code-card-body">
-              <div class="code-expr" id="lab-formula-expr"></div>
-              <p class="code-explain" id="lab-formula-explain"></p>
+            <div class="practice-grid" id="practice-grid"></div>
+            <div class="card" style="margin-top:16px;">
+              <div class="mono-label" style="margin-bottom:10px;">DANH MỤC 18 MÃ LỖI TƯ DUY ĐÃ CHẨN ĐOÁN / SẴN SÀNG BẮT LỖI</div>
+              <div class="misc-tags-grid" id="practice-misc-catalog"></div>
             </div>
           </div>
         </section>
 
-        <!-- PANE 3: Right Stacked Inspector (Guide / AI Tutor + Live Quantitative Metrics) -->
-        <aside class="wb-inspector-col" aria-label="Hướng dẫn bước, Gia sư AI và Chỉ số sống">
-          <div class="inspector-tabs" role="tablist">
-            <button class="insp-tab active" data-side-tab="guide" role="tab" aria-selected="true" type="button">
-              Hướng dẫn &amp; Bài tập
-            </button>
-            <button class="insp-tab" data-side-tab="tutor" role="tab" aria-selected="false" type="button">
-              AI Math Tutor <span class="tab-pill">Socratic</span>
-            </button>
-          </div>
-
-          <!-- Tab 1: Step Guide -->
-          <div class="inspector-panel" id="panel-guide">
-            <article class="insp-card">
-              <div class="guide-meta-row">
-                <span class="step-badge" id="guide-step-type">01 · TÌNH HUỐNG</span>
-                <span class="mono-kicker-xs" id="guide-step-num">BƯỚC 1 / 10</span>
+        <!-- ==================== SECTION 3: BLUEPRINTS (BẢN ĐỒ 13 TIẾT TOÁN TLU 3D ISOMETRIC) ==================== -->
+        <section class="section-blueprints" id="section-blueprints" hidden aria-label="Bản đồ kiến trúc Toán ĐH Thủy lợi 3D Isometric">
+          <main class="stage-col">
+            <div class="lesson-header">
+              <div class="lesson-head-main">
+                <div class="lesson-crumb">BẢN ĐỒ HỆ THỐNG TOÁN CNTT ĐH THỦY LỢI · 13 TIẾT TOÁN 3 &amp; GIẢI TÍCH 1</div>
+                <h1 id="bp-title">Giai đoạn 4 · Phép chiếu vuông góc &amp; Bình phương tối thiểu</h1>
+                <p class="lesson-sub" id="bp-subtitle"></p>
               </div>
-              <h2 id="guide-title"></h2>
-              <p class="guide-body" id="guide-body"></p>
-
-              <!-- Interactive Gate / Exercise / Quiz / Summary -->
-              <div class="task-box" id="guide-task-box" hidden></div>
-
-              <!-- Insight & Warning -->
-              <div class="callout-box insight" id="guide-insight-box">
-                <span class="callout-mark" aria-hidden="true">✳</span>
-                <p id="guide-insight-text"></p>
+              <div class="lesson-meta-pills">
+                <span class="meta-pill pill-mint">Nhấp khối 3D để xem chi tiết</span>
+                <span class="meta-pill pill-lav">5 giai đoạn mở rộng</span>
               </div>
-              <div class="callout-box warning" id="guide-warning-box" hidden>
-                <span class="callout-mark" aria-hidden="true">!</span>
-                <p id="guide-warning-text"></p>
-              </div>
+            </div>
 
-              <div class="guide-footer-nav">
-                <button class="btn-tactile btn-sm" id="btn-prev-step" type="button">← Trước</button>
-                <button class="btn-coral flex-1" id="btn-next-step" type="button">Tiếp theo →</button>
+            <section class="stage-card">
+              <div class="stage-hud-bar">
+                <div class="kpi-strip" id="bp-kpi-strip"></div>
+                <div class="stage-tools">
+                  <button class="tool-btn" id="bp-prev-btn" type="button">← Thu gọn</button>
+                  <button class="tool-btn pop-btn-green" id="bp-next-btn" type="button">Mở rộng →</button>
+                </div>
               </div>
+              <div class="stage-viewport">
+                <div class="stage-layer-iso" id="bp-iso-wrap"></div>
+              </div>
+              <div class="stage-bottom-bar">
+                <div class="stage-legend">
+                  <span class="leg-item"><i class="leg-dot req"></i> Luồng kiến thức tiên quyết</span>
+                  <span class="leg-item"><i class="leg-dot ok"></i> Học phần đã có Lab 3D MVP</span>
+                </div>
+                <span class="stage-click-hint">Nhấp bất kỳ khối 3D nào để mở thẻ kiểm tra bên phải</span>
+              </div>
+            </section>
+
+            <nav class="timeline-card" aria-label="Thanh trượt giai đoạn chương trình Toán TLU">
+              <div class="timeline-head">
+                <span class="mono-label">QUY MÔ CHƯƠNG TRÌNH ĐÀO TẠO</span>
+                <span class="mono-muted" id="bp-stage-counter">Giai đoạn 4 / 5</span>
+              </div>
+              <div class="timeline-rail" id="bp-stage-rail"></div>
+            </nav>
+          </main>
+
+          <aside class="rail-col">
+            <article class="card story-card" id="bp-inspector-card">
+              <div class="story-meta">
+                <span class="mono-muted">KIỂM TRA KHỐI KIẾN THỨC</span>
+                <span class="tag-pill tone-ok">BLUEPRINT</span>
+              </div>
+              <h2 id="bp-insp-title">Chọn một khối 3D trên bản đồ</h2>
+              <div class="ni-role" id="bp-insp-role">Đề cương Giải tích 1 &amp; 13 Tiết Toán 3 (TS. Vũ Nam Phong)</div>
+              <code class="ni-formula" id="bp-insp-formula">AᵀA·x̂ = Aᵀb  ·  A = UΣVᵀ</code>
+              <p class="story-body" id="bp-insp-desc">Nhấp trực tiếp vào từng khối 3D Isometric ở sân khấu bên trái để xem công thức bản chất, vai trò liên môn và nhảy thẳng vào bài học tương tác 10 bước tương ứng.</p>
+              <button class="pop-btn pop-btn-green" id="bp-open-lesson-btn" type="button" hidden>Mở bài học 10 bước →</button>
             </article>
 
-            <!-- Live Quantitative Metrics Card (Algo Lab style sunken chips) -->
-            <div class="insp-card metrics-card" aria-live="polite">
-              <div class="metrics-card-head">
-                <span class="mono-kicker-xs">CHỈ SỐ ĐỊNH LƯỢNG TRỰC TIẾP</span>
-                <span class="live-chip"><i></i> SYNC</span>
-              </div>
-              <div class="metrics-list" id="lab-telemetry"></div>
-            </div>
+            <section class="card learn-list-card">
+              <div class="mono-label">NGUYÊN TẮC MINH BẠCH DỮ LIỆU</div>
+              <p class="small-note">Bản đồ phân tách rõ <strong>04 Lab MVP đã hoàn thiện</strong> và <strong>Tiết 10–13 thuộc Giai đoạn 2</strong>; không bịa số liệu khảo sát sinh viên TLU trước khi thu thập thực nghiệm.</p>
+            </section>
+          </aside>
+        </section>
 
-            <div class="tutor-shortcut-card">
+        <!-- ==================== SECTION 4: AI & CHEATSHEETS (CÔNG THỨC TLU + NHẬT KÝ PHIÊN) ==================== -->
+        <section class="section-full" id="section-cheatsheets" hidden aria-label="Bảng tra cứu công thức Toán TLU và Báo cáo minh bạch">
+          <div class="full-container">
+            <div class="full-head">
               <div>
-                <strong>Cần gợi ý cho đúng trạng thái hiện tại?</strong>
-                <p>AI Tutor đang đọc tham số trực tiếp từ đồ thị.</p>
+                <div class="lesson-crumb">TRA CỨU NHANH · ĐỐI CHIẾU SYMPY &amp; BÀI GIẢNG ĐHTL</div>
+                <h1>Bảng công thức &amp; Kiến trúc AI Socratic</h1>
+                <p class="lesson-sub">Tóm tắt các công thức trọng tâm đã kiểm chứng bằng SymPy cho Giải tích 1 và Toán 3 CNTT (TS. Vũ Nam Phong), cùng bộ dữ liệu phiên cục bộ minh bạch.</p>
               </div>
-              <button class="btn-tactile btn-sm" id="open-tutor-from-guide" type="button">Hỏi AI →</button>
+              <button class="pop-btn pop-btn-green" data-section="learn" type="button">← Quay lại Sân khấu 3D</button>
+            </div>
+
+            <div class="cheat-grid">
+              <article class="card">
+                <div class="story-meta"><span class="mono-muted">GIẢI TÍCH 1 · MATH111</span><span class="tag-pill tone-info">LAB 1</span></div>
+                <h3>Đạo hàm &amp; Tiếp tuyến</h3>
+                <code class="ni-formula">f′(x₀) = lim_{h→0, h≠0} [f(x₀+h) − f(x₀)] / h</code>
+                <p class="small-note">Không thay trực tiếp h = 0 (lỗi M-CALC-01). Tại x₀ = 0 của |x|, giới hạn trái (−1) ≠ phải (+1) nên không có đạo hàm.</p>
+              </article>
+              <article class="card">
+                <div class="story-meta"><span class="mono-muted">GIẢI TÍCH 1 · MATH111</span><span class="tag-pill tone-ok">LAB 2</span></div>
+                <h3>Tích phân Riemann &amp; Tròn xoay</h3>
+                <code class="ni-formula">∫₀³ (2x−2)dx = (−1)+4 = 3  |  V = π∫ₐᵇ [f(x)]²dx</code>
+                <p class="small-note">Phân biệt tích phân có dấu (3) với diện tích hình học (5, lỗi M-CALC-06). Thể tích xoay x² trên [0,3] bằng 243π/5 ≈ 152.681.</p>
+              </article>
+              <article class="card">
+                <div class="story-meta"><span class="mono-muted">TOÁN 3 · BÀI 7.10 TLU</span><span class="tag-pill tone-info">LAB 3</span></div>
+                <h3>Định thức &amp; Vector riêng</h3>
+                <code class="ni-formula">B = [[3,1],[0,2]] ⇒ det(B) = 6, λ₁ = 3, λ₂ = 2</code>
+                <p class="small-note">det(A) = 0 làm không gian sụp chiều và mất A⁻¹. Vector riêng thỏa A·v = λ·v nằm bất biến trên trục phương ban đầu.</p>
+              </article>
+              <article class="card">
+                <div class="story-meta"><span class="mono-muted">TOÁN 3 · BÀI 9 TLU</span><span class="tag-pill tone-ok">LAB 4</span></div>
+                <h3>Phép chiếu &amp; Bình phương tối thiểu</h3>
+                <code class="ni-formula">AᵀA·x̂ = Aᵀb  ⇔  Aᵀ·(b − Ax̂) = 0  (e ⊥ C(A))</code>
+                <p class="small-note">Bài 9.4: ŷ = 1+4t (SSE=44) · Parabol Slide 9: ŷ = 11−t+t² (SSE=20) · Đề 2 Câu 5: ŷ = −1.84+3.68t (SSE=4.336). Nhớ giữ cột toàn 1 trong A (tránh M-LA-08).</p>
+              </article>
             </div>
           </div>
-
-          <!-- Tab 2: Context-Aware AI Math Tutor -->
-          <div class="inspector-panel" id="panel-tutor" hidden>
-            <div class="tutor-card-shell">
-              <div class="tutor-top">
-                <div class="tutor-identity">
-                  <span class="tutor-orb">AI</span>
-                  <div>
-                    <strong>Gia sư AI Socratic</strong>
-                    <small id="tutor-quota-label">Chế độ kiểm chứng cục bộ · Sẵn sàng nối FastAPI</small>
-                  </div>
-                </div>
-                <button class="ctl-btn-xs" id="toggle-state-inspector" type="button">Lab-State JSON</button>
-              </div>
-
-              <div class="json-inspector" id="state-inspector" hidden>
-                <div class="json-head">
-                  <span>NGỮ CẢNH THỜI GIAN THỰC (GỬI SANG AI)</span>
-                  <span class="verify-badge verified">Live Sync</span>
-                </div>
-                <pre id="state-inspector-json"></pre>
-              </div>
-
-              <div class="tier-bar" role="group" aria-label="Cấp độ gợi ý Socratic">
-                <span class="mono-kicker-xs">GỢI Ý:</span>
-                <button class="tier-pill active" data-tier="1" type="button">Mức 1 · Trực giác</button>
-                <button class="tier-pill" data-tier="2" type="button">Mức 2 · Hướng giải</button>
-                <button class="tier-pill" data-tier="3" type="button">Mức 3 · Từng bước</button>
-              </div>
-
-              <div class="quick-prompts" id="tutor-quick-prompts"></div>
-              <div class="chat-feed" id="tutor-messages" aria-live="polite"></div>
-
-              <form class="chat-form" id="tutor-form">
-                <label for="tutor-input" class="sr-only">Nhập câu hỏi cho AI Math Tutor</label>
-                <input id="tutor-input" type="text" placeholder="Hỏi về đồ thị hiện tại, lỗi sai, hoặc thử đòi đáp án..." autocomplete="off" />
-                <button class="btn-coral btn-sm" type="submit">Gửi</button>
-              </form>
-            </div>
-          </div>
-        </aside>
-      </div>
-    </main>
-
-    <!-- ==================== VIEW D: PERSONAL DASHBOARD ==================== -->
-    <main id="view-dashboard" class="portal-shell view-panel" hidden>
-      <section class="rack-panel">
-        <div class="section-header compact">
-          <div class="section-titles">
-            <div class="mono-kicker">
-              <span class="beacon-dot" aria-hidden="true"></span>
-              <span>// KHÔNG GIAN HỌC TẬP CÁ NHÂN</span>
-            </div>
-            <h1 id="dashboard-heading">Tiến độ &amp; Chẩn đoán lỗ hổng kiến thức</h1>
-            <p class="section-sub">Lưu cục bộ trên trình duyệt — tự động ghi nhận bước hoàn thành, lượt thao tác mô hình và lỗi tư duy.</p>
-          </div>
-          <button class="btn-tactile btn-sm" id="reset-progress-btn" type="button">Đặt lại dữ liệu cục bộ</button>
-        </div>
-
-        <div class="kpi-grid" id="dashboard-kpis"></div>
-
-        <div class="grid-2 mt-20">
-          <div class="glass-card">
-            <div class="card-badge-row">
-              <span class="mono-tag">LỘ TRÌNH 04 LAB MVP</span>
-              <span class="mono-kicker-xs">GIẢI TÍCH 1 &amp; TOÁN 3</span>
-            </div>
-            <div id="dashboard-lessons-list" class="progress-stack"></div>
-          </div>
-
-          <div class="glass-card">
-            <div class="card-badge-row">
-              <span class="mono-tag accent">CHẨN ĐOÁN LỖ HỔNG TƯ DUY</span>
-              <span class="mono-kicker-xs">18 MÃ LỖI</span>
-            </div>
-            <div id="dashboard-misconceptions"></div>
-          </div>
-        </div>
-
-        <div class="glass-card mt-20">
-          <div class="card-badge-row">
-            <span class="mono-tag teal">BIỂU ĐỒ THÀNH THẠO KHÁI NIỆM</span>
-            <span class="mono-kicker-xs">CẬP NHẬT TỰ ĐỘNG</span>
-          </div>
-          <div id="dashboard-concept-bars" class="concept-grid"></div>
-        </div>
-      </section>
-    </main>
-
-    <!-- ==================== VIEW E: ADMIN LITE ==================== -->
-    <main id="view-admin" class="portal-shell view-panel" hidden>
-      <section class="rack-panel">
-        <div class="section-header compact">
-          <div class="section-titles">
-            <div class="mono-kicker">
-              <span class="beacon-dot" aria-hidden="true"></span>
-              <span>// HỆ THỐNG QUẢN TRỊ (ADMIN LITE · QUYỀN GIẢNG VIÊN)</span>
-            </div>
-            <h1>Kiểm duyệt học liệu, QA chống ảo giác &amp; Nhật ký phiên</h1>
-            <p class="section-sub">Chỉ hiển thị nhật ký ẩn danh của phiên trình duyệt hiện tại và danh sách kịch bản kiểm thử — không thu thập PII.</p>
-          </div>
-          <div class="admin-btn-row">
-            <button class="btn-coral btn-sm" id="export-pilot-csv" type="button">Xuất log (CSV)</button>
-            <button class="btn-tactile btn-sm" id="export-pilot-json" type="button">Xuất JSON ẩn danh</button>
-          </div>
-        </div>
-
-        <div class="kpi-grid" id="admin-kpis"></div>
-
-        <div class="grid-2 mt-20">
-          <div class="glass-card">
-            <div class="card-badge-row">
-              <span class="mono-tag">KIỂM THỬ CHẤT LƯỢNG &amp; CHỐNG ẢO GIÁC</span>
-              <span class="mono-kicker-xs">20 KỊCH BẢN QA</span>
-            </div>
-            <div id="admin-content-table"></div>
-          </div>
-
-          <div class="glass-card">
-            <div class="card-badge-row">
-              <span class="mono-tag blue">NHẬT KÝ TƯƠNG TÁC ẨN DANH</span>
-              <span class="mono-kicker-xs">KHÔNG PII</span>
-            </div>
-            <div id="admin-telemetry-log" class="log-stack"></div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Footer -->
-    <footer class="site-footer">
-      <div class="footer-pill">
-        <span><strong>MATHMOTION AI</strong> · Dự án sinh viên CNTT ĐH Thủy lợi · TLU AI Challenge 2027</span>
-        <span class="footer-links">
-          <span>Không thu PII · Lưu tiến độ cục bộ</span>
-          <span>·</span>
-          <a href="../docs/00_BAO_CAO_TIEN_KHA_THI_VA_DE_XUAT.md" target="_blank" rel="noreferrer">Báo cáo tiền khả thi ↗</a>
-        </span>
-      </div>
-    </footer>
-
-    <!-- Mobile Frosted Floating Bottom Dock (dilum.dev ergonomics) -->
-    <nav class="mobile-bottom-dock" aria-label="Điều hướng di động">
-      <button class="dock-btn active" data-route="home" type="button">
-        <span class="dock-ico" aria-hidden="true">⌂</span><span>Trang chủ</span>
-      </button>
-      <button class="dock-btn" data-route="library" type="button">
-        <span class="dock-ico" aria-hidden="true">◫</span><span>Thư viện</span>
-      </button>
-      <button class="dock-btn" data-route="lab" data-lab="la-least-squares" type="button">
-        <span class="dock-ico" aria-hidden="true">∫</span><span>Lab động</span>
-      </button>
-      <button class="dock-btn" data-route="dashboard" type="button">
-        <span class="dock-ico" aria-hidden="true">◎</span><span>Cá nhân</span>
-      </button>
-      <button class="dock-btn admin-only" data-route="admin" id="dock-admin" type="button" hidden>
-        <span class="dock-ico" aria-hidden="true">⌘</span><span>Quản trị</span>
-      </button>
-    </nav>
-
-    <!-- Demo Auth / Role Modal -->
-    <div class="modal-backdrop" id="auth-modal" hidden>
-      <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
-        <div class="modal-head">
-          <h2 id="auth-modal-title">Phiên làm việc mẫu (Phân quyền RBAC)</h2>
-          <button class="icon-xs-btn" id="close-auth-modal" type="button" aria-label="Đóng">×</button>
-        </div>
-        <p class="modal-desc">
-          Chọn vai trò để kiểm thử luồng phân quyền trên giao diện. Tên hiển thị tùy chọn chỉ lưu cục bộ trong <code>localStorage</code>.
-        </p>
-        <form id="auth-demo-form">
-          <label class="form-field">
-            <span>Tên hiển thị cục bộ (tùy chọn)</span>
-            <input id="auth-name-input" type="text" placeholder="Ví dụ: Sinh viên CNTT K67" maxlength="40" />
-          </label>
-          <label class="form-field">
-            <span>Vai trò truy cập</span>
-            <select id="auth-role-input">
-              <option value="student">Sinh viên TLU (Đầy đủ không gian cá nhân &amp; AI)</option>
-              <option value="admin">Quản trị / Giảng viên (Mở Admin Lite &amp; Xuất log)</option>
-              <option value="guest">Khách (Dùng thử &amp; giới hạn 10 lượt AI)</option>
-            </select>
-          </label>
-          <div class="modal-actions">
-            <button class="btn-tactile btn-sm" id="cancel-auth-modal" type="button">Hủy</button>
-            <button class="btn-coral btn-sm" type="submit">Áp dụng vai trò</button>
-          </div>
-        </form>
+        </section>
       </div>
     </div>
 
-    <!-- Floating Pill Toast (Algo Lab style) -->
+    <!-- ==================== SEARCH COMMAND PALETTE MODAL (Ctrl + K) ==================== -->
+    <div class="modal-backdrop" id="search-modal" hidden role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+      <div class="modal-card search-modal-card">
+        <div class="modal-head">
+          <strong id="search-modal-title">⌕ Tìm nhanh bài học, bước &amp; mã lỗi tư duy</strong>
+          <button class="icon-btn-xs" id="close-search-modal" type="button" aria-label="Đóng tìm kiếm">×</button>
+        </div>
+        <input class="search-modal-input" id="search-modal-input" type="text" placeholder="Nhập: Bài 9.4, trực giao, det = 0, M-LA-08, Riemann..." autocomplete="off" />
+        <div class="search-results" id="search-results"></div>
+      </div>
+    </div>
+
+    <!-- ==================== PROGRESS & ADMIN TELEMETRY MODAL ==================== -->
+    <div class="modal-backdrop" id="progress-modal" hidden role="dialog" aria-modal="true" aria-labelledby="progress-modal-title">
+      <div class="modal-card progress-modal-card">
+        <div class="modal-head">
+          <strong id="progress-modal-title">Tiến độ phiên học &amp; Nhật ký minh bạch</strong>
+          <button class="icon-btn-xs" id="close-progress-modal" type="button" aria-label="Đóng cửa sổ tiến độ">×</button>
+        </div>
+        <div class="kpi-strip modal-kpis" id="progress-modal-kpis"></div>
+        <div class="progress-modal-list" id="progress-modal-list"></div>
+        <div class="admin-panel-box" id="admin-panel-box" hidden>
+          <div class="mono-label" style="margin-bottom:6px;">QUẢN TRỊ LITE (CHỈ VAI TRÒ ADMIN/GV) · NHẬT KÝ ẨN DANH</div>
+          <div class="admin-log-list" id="admin-log-list"></div>
+          <div class="admin-actions">
+            <button class="pop-btn" id="export-csv-btn" type="button">Xuất CSV ẩn danh</button>
+            <button class="pop-btn" id="export-json-btn" type="button">Xuất JSON ẩn danh</button>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <span class="small-note">Lưu cục bộ trên trình duyệt · Không có dữ liệu khảo sát giả lập.</span>
+          <button class="pop-btn" id="reset-progress-btn" type="button">Đặt lại tiến độ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Pill Toast -->
     <div class="toast-pill" id="toast" role="status" aria-live="polite"></div>
 
-    <!-- Modular Application Scripts -->
+    <!-- Modular Application Scripts (Zero-Build, 100% Offline) -->
     <script src="js/mathEngine.js"></script>
     <script src="js/curriculumData.js"></script>
     <script src="js/labRenderers.js"></script>
     <script src="js/engine3d.js"></script>
     <script src="js/labRenderers3d.js"></script>
+    <script src="js/isoMathEngine.js"></script>
+    <script src="js/isoScenesData.js"></script>
     <script src="js/tutorEngine.js"></script>
     <script src="js/app.js"></script>
   </body>

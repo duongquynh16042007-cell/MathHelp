@@ -1,6 +1,6 @@
-# MathMotion AI — Frontend Prototype (Architectural Lab Workbench)
+# MathMotion AI — Frontend Prototype (Designed-to-Scale 3D Isometric Math Edition)
 
-Giao diện tương tác cho **MathMotion AI** (TLU AI Challenge 2027), xây dựng theo phong cách **Architectural Drafting Table** kết hợp **3-Pane Interactive Lab Workbench** (Light & Dark Mode) bằng HTML5, CSS3 và Vanilla JavaScript + SVG xác định (`zero-build`, không phụ thuộc Node.js/npm).
+Giao diện học Toán đại học tương tác cho **MathMotion AI** (TLU AI Challenge 2027), xây dựng theo ngôn ngữ thị giác **Designed to Scale** (*Warm Technical Paper* `#f4ebe0` & *Obsidian Blueprint Dark Mode* `#0b0c11`, 100% `JetBrains Mono`, bố cục 4 vùng toàn màn hình không cuộn, mô hình khối 3D Isometric Pure-SVG với hạt dữ liệu chuyển động và tự căn khung camera theo từng bước) bằng HTML5, CSS3 và Vanilla JavaScript (`zero-build`, 100% offline).
 
 ## Cách chạy nhanh tại máy cục bộ
 
@@ -15,15 +15,11 @@ Sau đó truy cập: `http://127.0.0.1:8088`
 
 ## Cấu trúc thư mục
 
-- `index.html`: Ứng dụng SPA gồm Trang chủ (Hero 4-Lab Sandbox, 04 thẻ Primer, Cơ sở khoa học, Bản đồ 13 Tiết Toán 3 TLU, Phân quyền RBAC), Thư viện học liệu, Phòng thí nghiệm Toán học (3-Pane Workbench), Không gian cá nhân và Quản trị viên Lite.
-- `css/styles.css`: Hệ thống thiết kế Light/Dark Drafting Table, nút xúc giác, responsive từ desktop (`1280px+`) đến mobile (`390px` với thanh điều hướng đáy cố định) và hỗ trợ `prefers-reduced-motion`.
-- `js/mathEngine.js`: Bộ tính toán xác định cho 4 phòng thí nghiệm (Đạo hàm, Tích phân Riemann, Biến đổi tuyến tính 2D, Phép chiếu vuông góc & Bình phương tối thiểu giải chính xác hệ chuẩn tắc `AᵀAx̂ = Aᵀb`) và bộ kiểm tra 18 mã lỗi tư duy.
-- `js/curriculumData.js`: Dữ liệu 04 bài học 10 bước sư phạm gắn sát đề cương Giải tích 1 & 13 Tiết Toán 3 (ĐSTT CNTT, TS. Vũ Nam Phong – ĐH Thủy lợi), 02 bài xem trước Giai đoạn 2 và bảng 18 lỗi tư duy.
-- `js/labRenderers.js`: Trình vẽ đồ họa SVG 2D xác định thích ứng Light/Dark và hỗ trợ kéo trực tiếp vector `v` (Lab 3) hoặc điểm thực nghiệm `(tᵢ, yᵢ)` (Lab 4).
-- `js/engine3d.js`: Lõi đồ họa 3D Canvas HiDPI không phụ thuộc thư viện ngoài (chiếu phối cảnh, sắp xếp chiều sâu Painter's Algorithm, đổ bóng Lambert, xoay camera 360° bằng chuột/cảm ứng và thu phóng).
-- `js/labRenderers3d.js`: Trình vẽ 3D toán học cho cả 4 phòng thí nghiệm (Mặt cong & Tiếp diện 3D; Khối Riemann 3D & Khối tròn xoay; Không gian tuyến tính ℝ³ & Khối hộp `|det|`; Phép chiếu đẳng cự 3D Không gian cột `C(A)` + Mặt Paraboloid sai số `SSE(C, D)`).
-- `js/tutorEngine.js`: Gia sư AI Socratic 3 mức đọc trực tiếp `Lab-State JSON`, chặn hỏi đáp án trực tiếp trước khi hoàn thành bài, gắn nhãn minh bạch trạng thái kiểm chứng toán học.
-- `js/app.js`: Bộ điều phối trạng thái SPA, chuyển đổi giao diện Sáng/Tối, phân quyền 3 vai trò (`Khách`, `Sinh viên TLU`, `Quản trị / GV`), lưu tiến độ cục bộ (`localStorage`) và xuất log ẩn danh dạng JSON/CSV.
+- `index.html` & `css/styles.css`: Khung ứng dụng 4 vùng (Topbar 4 tab `Học tương tác` · `Luyện tập` · `Bản đồ TLU` · `AI & Công thức` + `Ctrl+K`, Sidebar Giáo trình TLU + `TIẾN ĐỘ`, Sân khấu 3D trung tâm + Thanh 10 bước đáy, Cột kể chuyện phải với Callout / `THAY ĐỔI Ở BƯỚC NÀY` / `BẠN SẼ NẮM VỮNG` & AI Tutor Socratic).
+- `js/isoMathEngine.js` & `js/isoScenesData.js`: Lõi vẽ 3D Isometric 2:1 Pure-SVG (khối lăng trụ vát cạnh 6 lớp, hình trụ 3D, bệ dữ liệu, nhãn viên thuốc nổi có bóng đổ cứng, vòng sáng xanh chân khối khi nhấp chọn, trạng thái lỗi `×`, hoạt ảnh hạt chuyển động 60fps & nội suy `viewBox`), kèm kịch bản 10 bước cho 4 bài học TLU và Bản đồ 5 giai đoạn 13 Tiết Toán 3.
+- `js/engine3d.js` & `js/labRenderers3d.js`: Chế độ **Đồ thị 3D** xoay 360° (Canvas HiDPI không phụ thuộc CDN) cho phép chuyển ngay từ sơ đồ khối Isometric sang hình học 3D Euclid (Không gian cột `C(A)` Gram-Schmidt, Mặt Paraboloid `SSE(C, D)`, Khối tròn xoay, Khối hộp `|det(A₃)|`, Mặt cong & Tiếp diện).
+- `js/labRenderers.js`: Chế độ **Đồ thị 2D** tương tác kéo trực tiếp điểm đo `(tᵢ, yᵢ)` hoặc vector `v`.
+- `js/mathEngine.js`, `js/curriculumData.js`, `js/tutorEngine.js`, `js/app.js`: Bộ tính xác định chuẩn SymPy (`Bài 9.4`, `Parabol Slide 9`, `Đề 2 Câu 5`, `Bài 7.10`), 18 mã lỗi tư duy, Gia sư AI Socratic 3 mức đọc `Lab-State JSON`, phân quyền RBAC và xuất log ẩn danh CSV/JSON.
 
 ## Lưu ý minh bạch dữ liệu (Nguyên tắc khoa học)
 
