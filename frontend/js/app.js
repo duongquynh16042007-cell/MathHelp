@@ -88,10 +88,18 @@
       pR: 1.8,
       pr: 0.65,
       tPhase: 0.15,
-      // Vectors mode
+      // Vectors mode (Free custom u, v, w_i + Custom 3D Vector Field F=(P,Q,R))
       vecMode: 'cross',
       uVec: [2, 1, 0],
       vVec: [0, 2, 1],
+      showCross: true,
+      showSum: false,
+      showProj: false,
+      extraVectors: [],
+      nextVecIdx: 1,
+      fieldExpr: ['-y', 'x', 'a*0.6'],
+      fieldGridN: 3,
+      fieldEvalPt: [0, 0, 0],
       animating: false,
       cam: E3D.createCamera({ yaw: 0.74, pitch: 0.42, dist: 8.6, target: [0, 0, 0] })
     },
@@ -1089,8 +1097,27 @@
   function s3dSliderHtml(id, label, min, max, step, val) {
     return `
       <div class="s3d-slider-item">
-        <div class="s3d-slider-top"><label for="${id}">${label}</label><output id="out-${id}">${ME.fmt(val, 2)}</output></div>
-        <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" />
+        <div class="s3d-slider-top">
+          <label for="${id}">${label}</label>
+          <input class="s3d-num-inline" id="num-${id}" type="number" step="any" value="${ME.round(val, 3)}" aria-label="Nhập giá trị ${label}" />
+        </div>
+        <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${Math.max(min, Math.min(max, val))}" />
+      </div>
+    `;
+  }
+
+  function s3dCoordCardHtml(prefix, title, dotColor, vec, removableId = null) {
+    return `
+      <div class="s3d-vec-card">
+        <div class="s3d-vec-head">
+          <span class="s3d-vec-title"><i class="s3d-vec-dot" style="background:${dotColor}"></i>${escapeHtml(title)}</span>
+          ${removableId !== null ? `<button class="icon-btn-xs" data-del-vec="${removableId}" type="button" aria-label="Xóa vector">×</button>` : ''}
+        </div>
+        <div class="s3d-coord-grid">
+          <label class="s3d-coord-cell"><span>x</span><input id="${prefix}-x" data-vec-key="${prefix}" data-vec-axis="0" type="number" step="any" value="${vec[0]}" /></label>
+          <label class="s3d-coord-cell"><span>y</span><input id="${prefix}-y" data-vec-key="${prefix}" data-vec-axis="1" type="number" step="any" value="${vec[1]}" /></label>
+          <label class="s3d-coord-cell"><span>z</span><input id="${prefix}-z" data-vec-key="${prefix}" data-vec-axis="2" type="number" step="any" value="${vec[2]}" /></label>
+        </div>
       </div>
     `;
   }
@@ -1166,15 +1193,39 @@
       presetsEl.innerHTML = S3D.VECTOR_PRESETS
         .map((p) => `<button class="preset-btn ${p.id === s.vecMode ? 'active' : ''}" data-s3d-vec="${p.id}" type="button">${p.label}</button>`)
         .join('');
-      ctrlEl.innerHTML =
-        s.vecMode === 'cross'
-          ? s3dSliderHtml('s3d-ux', 'Vector u · tọa độ uₓ', -2.5, 2.5, 0.5, s.uVec[0]) +
-            s3dSliderHtml('s3d-uy', 'Vector u · tọa độ uᵧ', -2.5, 2.5, 0.5, s.uVec[1]) +
-            s3dSliderHtml('s3d-uz', 'Vector u · tọa độ u_z', -2.5, 2.5, 0.5, s.uVec[2]) +
-            s3dSliderHtml('s3d-vx', 'Vector v · tọa độ vₓ', -2.5, 2.5, 0.5, s.vVec[0]) +
-            s3dSliderHtml('s3d-vy', 'Vector v · tọa độ vᵧ', -2.5, 2.5, 0.5, s.vVec[1]) +
-            s3dSliderHtml('s3d-vz', 'Vector v · tọa độ v_z', -2.5, 2.5, 0.5, s.vVec[2])
-          : s3dSliderHtml('s3d-a', 'Cường độ trường a', -2.5, 2.5, 0.1, s.a);
+
+      if (s.vecMode === 'cross') {
+        const extraPalette = ['#a855f7', '#ec4899', '#eab308', '#10b981', '#ef4444'];
+        const extraCards = s.extraVectors
+          .map((ex, idx) => s3dCoordCardHtml(`ex-${ex.id}`, `Vector ${ex.name}`, ex.color || extraPalette[idx % extraPalette.length], ex.coords, ex.id))
+          .join('');
+        ctrlEl.innerHTML =
+          s3dCoordCardHtml('u', 'Vector u (Nhập tọa độ bất kỳ)', '#2563eb', s.uVec) +
+          s3dCoordCardHtml('v', 'Vector v (Nhập tọa độ bất kỳ)', '#0d9488', s.vVec) +
+          `<div class="s3d-vec-actions">
+            <button class="cam-mini-btn" id="s3d-add-vec-btn" type="button">+ Thêm vector w</button>
+            <button class="cam-mini-btn" id="s3d-swap-uv-btn" type="button">⇄ Đổi u ↔ v</button>
+            <button class="cam-mini-btn" id="s3d-rand-uv-btn" type="button">🎲 Ngẫu nhiên</button>
+          </div>` +
+          extraCards +
+          `<label class="s3d-check-row"><input id="s3d-chk-cross" type="checkbox" ${s.showCross ? 'checked' : ''} /><span>Hiện hình bình hành &amp; u × v</span></label>` +
+          `<label class="s3d-check-row"><input id="s3d-chk-sum" type="checkbox" ${s.showSum ? 'checked' : ''} /><span>Hiện tổng vector u + v</span></label>` +
+          `<label class="s3d-check-row"><input id="s3d-chk-proj" type="checkbox" ${s.showProj ? 'checked' : ''} /><span>Hiện hình chiếu proj_v(u) (90°)</span></label>`;
+      } else {
+        ctrlEl.innerHTML =
+          `<div class="s3d-vec-card">
+            <div class="s3d-vec-head"><span>NHẬP TRƯỜNG F(x, y, z) = (P, Q, R)</span></div>
+            <div class="s3d-field-row"><span>P =</span><input id="s3d-f-p" type="text" value="${escapeHtml(s.fieldExpr[0])}" spellcheck="false" autocomplete="off" /></div>
+            <div class="s3d-field-row"><span>Q =</span><input id="s3d-f-q" type="text" value="${escapeHtml(s.fieldExpr[1])}" spellcheck="false" autocomplete="off" /></div>
+            <div class="s3d-field-row"><span>R =</span><input id="s3d-f-r" type="text" value="${escapeHtml(s.fieldExpr[2])}" spellcheck="false" autocomplete="off" /></div>
+            <div class="s3d-expr-hint">Dùng x, y, z, a, b và sin, cos, exp, sqrt, abs</div>
+            <div class="s3d-parse-err" id="s3d-field-err" hidden></div>
+          </div>` +
+          s3dSliderHtml('s3d-a', 'Tham số trường a', -3, 3, 0.1, s.a) +
+          s3dSliderHtml('s3d-b', 'Tham số trường b', -3, 3, 0.1, s.b) +
+          s3dSliderHtml('s3d-fgrid', 'Mật độ lưới N×N×N', 2, 4, 1, s.fieldGridN) +
+          s3dCoordCardHtml('ep', 'Điểm đo Div / Curl (x₀, y₀, z₀)', '#f06a08', s.fieldEvalPt);
+      }
     }
 
     bindStudio3DControlEvents();
@@ -1183,14 +1234,28 @@
   function bindStudio3DControlEvents() {
     const s = runtime.s3d;
     const bindRange = (id, setter) => {
-      const el = $(id);
-      if (!el) return;
-      el.addEventListener('input', (e) => {
-        const val = Number(e.target.value);
-        setter(val);
-        if ($(`out-${id}`)) $(`out-${id}`).textContent = ME.fmt(val, 2);
-        renderStudio3DCanvas();
-      });
+      const rangeEl = $(id);
+      const numEl = $(`num-${id}`);
+      if (rangeEl) {
+        rangeEl.addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          setter(val);
+          if (numEl) numEl.value = String(ME.round(val, 3));
+          renderStudio3DCanvas();
+        });
+      }
+      if (numEl) {
+        numEl.addEventListener('input', (e) => {
+          const val = Number(e.target.value);
+          if (!Number.isFinite(val)) return;
+          setter(val);
+          if (rangeEl) {
+            const lo = Number(rangeEl.min), hi = Number(rangeEl.max);
+            rangeEl.value = String(Math.max(lo, Math.min(hi, val)));
+          }
+          renderStudio3DCanvas();
+        });
+      }
     };
 
     document.querySelectorAll('[data-s3d-pre]').forEach((b) =>
@@ -1209,7 +1274,13 @@
       b.addEventListener('click', () => { s.paramId = b.dataset.s3dParam; renderStudio3DPanel(); renderStudio3DCanvas(); })
     );
     document.querySelectorAll('[data-s3d-vec]').forEach((b) =>
-      b.addEventListener('click', () => { s.vecMode = b.dataset.s3dVec; renderStudio3DPanel(); renderStudio3DCanvas(); })
+      b.addEventListener('click', () => {
+        const pr = S3D.VECTOR_PRESETS.find((p) => p.id === b.dataset.s3dVec);
+        s.vecMode = b.dataset.s3dVec;
+        if (pr?.fieldExpr) s.fieldExpr = pr.fieldExpr.slice();
+        renderStudio3DPanel();
+        renderStudio3DCanvas();
+      })
     );
 
     bindRange('s3d-a', (v) => (s.a = v));
@@ -1225,17 +1296,80 @@
     bindRange('s3d-pr1', (v) => (s.pR = v));
     bindRange('s3d-pr2', (v) => (s.pr = v));
     bindRange('s3d-tph', (v) => (s.tPhase = v));
-    bindRange('s3d-ux', (v) => (s.uVec[0] = v));
-    bindRange('s3d-uy', (v) => (s.uVec[1] = v));
-    bindRange('s3d-uz', (v) => (s.uVec[2] = v));
-    bindRange('s3d-vx', (v) => (s.vVec[0] = v));
-    bindRange('s3d-vy', (v) => (s.vVec[1] = v));
-    bindRange('s3d-vz', (v) => (s.vVec[2] = v));
+    bindRange('s3d-fgrid', (v) => (s.fieldGridN = Math.max(2, Math.min(4, Math.round(v)))));
+
+    // Direct 3D Vector Coordinate Inputs (u, v, extra w_i, evaluation point ep)
+    document.querySelectorAll('[data-vec-key]').forEach((inp) =>
+      inp.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        if (!Number.isFinite(val)) return;
+        const key = inp.dataset.vecKey;
+        const axis = Number(inp.dataset.vecAxis);
+        if (key === 'u') s.uVec[axis] = val;
+        else if (key === 'v') s.vVec[axis] = val;
+        else if (key === 'ep') s.fieldEvalPt[axis] = val;
+        else if (key.startsWith('ex-')) {
+          const eid = Number(key.slice(3));
+          const target = s.extraVectors.find((ex) => ex.id === eid);
+          if (target) target.coords[axis] = val;
+        }
+        renderStudio3DCanvas();
+      })
+    );
+
+    // Add / Delete / Swap / Random Free Vectors
+    $('s3d-add-vec-btn')?.addEventListener('click', () => {
+      const idx = s.nextVecIdx++;
+      const colors = ['#a855f7', '#ec4899', '#eab308', '#10b981', '#ef4444'];
+      s.extraVectors.push({
+        id: idx,
+        name: `w${idx}`,
+        coords: [1, -1, 2],
+        color: colors[(idx - 1) % colors.length]
+      });
+      renderStudio3DPanel();
+      renderStudio3DCanvas();
+      showToast(`Đã thêm Vector tự do w${idx} = (1, −1, 2)`);
+    });
+    document.querySelectorAll('[data-del-vec]').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const eid = Number(btn.dataset.delVec);
+        s.extraVectors = s.extraVectors.filter((ex) => ex.id !== eid);
+        renderStudio3DPanel();
+        renderStudio3DCanvas();
+      })
+    );
+    $('s3d-swap-uv-btn')?.addEventListener('click', () => {
+      const tmp = s.uVec.slice();
+      s.uVec = s.vVec.slice();
+      s.vVec = tmp;
+      renderStudio3DPanel();
+      renderStudio3DCanvas();
+      showToast('Đã hoán đổi u ↔ v (để ý u × v đổi dấu!)');
+    });
+    $('s3d-rand-uv-btn')?.addEventListener('click', () => {
+      const rnd = () => Math.round((Math.random() * 6 - 3) * 2) / 2;
+      s.uVec = [rnd() || 1, rnd(), rnd()];
+      s.vVec = [rnd(), rnd() || 1, rnd()];
+      renderStudio3DPanel();
+      renderStudio3DCanvas();
+    });
+
+    // Custom Vector Field P, Q, R live expression inputs
+    ['s3d-f-p', 's3d-f-q', 's3d-f-r'].forEach((fid, idx) => {
+      $(fid)?.addEventListener('input', (e) => {
+        s.fieldExpr[idx] = e.target.value;
+        renderStudio3DCanvas();
+      });
+    });
 
     $('s3d-chk-tan')?.addEventListener('change', (e) => { s.showTangent = e.target.checked; renderStudio3DPanel(); renderStudio3DCanvas(); });
     $('s3d-chk-dbl')?.addEventListener('change', (e) => { s.showDoubleInt = e.target.checked; renderStudio3DPanel(); renderStudio3DCanvas(); });
     $('s3d-chk-wire')?.addEventListener('change', (e) => { s.showWire = e.target.checked; renderStudio3DCanvas(); });
     $('s3d-chk-slice')?.addEventListener('change', (e) => { s.showSlice = e.target.checked; renderStudio3DPanel(); renderStudio3DCanvas(); });
+    $('s3d-chk-cross')?.addEventListener('change', (e) => { s.showCross = e.target.checked; renderStudio3DCanvas(); });
+    $('s3d-chk-sum')?.addEventListener('change', (e) => { s.showSum = e.target.checked; renderStudio3DCanvas(); });
+    $('s3d-chk-proj')?.addEventListener('change', (e) => { s.showProj = e.target.checked; renderStudio3DCanvas(); });
   }
 
   function renderStudio3DCanvas() {
@@ -1252,7 +1386,7 @@
     else if (s.mode === 'parametric') res = S3D.renderParametricMode(canvas, s, s.cam, { width: cw, height: ch });
     else res = S3D.renderVectorsMode(canvas, s, s.cam, { width: cw, height: ch });
 
-    const errEl = $('s3d-parse-err');
+    const errEl = s.mode === 'surface' ? $('s3d-parse-err') : $('s3d-field-err');
     if (errEl) {
       errEl.hidden = !res.parseError;
       if (res.parseError) errEl.textContent = res.parseError;
@@ -1393,15 +1527,20 @@
         if (s.mode === 'parametric' && s.paramId === 'helix') {
           s.tPhase = (s.tPhase + dt * 0.14) % 1;
           if ($('s3d-tph')) $('s3d-tph').value = String(s.tPhase);
-          if ($('out-s3d-tph')) $('out-s3d-tph').textContent = ME.fmt(s.tPhase, 2);
+          if ($('num-s3d-tph')) $('num-s3d-tph').value = String(ME.round(s.tPhase, 2));
         } else if (s.mode === 'geometry') {
           s.zCut = Math.sin(runtime.phase * 1.1) * (s.shape === 'sphere' ? Math.max(0.4, s.radius - 0.15) : 1.4);
           if ($('s3d-zcut')) $('s3d-zcut').value = String(s.zCut);
-          if ($('out-s3d-zcut')) $('out-s3d-zcut').textContent = ME.fmt(s.zCut, 2);
+          if ($('num-s3d-zcut')) $('num-s3d-zcut').value = String(ME.round(s.zCut, 2));
+        } else if (s.mode === 'vectors' && s.vecMode === 'cross') {
+          s.uVec[0] = ME.round(2 * Math.cos(runtime.phase * 1.2), 2);
+          s.uVec[1] = ME.round(2 * Math.sin(runtime.phase * 1.2), 2);
+          if ($('u-x')) $('u-x').value = String(s.uVec[0]);
+          if ($('u-y')) $('u-y').value = String(s.uVec[1]);
         } else {
           s.a = Math.round(Math.sin(runtime.phase * 1.1) * 18) / 10;
           if ($('s3d-a')) $('s3d-a').value = String(s.a);
-          if ($('out-s3d-a')) $('out-s3d-a').textContent = ME.fmt(s.a, 2);
+          if ($('num-s3d-a')) $('num-s3d-a').value = String(ME.round(s.a, 2));
         }
         dirty = true;
       }
@@ -1552,6 +1691,7 @@
     const s = runtime.s3d;
     s.a = 1; s.b = 1; s.c = 0; s.x0 = 1; s.y0 = 1; s.radius = 1.9; s.height = 2.6; s.zCut = 0.8;
     s.pR = 1.8; s.pr = 0.65; s.uVec = [2, 1, 0]; s.vVec = [0, 2, 1];
+    s.extraVectors = []; s.nextVecIdx = 1; s.fieldExpr = ['-y', 'x', 'a*0.6']; s.fieldEvalPt = [0, 0, 0]; s.fieldGridN = 3;
     s.cam.yaw = s.cam.baseYaw; s.cam.pitch = s.cam.basePitch; s.cam.dist = s.cam.baseDist;
     renderStudio3DPanel();
     renderStudio3DCanvas();

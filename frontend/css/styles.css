@@ -1484,7 +1484,91 @@ button, input, select { font-family: inherit; color: inherit; }
 }
 .s3d-slider-top label { font-weight: 700; color: var(--ink-2); }
 .s3d-slider-top output { font-weight: 800; color: var(--green-3); }
+.s3d-num-inline {
+  width: 62px;
+  padding: 2px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--line-strong);
+  background: var(--pill);
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--green-3);
+  text-align: right;
+}
+.s3d-num-inline:focus { border-color: var(--ink); outline: none; }
 .s3d-slider-item input[type='range'] { width: 100%; accent-color: var(--green-3); cursor: pointer; }
+
+.s3d-vec-card {
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  padding: 7px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.s3d-vec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.s3d-vec-title { display: inline-flex; align-items: center; gap: 6px; }
+.s3d-vec-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.2px solid var(--ink);
+  display: inline-block;
+}
+.s3d-coord-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+}
+.s3d-coord-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.s3d-coord-cell input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1.2px solid var(--line-strong);
+  background: var(--pill);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: center;
+}
+.s3d-coord-cell input:focus { border-color: var(--ink); outline: none; }
+.s3d-vec-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+.s3d-field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  border: 1.2px solid var(--ink);
+  background: var(--pill);
+}
+.s3d-field-row span { font-size: 10.5px; font-weight: 800; color: var(--green-3); white-space: nowrap; }
+.s3d-field-row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+  font-weight: 700;
+  outline: none;
+}
 
 .s3d-check-row {
   display: flex;

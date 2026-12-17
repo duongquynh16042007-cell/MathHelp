@@ -61,8 +61,8 @@
         if (id === 'pi') raw.push({ type: 'num', val: Math.PI });
         else if (id === 'e') raw.push({ type: 'num', val: Math.E });
         else if (SAFE_FUNCS[id]) raw.push({ type: 'fn', name: id });
-        else if (['x', 'y', 'a', 'b', 'c'].includes(id)) raw.push({ type: 'var', name: id });
-        else throw new Error(`Biến hoặc hàm chưa hỗ trợ: "${id}" (dùng x, y, a, b, c, sin, cos, exp, sqrt, abs, ln)`);
+        else if (['x', 'y', 'z', 'a', 'b', 'c'].includes(id)) raw.push({ type: 'var', name: id });
+        else throw new Error(`Biến hoặc hàm chưa hỗ trợ: "${id}" (dùng x, y, z, a, b, c, sin, cos, exp, sqrt, abs, ln)`);
         continue;
       }
       if ('+-*/^()'.includes(ch)) {
@@ -184,7 +184,7 @@
       }
     }
 
-    return (x, y, a, b, c) => evalAst(ast, { x, y, a, b, c });
+    return (x, y, a, b, c, z = 0) => evalAst(ast, { x, y, z, a, b, c });
   }
 
   /* ==================== COLOR INTERPOLATION ==================== */
@@ -236,10 +236,10 @@
   ];
 
   const VECTOR_PRESETS = [
-    { id: 'cross', label: 'Tích có hướng u × v', note: 'u × v vuông góc đồng thời với cả u và v (quy tắc bàn tay phải), độ dài ‖u × v‖ bằng đúng diện tích hình bình hành tạo bởi u, v.' },
-    { id: 'curl', label: 'Trường xoáy 3D (Curl ≠ 0)', note: 'F(x,y,z) = (−y, x, a): dòng xoáy ngược chiều kim đồng hồ quanh trục Oz với vector xoáy ∇ × F = (0, 0, 2).' },
-    { id: 'radial', label: 'Trường xuyên tâm (Div ≠ 0)', note: 'F(x,y,z) = a·(x, y, z): trường phát tỏa (a > 0) hoặc hội tụ (a < 0) với độ phân kỳ ∇ · F = 3a.' },
-    { id: 'saddle_f', label: 'Trường Gradient Yên ngựa', note: 'F(x,y,z) = (x, −y, a·z): trường bảo toàn là gradient của hàm thế φ = ½(x² − y² + az²).' }
+    { id: 'cross', label: 'Vector tự nhập (u, v, w)', note: 'Nhập tọa độ bất kỳ cho u, v và thêm các vector tự do wᵢ. Hệ thống tự co tỷ lệ hiển thị và tính chính xác u × v, u · v, u + v, proj_v(u) và góc θ.' },
+    { id: 'curl', label: 'Trường xoáy 3D', fieldExpr: ['-y', 'x', 'a*0.6'], note: 'F(x,y,z) = (−y, x, 0.6a): dòng xoáy quanh trục Oz với ∇ × F = (0, 0, 2). Bạn có thể sửa trực tiếp công thức P, Q, R bên dưới!' },
+    { id: 'radial', label: 'Trường xuyên tâm', fieldExpr: ['a*x/2', 'a*y/2', 'a*z/2'], note: 'F(x,y,z) = (a/2)(x, y, z): trường phát tỏa (a > 0) hoặc hội tụ (a < 0) với ∇ · F = 1.5a. Sửa tự do P, Q, R để khám phá!' },
+    { id: 'saddle_f', label: 'Trường Gradient Yên ngựa', fieldExpr: ['x/2', '-y/2', 'a*z/2'], note: 'F(x,y,z) = (0.5x, −0.5y, 0.5az): trường bảo toàn (∇ × F = 0). Có thể nhập bất kỳ trường F = (P, Q, R) nào theo x, y, z, a, b!' }
   ];
 
   /* ==================== MODE 1: DESMOS 3D + CALCPLOT3D SURFACE z = f(x, y) ==================== */
@@ -776,7 +776,7 @@
     return { parseError: null, kpis, equation: eq };
   }
 
-  /* ==================== MODE 4: 3D VECTOR FIELDS & CROSS PRODUCT ==================== */
+  /* ==================== MODE 4: FREE 3D VECTORS & CUSTOM VECTOR FIELDS F(x,y,z) ==================== */
   function renderVectorsMode(canvas, state, cam, opts = {}) {
     const E = global.MathMotion.Engine3D;
     const ME = global.MathMotion.MathEngine;
@@ -784,42 +784,94 @@
     const { ctx, w, h } = E.prepareCanvas(canvas, opts.width || 760, opts.height || 440);
     const sc = E.createScene(ctx, w, h, cam, P);
 
-    const { vecMode, a, uVec, vVec } = state;
+    const { vecMode, a, b, uVec, vVec, extraVectors, showCross, showSum, showProj, fieldExpr, fieldGridN, fieldEvalPt } = state;
     sc.addFloorGrid(-2.6, 2.6, -2.6, 2.6, 0.866, 0);
     sc.addAxes([-2.8, 3.0, -2.8, 3.0, -2.2, 3.0], ['x', 'y', 'z']);
 
     if (vecMode === 'cross') {
-      const u = uVec;
-      const v = vVec;
+      const u = uVec.map((x) => (Number.isFinite(Number(x)) ? Number(x) : 0));
+      const v = vVec.map((x) => (Number.isFinite(Number(x)) ? Number(x) : 0));
+      const extras = Array.isArray(extraVectors) ? extraVectors : [];
+
       const wCross = E.V3.cross(u, v);
       const area = E.V3.len(wCross);
       const dot = E.V3.dot(u, v);
-      const uLen = E.V3.len(u) || 1;
-      const vLen = E.V3.len(v) || 1;
-      const deg = (Math.acos(Math.max(-1, Math.min(1, dot / (uLen * vLen)))) * 180) / Math.PI;
+      const uLen = E.V3.len(u);
+      const vLen = E.V3.len(v);
+      const deg = uLen > 1e-9 && vLen > 1e-9 ? (Math.acos(Math.max(-1, Math.min(1, dot / (uLen * vLen)))) * 180) / Math.PI : 0;
       const uvSum = E.V3.add(u, v);
 
-      // Shaded 3D parallelogram of area ||u x v||
-      sc.addPoly([[0, 0, 0], u, uvSum, v], {
-        fillHex: P.teal, alpha: 0.34, stroke: P.teal, strokeWidth: 1.5
+      // Projection of u onto v: proj_v(u) = (u.v / ||v||^2) v
+      const vSq = E.V3.dot(v, v);
+      const projCoeff = vSq > 1e-9 ? dot / vSq : 0;
+      const projVec = E.V3.scale(v, projCoeff);
+
+      // Auto-scale display coordinates cleanly so arbitrary large user vectors (e.g. (10, -8, 6)) fit 100%!
+      const allPrimary = [u, v, ...(showSum ? [uvSum] : []), ...extras.map((ex) => ex.coords)];
+      let maxComp = 2.5;
+      allPrimary.forEach((vec) => {
+        vec.forEach((c) => {
+          if (Math.abs(c) > maxComp) maxComp = Math.abs(c);
+        });
+      });
+      const dispScale = maxComp > 2.6 ? 2.5 / maxComp : 1;
+      const scV = (vec) => E.V3.scale(vec, dispScale);
+
+      const uD = scV(u);
+      const vD = scV(v);
+      const sumD = scV(uvSum);
+      const projD = scV(projVec);
+
+      // Optional Parallelogram & u x v
+      if (showCross !== false) {
+        sc.addPoly([[0, 0, 0], uD, sumD, vD], {
+          fillHex: P.teal, alpha: 0.28, stroke: P.teal, strokeWidth: 1.4
+        });
+        if (area > 0.02) {
+          const wDispScale = area * dispScale > 2.7 ? 2.7 / area : dispScale;
+          const wDisp = E.V3.scale(wCross, wDispScale);
+          sc.addArrow([0, 0, 0], wDisp, { color: P.accent, width: 3.2, headSize: 11 });
+          sc.addLabel(wDisp, `u×v(${wCross.map((x) => ME.fmt(x, 1)).join(',')})`, { color: P.accent, dx: 10, dy: 4 });
+        }
+      }
+
+      // Optional Resultant Vector u + v
+      if (showSum) {
+        sc.addLine(uD, sumD, { color: P.violet, width: 1.4, dash: [4, 4] });
+        sc.addLine(vD, sumD, { color: P.violet, width: 1.4, dash: [4, 4] });
+        sc.addArrow([0, 0, 0], sumD, { color: P.violet, width: 2.9, headSize: 10 });
+        sc.addLabel(sumD, `u+v(${uvSum.map((x) => ME.fmt(x, 1)).join(',')})`, { color: P.violet, dx: 8, dy: -8 });
+      }
+
+      // Optional Orthogonal Projection proj_v(u)
+      if (showProj && vSq > 1e-9) {
+        sc.addArrow([0, 0, 0], projD, { color: P.gold, width: 3.1, headSize: 9 });
+        sc.addLine(uD, projD, { color: P.gold, width: 1.8, dash: [4, 4] });
+        sc.addSphere(projD, { radiusPx: 5, color: P.gold, zBias: -0.1 });
+        sc.addLabel(projD, `proj_v(u)`, { color: P.gold, dx: 8, dy: 12 });
+      }
+
+      // Primary u & v arrows
+      sc.addArrow([0, 0, 0], uD, { color: P.blue, width: 3, headSize: 10 });
+      sc.addArrow([0, 0, 0], vD, { color: P.teal, width: 3, headSize: 10 });
+      sc.addLabel(uD, `u(${u.map((x) => ME.fmt(x, 1)).join(',')})`, { color: P.blue, dx: 8, dy: 4 });
+      sc.addLabel(vD, `v(${v.map((x) => ME.fmt(x, 1)).join(',')})`, { color: P.teal, dx: 8, dy: 4 });
+
+      // Render User-Added Free Custom Vectors (w1, w2, ...)
+      const extraPalette = ['#a855f7', '#ec4899', '#eab308', '#10b981', '#ef4444'];
+      extras.forEach((ex, i) => {
+        const c = ex.coords.map((val) => (Number.isFinite(Number(val)) ? Number(val) : 0));
+        const dVec = scV(c);
+        const col = ex.color || extraPalette[i % extraPalette.length];
+        sc.addArrow([0, 0, 0], dVec, { color: col, width: 2.8, headSize: 9.5 });
+        sc.addSphere(dVec, { radiusPx: 4.5, color: col, zBias: -0.08 });
+        sc.addLabel(dVec, `${ex.name}(${c.map((x) => ME.fmt(x, 1)).join(',')})`, { color: col, dx: 8, dy: -6 });
       });
 
-      // Scale display of u x v cleanly if very large
-      const wScale = area > 2.8 ? 2.8 / area : 1;
-      const wDisp = E.V3.scale(wCross, wScale);
-
-      sc.addArrow([0, 0, 0], u, { color: P.blue, width: 3, headSize: 10 });
-      sc.addArrow([0, 0, 0], v, { color: P.teal, width: 3, headSize: 10 });
-      if (area > 0.05) {
-        sc.addArrow([0, 0, 0], wDisp, { color: P.accent, width: 3.3, headSize: 11 });
-        sc.addLabel(wDisp, `u × v = (${wCross.map((x) => ME.fmt(x, 1)).join(', ')})`, { color: P.accent, dx: 12, dy: 4 });
-      }
-      sc.addLabel(u, `u(${u.map((x) => ME.fmt(x, 1)).join(',')})`, { color: P.blue, dx: 8, dy: 4 });
-      sc.addLabel(v, `v(${v.map((x) => ME.fmt(x, 1)).join(',')})`, { color: P.teal, dx: 8, dy: 4 });
-
       sc.render();
-      sc.drawHudPill(`Tích có hướng 3D · ‖u × v‖ = Diện tích = ${ME.fmt(area, 2)}`, 12, 10, 'left');
-      sc.drawCornerHint('Toán 3 / Giải tích Vector: Kéo xoay 360° thấy u × v vuông góc với cả u và v');
+      const scaleTag = dispScale < 0.99 ? ` · Co tỷ lệ ×${ME.fmt(dispScale, 2)}` : '';
+      sc.drawHudPill(`Vector 3D tự do · ‖u×v‖ = ${ME.fmt(area, 2)} · ‖u‖=${ME.fmt(uLen, 2)}, ‖v‖=${ME.fmt(vLen, 2)}${scaleTag}`, 12, 10, 'left');
+      sc.drawCornerHint('Nhập tọa độ bất kỳ cho u, v hoặc thêm vector wᵢ ở thanh trái · Kéo xoay 360°');
 
       return {
         parseError: null,
@@ -829,48 +881,93 @@
           { label: 'TÍCH VÔ HƯỚNG u · v', value: ME.fmt(dot, 2), tone: '' },
           { label: 'GÓC θ(u, v)', value: `${ME.fmt(deg, 1)}°`, tone: '' }
         ],
-        equation: `u × v = (${wCross.map((x) => ME.fmt(x, 2)).join(', ')})ᵀ  |  u·(u×v) = 0, v·(u×v) = 0`
+        equation: `u=(${u.join(',')}) · v=(${v.join(',')})  |  u×v=(${wCross.map((x) => ME.fmt(x, 2)).join(',')})  |  u+v=(${uvSum.map((x) => ME.fmt(x, 2)).join(',')})` +
+          (showProj && vSq > 1e-9 ? `  |  proj_v(u)=(${projVec.map((x) => ME.fmt(x, 2)).join(',')})` : '')
       };
     }
 
-    // 3D Vector Fields sampled on 3D lattice [-1.6, 0, 1.6]^3
-    const coords = [-1.5, 0, 1.5];
-    let eq = '', divTxt = '', curlTxt = '';
-    const fieldFn = (x, y, z) => {
-      if (vecMode === 'curl') return [-y, x, a * 0.6];
-      if (vecMode === 'radial') return [a * x * 0.5, a * y * 0.5, a * z * 0.5];
-      return [x * 0.5, -y * 0.5, a * z * 0.5];
+    // CUSTOM 3D VECTOR FIELD F(x, y, z) = (P(x,y,z), Q(x,y,z), R(x,y,z))
+    const exprs = Array.isArray(fieldExpr) && fieldExpr.length === 3 ? fieldExpr : ['-y', 'x', 'a*0.6'];
+    const labels = ['P', 'Q', 'R'];
+    let parseError = null;
+    const fns = [];
+    for (let k = 0; k < 3; k++) {
+      try {
+        fns.push(compileExpression(exprs[k]));
+      } catch (err) {
+        parseError = `Thành phần ${labels[k]}(x,y,z): ${err.message}`;
+        fns.push(() => 0);
+      }
+    }
+
+    const evalField = (x, y, z) => {
+      const px = fns[0](x, y, a, b, 0, z);
+      const qy = fns[1](x, y, a, b, 0, z);
+      const rz = fns[2](x, y, a, b, 0, z);
+      return [
+        Number.isFinite(px) ? px : 0,
+        Number.isFinite(qy) ? qy : 0,
+        Number.isFinite(rz) ? rz : 0
+      ];
     };
-    if (vecMode === 'curl') { eq = `F(x,y,z) = (−y, x, ${ME.fmt(a * 0.6, 2)})`; divTxt = '∇ · F = 0'; curlTxt = '∇ × F = (0, 0, 2)'; }
-    else if (vecMode === 'radial') { eq = `F(x,y,z) = ${ME.fmt(a * 0.5, 2)}·(x, y, z)`; divTxt = `∇ · F = ${ME.fmt(1.5 * a, 2)}`; curlTxt = '∇ × F = (0, 0, 0)'; }
-    else { eq = `F(x,y,z) = (0.5x, −0.5y, ${ME.fmt(a * 0.5, 2)}z)`; divTxt = `∇ · F = ${ME.fmt(0.5 * a, 2)}`; curlTxt = '∇ × F = (0, 0, 0)'; }
+
+    // Sample lattice N x N x N (N in 2..4)
+    const gN = Math.max(2, Math.min(4, Math.round(fieldGridN || 3)));
+    const coords = [];
+    for (let i = 0; i < gN; i++) {
+      coords.push(-1.6 + (3.2 * i) / (gN - 1));
+    }
 
     coords.forEach((x) => {
       coords.forEach((y) => {
         coords.forEach((z) => {
-          const fv = fieldFn(x, y, z);
+          const fv = evalField(x, y, z);
           const mag = E.V3.len(fv);
-          if (mag < 0.04) return;
-          const s = Math.min(0.85, mag * 0.45) / mag;
+          if (mag < 0.03) return;
+          const s = Math.min(0.82, mag * 0.44) / mag;
           const end = [x + fv[0] * s, y + fv[1] * s, z + fv[2] * s];
           const col = heightColor(Math.min(1, mag / 2.6), P.dark);
-          sc.addArrow([x, y, z], end, { color: col, width: 2.1, headSize: 6.5 });
+          sc.addArrow([x, y, z], end, { color: col, width: 2.0, headSize: 6.2 });
         });
       });
     });
 
+    // Numerical Divergence & Curl at evaluation point (fx0, fy0, fz0)
+    const ep = Array.isArray(fieldEvalPt) && fieldEvalPt.length === 3 ? fieldEvalPt : [0, 0, 0];
+    const [ex, ey, ez] = ep.map((v) => (Number.isFinite(Number(v)) ? Number(v) : 0));
+    const hDiff = 1e-4;
+    const fxP = evalField(ex + hDiff, ey, ez), fxM = evalField(ex - hDiff, ey, ez);
+    const fyP = evalField(ex, ey + hDiff, ez), fyM = evalField(ex, ey - hDiff, ez);
+    const fzP = evalField(ex, ey, ez + hDiff), fzM = evalField(ex, ey, ez - hDiff);
+
+    const dPdx = (fxP[0] - fxM[0]) / (2 * hDiff);
+    const dQdy = (fyP[1] - fyM[1]) / (2 * hDiff);
+    const dRdz = (fzP[2] - fzM[2]) / (2 * hDiff);
+    const divVal = dPdx + dQdy + dRdz;
+
+    const curlX = (fyP[2] - fyM[2]) / (2 * hDiff) - (fzP[1] - fzM[1]) / (2 * hDiff);
+    const curlY = (fzP[0] - fzM[0]) / (2 * hDiff) - (fxP[2] - fxM[2]) / (2 * hDiff);
+    const curlZ = (fxP[1] - fxM[1]) / (2 * hDiff) - (fyP[0] - fyM[0]) / (2 * hDiff);
+
+    const curlTxt = `(${ME.fmt(curlX, 2)}, ${ME.fmt(curlY, 2)}, ${ME.fmt(curlZ, 2)})`;
+    const divTxt = ME.fmt(divVal, 2);
+    const eq = `F(x,y,z) = (${exprs[0]}, ${exprs[1]}, ${exprs[2]})`;
+
+    // Highlight evaluation point
+    sc.addSphere([ex, ey, ez], { radiusPx: 5.5, color: P.accent, ring: P.ink, zBias: -0.14 });
+
     sc.render();
-    sc.drawHudPill(`Trường Vector 3D · ${eq}`, 12, 10, 'left');
-    sc.drawCornerHint('CalcPlot3D Vector Field: Kéo xoay 360° quan sát hướng dòng chảy trong không gian ℝ³');
+    sc.drawHudPill(parseError ? `Lỗi: ${parseError}` : `Trường Vector 3D · ${eq}`, 12, 10, 'left');
+    sc.drawCornerHint('Nhập tự do P(x,y,z), Q(x,y,z), R(x,y,z) theo x, y, z, a, b · Kéo xoay 360°');
 
     return {
-      parseError: null,
+      parseError,
       kpis: [
-        { label: 'ĐỘ PHÂN KỲ (DIV)', value: divTxt, tone: 'ok' },
-        { label: 'VECTOR XOÁY (CURL)', value: curlTxt, tone: 'ok' },
-        { label: 'LƯỚI MẪU', value: '3×3×3 (27 vector)', tone: '' }
+        { label: `DIV ∇·F tại (${ex},${ey},${ez})`, value: divTxt, tone: 'ok' },
+        { label: 'CURL ∇×F', value: curlTxt, tone: 'ok' },
+        { label: 'LƯỚI MẪU', value: `${gN}×${gN}×${gN} (${gN * gN * gN} vec)`, tone: '' }
       ],
-      equation: `${eq}  |  ${divTxt}  |  ${curlTxt}`
+      equation: `${eq}  |  ∇·F = ${divTxt}  |  ∇×F = ${curlTxt}`
     };
   }
 
