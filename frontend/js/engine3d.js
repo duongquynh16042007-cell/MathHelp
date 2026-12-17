@@ -516,6 +516,7 @@
     canvas.style.cursor = 'grab';
 
     const onDown = (e) => {
+      e.preventDefault();
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;

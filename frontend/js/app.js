@@ -9,6 +9,7 @@
   const REN3D = MM.LabRenderers3D;
   const ISO = MM.IsoMathEngine;
   const SCENES = MM.IsoScenesData;
+  const S3D = MM.Studio3D;
   const TUT = MM.TutorEngine;
 
   const STORAGE_KEY = 'mathmotion-dts-v3-tiqi';
@@ -63,6 +64,37 @@
     // Blueprints section state
     bpStageIdx: 3,            // Starts at Stage 4 (Tiết 9 MVP!)
     bpSelectedNodeId: null,
+
+    // Phòng Lab 3D Studio state (GeoGebra 3D x Desmos 3D x CalcPlot3D)
+    s3d: {
+      mode: 'surface',        // surface | geometry | parametric | vectors
+      presetId: 'paraboloid',
+      expr: 'a*(x^2 + y^2)/4 + c',
+      a: 1, b: 1, c: 0,
+      x0: 1, y0: 1,
+      showTangent: true,
+      showDoubleInt: false,
+      riemannN: 6,
+      showWire: true,
+      opacity: 0.72,
+      // Geometry mode (GeoGebra 3D)
+      shape: 'sphere',
+      radius: 1.9,
+      height: 2.6,
+      zCut: 0.8,
+      showSlice: true,
+      // Parametric mode (CalcPlot3D)
+      paramId: 'torus',
+      pR: 1.8,
+      pr: 0.65,
+      tPhase: 0.15,
+      // Vectors mode
+      vecMode: 'cross',
+      uVec: [2, 1, 0],
+      vVec: [0, 2, 1],
+      animating: false,
+      cam: E3D.createCamera({ yaw: 0.74, pitch: 0.42, dist: 8.6, target: [0, 0, 0] })
+    },
 
     // Animation & Camera state
     playing: !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -147,6 +179,7 @@
     savePersisted();
     if (runtime.section === 'learn') renderStageVisual();
     if (runtime.section === 'blueprints') renderBlueprints();
+    if (runtime.section === 'lab3d') renderStudio3DCanvas();
   }
 
   function applyRoleUI() {
@@ -205,6 +238,7 @@
     });
 
     $('section-learn').hidden = sec !== 'learn';
+    $('section-lab3d').hidden = sec !== 'lab3d';
     $('section-practice').hidden = sec !== 'practice';
     $('section-blueprints').hidden = sec !== 'blueprints';
     $('section-cheatsheets').hidden = sec !== 'cheatsheets';
@@ -215,6 +249,9 @@
 
     if (sec === 'learn') {
       openLesson(runtime.activeLabId);
+    } else if (sec === 'lab3d') {
+      renderStudio3DPanel();
+      setTimeout(() => renderStudio3DCanvas(), 20);
     } else if (sec === 'practice') {
       renderPracticeSection();
     } else if (sec === 'blueprints') {
@@ -1048,6 +1085,185 @@
     );
   }
 
+  /* ==================== SECTION 5: PHÒNG LAB 3D (GEOGEBRA × DESMOS × CALCPLOT3D) ==================== */
+  function s3dSliderHtml(id, label, min, max, step, val) {
+    return `
+      <div class="s3d-slider-item">
+        <div class="s3d-slider-top"><label for="${id}">${label}</label><output id="out-${id}">${ME.fmt(val, 2)}</output></div>
+        <input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${val}" />
+      </div>
+    `;
+  }
+
+  function renderStudio3DPanel() {
+    const s = runtime.s3d;
+    document.querySelectorAll('[data-s3d-mode]').forEach((b) => {
+      const act = b.dataset.s3dMode === s.mode;
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-selected', String(act));
+    });
+
+    const titles = {
+      surface: 'Đồ thị Mặt cong 3D z = f(x, y), Đạo hàm riêng & Tích phân kép',
+      geometry: 'Hình học không gian 3D: Khối cầu, Trụ, Nón, Chóp & Mặt cắt',
+      parametric: 'Mặt cong tham số 3D (Torus, Helicoid, Möbius) & Đường xoắn Frenet',
+      vectors: 'Tích có hướng 3D (u × v) & Trường Vector (Div · Curl)'
+    };
+    $('s3d-title').textContent = titles[s.mode] || titles.surface;
+    $('s3d-expr-wrap').hidden = s.mode !== 'surface';
+
+    const presetsEl = $('s3d-presets');
+    const ctrlEl = $('s3d-controls');
+
+    if (s.mode === 'surface') {
+      const activePr = S3D.SURFACE_PRESETS.find((p) => p.id === s.presetId) || S3D.SURFACE_PRESETS[0];
+      $('s3d-note').textContent = activePr.note;
+      $('s3d-expr-input').value = s.expr;
+      presetsEl.innerHTML = S3D.SURFACE_PRESETS
+        .map((p) => `<button class="preset-btn ${p.id === s.presetId ? 'active' : ''}" data-s3d-pre="${p.id}" type="button">${p.label}</button>`)
+        .join('');
+      ctrlEl.innerHTML =
+        s3dSliderHtml('s3d-a', 'Tham số a', -2.5, 2.5, 0.1, s.a) +
+        s3dSliderHtml('s3d-b', 'Tham số b', -2.5, 2.5, 0.1, s.b) +
+        s3dSliderHtml('s3d-c', 'Dịch chuyển c', -2, 2, 0.1, s.c) +
+        `<label class="s3d-check-row"><input id="s3d-chk-tan" type="checkbox" ${s.showTangent ? 'checked' : ''} /><span>Hiện Tiếp diện, ∂z/∂x, ∂z/∂y &amp; ∇f</span></label>` +
+        (s.showTangent
+          ? s3dSliderHtml('s3d-x0', 'Tọa độ điểm x₀', -2, 2, 0.1, s.x0) +
+            s3dSliderHtml('s3d-y0', 'Tọa độ điểm y₀', -2, 2, 0.1, s.y0)
+          : '') +
+        `<label class="s3d-check-row"><input id="s3d-chk-dbl" type="checkbox" ${s.showDoubleInt ? 'checked' : ''} /><span>Bật Khối Tích phân kép ∬ f(x,y) dA</span></label>` +
+        (s.showDoubleInt ? s3dSliderHtml('s3d-rn', 'Lưới chia N × N', 3, 10, 1, s.riemannN) : '') +
+        `<label class="s3d-check-row"><input id="s3d-chk-wire" type="checkbox" ${s.showWire ? 'checked' : ''} /><span>Hiện lưới khung mặt cong (Wireframe)</span></label>` +
+        s3dSliderHtml('s3d-op', 'Độ mờ mặt cong', 0.2, 0.95, 0.05, s.opacity);
+    } else if (s.mode === 'geometry') {
+      const activePr = S3D.GEOMETRY_PRESETS.find((p) => p.id === s.shape) || S3D.GEOMETRY_PRESETS[0];
+      $('s3d-note').textContent = activePr.note;
+      presetsEl.innerHTML = S3D.GEOMETRY_PRESETS
+        .map((p) => `<button class="preset-btn ${p.id === s.shape ? 'active' : ''}" data-s3d-geo="${p.id}" type="button">${p.label}</button>`)
+        .join('');
+      ctrlEl.innerHTML =
+        s3dSliderHtml('s3d-rad', s.shape === 'planes' ? 'Độ nghiêng mặt (P₁)' : 'Bán kính / Bán cạnh R', 0.6, 2.4, 0.1, s.radius) +
+        (s.shape !== 'sphere' && s.shape !== 'planes' ? s3dSliderHtml('s3d-h', 'Chiều cao H', 1.0, 3.2, 0.1, s.height) : '') +
+        `<label class="s3d-check-row"><input id="s3d-chk-slice" type="checkbox" ${s.showSlice ? 'checked' : ''} /><span>Bật Mặt phẳng cắt ngang z = h</span></label>` +
+        (s.showSlice || s.shape === 'planes' ? s3dSliderHtml('s3d-zcut', 'Cao độ mặt cắt z', -1.8, 1.8, 0.1, s.zCut) : '') +
+        s3dSliderHtml('s3d-op', 'Độ mờ khối 3D', 0.25, 0.95, 0.05, s.opacity);
+    } else if (s.mode === 'parametric') {
+      const activePr = S3D.PARAMETRIC_PRESETS.find((p) => p.id === s.paramId) || S3D.PARAMETRIC_PRESETS[0];
+      $('s3d-note').textContent = activePr.note;
+      presetsEl.innerHTML = S3D.PARAMETRIC_PRESETS
+        .map((p) => `<button class="preset-btn ${p.id === s.paramId ? 'active' : ''}" data-s3d-param="${p.id}" type="button">${p.label}</button>`)
+        .join('');
+      ctrlEl.innerHTML =
+        s3dSliderHtml('s3d-pr1', 'Bán kính chính R', 0.8, 2.4, 0.1, s.pR) +
+        s3dSliderHtml('s3d-pr2', s.paramId === 'helix' ? 'Bước xoắn a' : 'Bán kính phụ / Bề rộng r', 0.25, 1.4, 0.05, s.pr) +
+        (s.paramId === 'helix'
+          ? s3dSliderHtml('s3d-tph', 'Vị trí điểm Frenet t', 0, 1, 0.02, s.tPhase)
+          : `<label class="s3d-check-row"><input id="s3d-chk-wire" type="checkbox" ${s.showWire ? 'checked' : ''} /><span>Hiện lưới tham số (u, v)</span></label>` +
+            s3dSliderHtml('s3d-op', 'Độ mờ mặt tham số', 0.25, 0.95, 0.05, s.opacity));
+    } else {
+      const activePr = S3D.VECTOR_PRESETS.find((p) => p.id === s.vecMode) || S3D.VECTOR_PRESETS[0];
+      $('s3d-note').textContent = activePr.note;
+      presetsEl.innerHTML = S3D.VECTOR_PRESETS
+        .map((p) => `<button class="preset-btn ${p.id === s.vecMode ? 'active' : ''}" data-s3d-vec="${p.id}" type="button">${p.label}</button>`)
+        .join('');
+      ctrlEl.innerHTML =
+        s.vecMode === 'cross'
+          ? s3dSliderHtml('s3d-ux', 'Vector u · tọa độ uₓ', -2.5, 2.5, 0.5, s.uVec[0]) +
+            s3dSliderHtml('s3d-uy', 'Vector u · tọa độ uᵧ', -2.5, 2.5, 0.5, s.uVec[1]) +
+            s3dSliderHtml('s3d-uz', 'Vector u · tọa độ u_z', -2.5, 2.5, 0.5, s.uVec[2]) +
+            s3dSliderHtml('s3d-vx', 'Vector v · tọa độ vₓ', -2.5, 2.5, 0.5, s.vVec[0]) +
+            s3dSliderHtml('s3d-vy', 'Vector v · tọa độ vᵧ', -2.5, 2.5, 0.5, s.vVec[1]) +
+            s3dSliderHtml('s3d-vz', 'Vector v · tọa độ v_z', -2.5, 2.5, 0.5, s.vVec[2])
+          : s3dSliderHtml('s3d-a', 'Cường độ trường a', -2.5, 2.5, 0.1, s.a);
+    }
+
+    bindStudio3DControlEvents();
+  }
+
+  function bindStudio3DControlEvents() {
+    const s = runtime.s3d;
+    const bindRange = (id, setter) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        setter(val);
+        if ($(`out-${id}`)) $(`out-${id}`).textContent = ME.fmt(val, 2);
+        renderStudio3DCanvas();
+      });
+    };
+
+    document.querySelectorAll('[data-s3d-pre]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const pr = S3D.SURFACE_PRESETS.find((p) => p.id === b.dataset.s3dPre);
+        if (pr) {
+          s.presetId = pr.id; s.expr = pr.expr; s.a = pr.a; s.b = pr.b; s.c = pr.c;
+          renderStudio3DPanel(); renderStudio3DCanvas();
+        }
+      })
+    );
+    document.querySelectorAll('[data-s3d-geo]').forEach((b) =>
+      b.addEventListener('click', () => { s.shape = b.dataset.s3dGeo; renderStudio3DPanel(); renderStudio3DCanvas(); })
+    );
+    document.querySelectorAll('[data-s3d-param]').forEach((b) =>
+      b.addEventListener('click', () => { s.paramId = b.dataset.s3dParam; renderStudio3DPanel(); renderStudio3DCanvas(); })
+    );
+    document.querySelectorAll('[data-s3d-vec]').forEach((b) =>
+      b.addEventListener('click', () => { s.vecMode = b.dataset.s3dVec; renderStudio3DPanel(); renderStudio3DCanvas(); })
+    );
+
+    bindRange('s3d-a', (v) => (s.a = v));
+    bindRange('s3d-b', (v) => (s.b = v));
+    bindRange('s3d-c', (v) => (s.c = v));
+    bindRange('s3d-x0', (v) => (s.x0 = v));
+    bindRange('s3d-y0', (v) => (s.y0 = v));
+    bindRange('s3d-rn', (v) => (s.riemannN = v));
+    bindRange('s3d-op', (v) => (s.opacity = v));
+    bindRange('s3d-rad', (v) => (s.radius = v));
+    bindRange('s3d-h', (v) => (s.height = v));
+    bindRange('s3d-zcut', (v) => (s.zCut = v));
+    bindRange('s3d-pr1', (v) => (s.pR = v));
+    bindRange('s3d-pr2', (v) => (s.pr = v));
+    bindRange('s3d-tph', (v) => (s.tPhase = v));
+    bindRange('s3d-ux', (v) => (s.uVec[0] = v));
+    bindRange('s3d-uy', (v) => (s.uVec[1] = v));
+    bindRange('s3d-uz', (v) => (s.uVec[2] = v));
+    bindRange('s3d-vx', (v) => (s.vVec[0] = v));
+    bindRange('s3d-vy', (v) => (s.vVec[1] = v));
+    bindRange('s3d-vz', (v) => (s.vVec[2] = v));
+
+    $('s3d-chk-tan')?.addEventListener('change', (e) => { s.showTangent = e.target.checked; renderStudio3DPanel(); renderStudio3DCanvas(); });
+    $('s3d-chk-dbl')?.addEventListener('change', (e) => { s.showDoubleInt = e.target.checked; renderStudio3DPanel(); renderStudio3DCanvas(); });
+    $('s3d-chk-wire')?.addEventListener('change', (e) => { s.showWire = e.target.checked; renderStudio3DCanvas(); });
+    $('s3d-chk-slice')?.addEventListener('change', (e) => { s.showSlice = e.target.checked; renderStudio3DPanel(); renderStudio3DCanvas(); });
+  }
+
+  function renderStudio3DCanvas() {
+    const canvas = $('studio3d-canvas');
+    if (!canvas) return;
+    const s = runtime.s3d;
+    const parent = canvas.parentElement;
+    const cw = Math.max(300, Math.min(920, (parent?.clientWidth || 760) - 16));
+    const ch = Math.max(270, Math.min(490, Math.round(cw * 0.56)));
+    let res;
+
+    if (s.mode === 'surface') res = S3D.renderSurfaceMode(canvas, s, s.cam, { width: cw, height: ch });
+    else if (s.mode === 'geometry') res = S3D.renderGeometryMode(canvas, s, s.cam, { width: cw, height: ch });
+    else if (s.mode === 'parametric') res = S3D.renderParametricMode(canvas, s, s.cam, { width: cw, height: ch });
+    else res = S3D.renderVectorsMode(canvas, s, s.cam, { width: cw, height: ch });
+
+    const errEl = $('s3d-parse-err');
+    if (errEl) {
+      errEl.hidden = !res.parseError;
+      if (res.parseError) errEl.textContent = res.parseError;
+    }
+
+    $('s3d-kpi-strip').innerHTML = (res.kpis || [])
+      .map((k) => `<div class="kpi-chip ${k.tone ? `tone-${k.tone}` : ''}"><span>${escapeHtml(k.label)}</span><strong>${escapeHtml(k.value)}</strong></div>`)
+      .join('');
+    $('s3d-equation-text').textContent = res.equation || '';
+  }
+
   /* ==================== SEARCH MODAL (Ctrl + K) & PROGRESS MODAL ==================== */
   function openSearchModal() {
     $('search-modal').hidden = false;
@@ -1163,6 +1379,33 @@
         cam.yaw += dt * 0.55;
         renderStageVisual();
       }
+    }
+
+    // Studio 3D auto-spin or live parameter sweep animation
+    if (runtime.section === 'lab3d') {
+      let dirty = false;
+      const s = runtime.s3d;
+      if (s.cam.autoSpin) {
+        s.cam.yaw += dt * 0.5;
+        dirty = true;
+      }
+      if (s.animating) {
+        if (s.mode === 'parametric' && s.paramId === 'helix') {
+          s.tPhase = (s.tPhase + dt * 0.14) % 1;
+          if ($('s3d-tph')) $('s3d-tph').value = String(s.tPhase);
+          if ($('out-s3d-tph')) $('out-s3d-tph').textContent = ME.fmt(s.tPhase, 2);
+        } else if (s.mode === 'geometry') {
+          s.zCut = Math.sin(runtime.phase * 1.1) * (s.shape === 'sphere' ? Math.max(0.4, s.radius - 0.15) : 1.4);
+          if ($('s3d-zcut')) $('s3d-zcut').value = String(s.zCut);
+          if ($('out-s3d-zcut')) $('out-s3d-zcut').textContent = ME.fmt(s.zCut, 2);
+        } else {
+          s.a = Math.round(Math.sin(runtime.phase * 1.1) * 18) / 10;
+          if ($('s3d-a')) $('s3d-a').value = String(s.a);
+          if ($('out-s3d-a')) $('out-s3d-a').textContent = ME.fmt(s.a, 2);
+        }
+        dirty = true;
+      }
+      if (dirty) renderStudio3DCanvas();
     }
 
     runtime.rafId = requestAnimationFrame(animLoop);
@@ -1289,6 +1532,67 @@
     if (runtime.bpStageIdx < SCENES.BLUEPRINT_STAGES.length - 1) { runtime.bpStageIdx++; runtime.bpSelectedNodeId = null; renderBlueprints(); }
   });
 
+  // Phòng Lab 3D Studio Events (GeoGebra 3D x Desmos 3D x CalcPlot3D)
+  document.querySelectorAll('[data-s3d-mode]').forEach((b) =>
+    b.addEventListener('click', () => {
+      runtime.s3d.mode = b.dataset.s3dMode;
+      renderStudio3DPanel();
+      renderStudio3DCanvas();
+    })
+  );
+  $('s3d-expr-input')?.addEventListener('input', (e) => {
+    runtime.s3d.expr = e.target.value;
+    renderStudio3DCanvas();
+  });
+  $('s3d-anim-btn')?.addEventListener('click', () => {
+    runtime.s3d.animating = !runtime.s3d.animating;
+    $('s3d-anim-btn').textContent = runtime.s3d.animating ? '❚❚ Dừng biến thiên' : '▶ Chạy biến thiên';
+  });
+  $('s3d-reset-btn')?.addEventListener('click', () => {
+    const s = runtime.s3d;
+    s.a = 1; s.b = 1; s.c = 0; s.x0 = 1; s.y0 = 1; s.radius = 1.9; s.height = 2.6; s.zCut = 0.8;
+    s.pR = 1.8; s.pr = 0.65; s.uVec = [2, 1, 0]; s.vVec = [0, 2, 1];
+    s.cam.yaw = s.cam.baseYaw; s.cam.pitch = s.cam.basePitch; s.cam.dist = s.cam.baseDist;
+    renderStudio3DPanel();
+    renderStudio3DCanvas();
+    showToast('Đã đặt lại tham số & góc nhìn 3D.');
+  });
+  document.querySelectorAll('[data-s3d-cam]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const cam = runtime.s3d.cam;
+      const pr = b.dataset.s3dCam;
+      if (pr === 'iso') { cam.yaw = cam.baseYaw; cam.pitch = cam.basePitch; cam.dist = cam.baseDist; }
+      else if (pr === 'top') { cam.yaw = 0.01; cam.pitch = 1.38; }
+      else if (pr === 'front') { cam.yaw = Math.PI * 0.5; cam.pitch = 0.12; }
+      else if (pr === 'zoom-in') cam.dist = Math.max(3.8, cam.dist * 0.85);
+      else if (pr === 'zoom-out') cam.dist = Math.min(16, cam.dist * 1.18);
+      renderStudio3DCanvas();
+    })
+  );
+  $('s3d-spin-btn')?.addEventListener('click', () => {
+    runtime.s3d.cam.autoSpin = !runtime.s3d.cam.autoSpin;
+    $('s3d-spin-btn').classList.toggle('active', runtime.s3d.cam.autoSpin);
+  });
+  $('s3d-export-png')?.addEventListener('click', () => {
+    const cv = $('studio3d-canvas');
+    if (!cv) return;
+    const a = document.createElement('a');
+    a.href = cv.toDataURL('image/png');
+    a.download = `mathmotion_3d_${runtime.s3d.mode}.png`;
+    a.click();
+    showToast('Đã lưu ảnh đồ thị 3D (PNG)!');
+  });
+  if ($('studio3d-canvas')) {
+    E3D.attachOrbitControls(
+      $('studio3d-canvas'),
+      () => runtime.s3d.cam,
+      () => {
+        $('s3d-spin-btn')?.classList.remove('active');
+        renderStudio3DCanvas();
+      }
+    );
+  }
+
   // Modals (Search & Progress)
   $('open-search-btn').addEventListener('click', openSearchModal);
   $('close-search-modal').addEventListener('click', () => ($('search-modal').hidden = true));
@@ -1341,6 +1645,7 @@
 
   window.addEventListener('resize', () => {
     if (runtime.section === 'learn' && runtime.stageView === 'geo3d') renderStageVisual();
+    else if (runtime.section === 'lab3d') renderStudio3DCanvas();
   });
 
   /* ==================== INIT ==================== */

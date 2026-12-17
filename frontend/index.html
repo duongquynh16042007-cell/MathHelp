@@ -38,6 +38,9 @@
             <button class="top-tab active" data-section="learn" type="button">
               <span class="tab-ico" aria-hidden="true">▤</span> Học tương tác
             </button>
+            <button class="top-tab" data-section="lab3d" type="button">
+              <span class="tab-ico" aria-hidden="true">◈</span> Phòng Lab 3D
+            </button>
             <button class="top-tab" data-section="practice" type="button">
               <span class="tab-ico" aria-hidden="true">⚙</span> Luyện tập
             </button>
@@ -53,7 +56,7 @@
         <div class="topbar-right">
           <button class="search-trigger" id="open-search-btn" type="button" aria-label="Tìm bài học và khái niệm (Ctrl K)">
             <span class="search-ico" aria-hidden="true">⌕</span>
-            <span class="search-placeholder">Tìm bài học, lỗi sai, công thức…</span>
+            <span class="search-placeholder">Tìm bài, lỗi sai…</span>
             <kbd>Ctrl K</kbd>
           </button>
 
@@ -358,6 +361,102 @@
           </aside>
         </section>
 
+        <!-- ==================== SECTION 5: PHÒNG LAB 3D (GEOGEBRA 3D × DESMOS 3D × CALCPLOT3D) ==================== -->
+        <section class="section-lab3d" id="section-lab3d" hidden aria-label="Phòng Lab 3D Đa Năng — GeoGebra 3D, Desmos 3D và CalcPlot3D">
+          <!-- Left Desmos / GeoGebra Expression & Parameter Panel -->
+          <aside class="s3d-sidebar" aria-label="Bảng nhập phương trình và tham số 3D">
+            <div class="s3d-head">
+              <span class="mono-label">PHÒNG LAB 3D ĐA NĂNG</span>
+              <span class="s3d-offline-tag">100% Offline</span>
+            </div>
+
+            <div class="s3d-mode-grid" role="tablist" aria-label="Chọn chuyên đề 3D">
+              <button class="s3d-mode-btn active" data-s3d-mode="surface" role="tab" aria-selected="true" type="button">
+                <strong>Mặt cong f(x,y)</strong>
+                <small>Desmos × CalcPlot3D</small>
+              </button>
+              <button class="s3d-mode-btn" data-s3d-mode="geometry" role="tab" aria-selected="false" type="button">
+                <strong>Hình học 3D</strong>
+                <small>GeoGebra 3D</small>
+              </button>
+              <button class="s3d-mode-btn" data-s3d-mode="parametric" role="tab" aria-selected="false" type="button">
+                <strong>Tham số 3D</strong>
+                <small>Torus · Möbius · Frenet</small>
+              </button>
+              <button class="s3d-mode-btn" data-s3d-mode="vectors" role="tab" aria-selected="false" type="button">
+                <strong>Vector 3D</strong>
+                <small>u × v · Div · Curl</small>
+              </button>
+            </div>
+
+            <!-- Preset Chips -->
+            <div class="s3d-block">
+              <div class="mono-label" style="margin-bottom:6px;">MẪU NHANH (PRESETS)</div>
+              <div class="s3d-presets" id="s3d-presets"></div>
+            </div>
+
+            <!-- Custom Equation Input (Visible in 'surface' mode, Safe Recursive-Descent Parser) -->
+            <div class="s3d-block" id="s3d-expr-wrap">
+              <label class="mono-label" for="s3d-expr-input">PHƯƠNG TRÌNH MẶT CONG z = f(x, y)</label>
+              <div class="s3d-expr-row">
+                <span class="s3d-eq-prefix">z =</span>
+                <input id="s3d-expr-input" type="text" value="a*(x^2 + y^2)/4 + c" spellcheck="false" autocomplete="off" />
+              </div>
+              <div class="s3d-expr-hint">Hỗ trợ: x, y, a, b, c, ^, sin, cos, tan, exp, ln, sqrt, abs, pi</div>
+              <div class="s3d-parse-err" id="s3d-parse-err" hidden></div>
+            </div>
+
+            <!-- Dynamic Sliders & CalcPlot3D / GeoGebra 3D Toggles -->
+            <div class="s3d-block s3d-controls-scroll" id="s3d-controls"></div>
+
+            <!-- Animate Sweep Button & External Reference Attribution -->
+            <div class="s3d-foot">
+              <button class="pop-btn pop-btn-green flex-1" id="s3d-anim-btn" type="button">▶ Chạy biến thiên</button>
+              <button class="pop-btn" id="s3d-reset-btn" type="button" title="Đặt lại tham số">↻</button>
+            </div>
+          </aside>
+
+          <!-- Center Interactive 3D Viewport + Live Equation Strip -->
+          <main class="stage-col">
+            <div class="lesson-header">
+              <div class="lesson-head-main">
+                <div class="lesson-crumb">KHÁM PHÁ TOÁN 3D TỰ DO · ĐỒNG BỘ MÔ HÌNH 3D &amp; PHƯƠNG TRÌNH</div>
+                <h1 id="s3d-title">Đồ thị Mặt cong 3D z = f(x, y), Đạo hàm riêng &amp; Tích phân kép</h1>
+                <p class="lesson-sub" id="s3d-note"></p>
+              </div>
+              <div class="lesson-meta-pills">
+                <a class="meta-pill pill-mint meta-link" href="https://www.geogebra.org/3d" target="_blank" rel="noopener noreferrer">GeoGebra 3D ↗</a>
+                <a class="meta-pill pill-amber meta-link" href="https://www.desmos.com/3d" target="_blank" rel="noopener noreferrer">Desmos 3D ↗</a>
+                <a class="meta-pill pill-lav meta-link" href="https://c3d.libretexts.org/CalcPlot3D/index.html" target="_blank" rel="noopener noreferrer">CalcPlot3D ↗</a>
+              </div>
+            </div>
+
+            <section class="stage-card">
+              <div class="stage-hud-bar">
+                <div class="kpi-strip" id="s3d-kpi-strip" aria-live="polite"></div>
+                <div class="stage-tools">
+                  <button class="tool-btn" data-s3d-cam="iso" type="button">Góc chuẩn</button>
+                  <button class="tool-btn" data-s3d-cam="top" type="button">Trên (Oxy)</button>
+                  <button class="tool-btn" data-s3d-cam="front" type="button">Chính diện</button>
+                  <button class="tool-btn" id="s3d-spin-btn" type="button">↻ Xoay</button>
+                  <button class="tool-btn" data-s3d-cam="zoom-in" type="button" aria-label="Phóng to">+</button>
+                  <button class="tool-btn" data-s3d-cam="zoom-out" type="button" aria-label="Thu nhỏ">−</button>
+                  <button class="tool-btn" id="s3d-export-png" type="button" title="Tải ảnh PNG độ nét cao">Lưu PNG</button>
+                </div>
+              </div>
+
+              <div class="stage-viewport s3d-viewport">
+                <canvas id="studio3d-canvas" class="studio3d-canvas" aria-label="Sân khấu Đồ thị Toán 3D tương tác xoay 360 độ"></canvas>
+              </div>
+
+              <div class="stage-bottom-bar s3d-eq-bar">
+                <span class="formula-badge">Phương trình đồng bộ</span>
+                <code id="s3d-equation-text"></code>
+              </div>
+            </section>
+          </main>
+        </section>
+
         <!-- ==================== SECTION 4: AI & CHEATSHEETS (CÔNG THỨC TLU + NHẬT KÝ PHIÊN) ==================== -->
         <section class="section-full" id="section-cheatsheets" hidden aria-label="Bảng tra cứu công thức Toán TLU và Báo cáo minh bạch">
           <div class="full-container">
@@ -448,6 +547,7 @@
     <script src="js/labRenderers3d.js"></script>
     <script src="js/isoMathEngine.js"></script>
     <script src="js/isoScenesData.js"></script>
+    <script src="js/studio3d.js"></script>
     <script src="js/tutorEngine.js"></script>
     <script src="js/app.js"></script>
   </body>
