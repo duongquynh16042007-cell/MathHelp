@@ -1,0 +1,24 @@
+# Chỉ chạy PostgreSQL trong Docker. Ứng dụng Node.js chạy trực tiếp trên máy.
+name: mathhelp1
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-mathhelp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Chua co POSTGRES_PASSWORD, hay chay npm run setup truoc}
+      POSTGRES_DB: mathhelp
+      TZ: UTC
+    ports:
+      # Chỉ mở cho máy này; cổng 5433 để không đụng PostgreSQL cài sẵn (5432).
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - mathhelp_pgdata:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  mathhelp_pgdata:

@@ -1,0 +1,39 @@
+{
+  "name": "mathhelp1-fullstack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MathHelp - ứng dụng học Đại số tuyến tính (Express + PostgreSQL + HTML/CSS/JavaScript thuần)",
+  "main": "server/index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node scripts/setup-env.js",
+    "db:local": "node scripts/local-postgres.js",
+    "db:migrate": "node scripts/migrate.js",
+    "db:seed": "node scripts/seed.js",
+    "dev": "node --watch server/index.js",
+    "start": "node server/index.js",
+    "quickstart": "node scripts/quickstart.js",
+    "build:preview": "node scripts/build-preview.js",
+    "test": "node --test --test-concurrency=1 \"tests/unit/*.test.js\" \"tests/api/*.test.js\"",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "argon2": "^0.45.3",
+    "connect-pg-simple": "^10.0.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "helmet": "^9.0.0",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0",
+    "supertest": "^7.3.2"
+  },
+  "optionalDependencies": {
+    "embedded-postgres": "16.16.0-beta.19"
+  }
+}
