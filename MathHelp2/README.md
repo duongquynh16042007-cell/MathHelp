@@ -2,6 +2,17 @@
 
 Ứng dụng web tự học **Đại số tuyến tính** bằng tiếng Việt: 13 chương theo nhịp 6 bước, mô phỏng 3D/2D, 36 câu luyện tập. MathHelp là bản mẫu giáo dục độc lập, không đại diện website chính thức của trường đại học nào. Nội dung cần giảng viên rà soát trước khi dùng làm tài liệu chính thức.
 
+## Xem trang web ngay
+
+Bấm là mở, không cần cài đặt hay đăng nhập:
+
+- **Raw.Githack (link chính):** https://raw.githack.com/duongquynh16042007-cell/MathHelp/DuongQuynh/MathHelp2/index.html
+- **HTML Preview (dự phòng):** https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/DuongQuynh/MathHelp2/index.html
+
+Hai link mở bản tự học: tiến độ chỉ lưu trên trình duyệt đang dùng và riêng cho từng link. Tài khoản, đồng bộ và quản trị câu hỏi cần [chạy máy chủ](#chạy-lần-đầu).
+
+## Hai cách dùng
+
 Có hai cách dùng, dựng từ cùng một mã nguồn:
 
 | | Mở `index.html` trực tiếp | Chạy máy chủ |
@@ -11,8 +22,6 @@ Có hai cách dùng, dựng từ cùng một mã nguồn:
 | Tiến độ và kết quả | Chỉ trên trình duyệt đang dùng | Lưu theo tài khoản, học tiếp trên thiết bị khác |
 | Chấm bài | Trong trình duyệt, đáp án nằm trong tệp | Máy chủ chấm, trang không chứa đáp án |
 | Quản trị câu hỏi, gia sư AI (tùy chọn) | Không | Có |
-
-Xem bản `index.html` đang có trên GitHub, không cần cài đặt: [Raw.Githack](https://raw.githack.com/duongquynh16042007-cell/MathHelp/DuongQuynh/MathHelp2/index.html) hoặc [HTMLPreview](https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/DuongQuynh/MathHelp2/index.html).
 
 ## Chạy lần đầu
 
