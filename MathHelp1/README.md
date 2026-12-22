@@ -13,6 +13,8 @@ Bấm là mở, không cần cài đặt hay đăng nhập:
 - **Raw.Githack (link chính):** https://raw.githack.com/duongquynh16042007-cell/MathHelp/DuongQuynh/MathHelp1/index.html
 - **HTML Preview (dự phòng):** https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/DuongQuynh/MathHelp1/index.html
 
+Raw.Githack có thể hiện trang "One more step" trước. Bấm **Open the page** để vào.
+
 > Hai link này là **bản xem trước ở chế độ khách**: đọc 13 bài, xoay mô hình 3D, dùng ba công cụ, xem 16 câu luyện tập và gợi ý.
 > **Không có đăng ký, đăng nhập, chấm bài, lưu tiến độ và gửi góp ý**, vì link tĩnh chỉ gửi được HTML/CSS/JS, còn các phần đó cần Node.js và PostgreSQL.
 > Muốn dùng đầy đủ, hãy chạy trên máy theo mục 1.
