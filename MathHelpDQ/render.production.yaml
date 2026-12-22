@@ -1,0 +1,51 @@
+# Separate paid Blueprint. Apply manually only after staging and explicit approval.
+services:
+  - type: web
+    name: mathhelp-production
+    branch: MathHelp1
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    autoDeploy: false
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/v1/health/ready
+    preDeployCommand: "cd /app/backend && alembic upgrade head && python -m app.cli seed && python -m app.cli preflight"
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_RELEASE
+        value: "1.0.0-rc.1"
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        sync: false  # Generate >=48 random characters in a password manager, unique to production.
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: ALLOW_DEMO_LOGIN
+        value: "false"
+      - key: SESSION_COOKIE_SAMESITE
+        value: lax
+      - key: REQUIRE_VERIFIED_EMAIL_FOR_SENSITIVE
+        value: "true"
+      - key: EMAIL_TRANSPORT
+        value: smtp
+      - key: SMTP_HOST
+        value: smtp.resend.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: SMTP_USERNAME
+        value: resend
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: SMTP_FROM_NAME
+        value: MathHelp
+      - key: MATH_MAX_CONCURRENCY
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"

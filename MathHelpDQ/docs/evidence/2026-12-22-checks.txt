@@ -1,0 +1,71 @@
+2026-12-22T07:11:10.1519595Z
+No broken requirements found.
+node --check js/api-client.js OK
+node --check js/app.js OK
+node --check js/auth.js OK
+node --check js/data-lessons.js OK
+node --check js/data-quizzes.js OK
+node --check js/landing.js OK
+node --check js/math-engine.js OK
+node --check js/math-render.js OK
+node --check js/models-3d.js OK
+node --check js/settings.js OK
+node --check js/storage.js OK
+node --check js/ui-fx.js OK
+bash -n scripts/backup_restore_pg.sh OK
+render.production.yaml Render JSON Schema, branch and manual deploy OK
+render.yaml Render JSON Schema, branch and manual deploy OK
+ci.yml YAML parsing OK (not executed)
+staging-backup-restore.yml YAML parsing OK (not executed)
+staging-smoke.yml YAML parsing OK (not executed)
+docker-compose.staging.yml YAML parsing OK (not executed)
+docker-compose.yml YAML parsing OK (not executed)
+{
+  "ok": true,
+  "app_env": "test",
+  "app_release": "1.0.0",
+  "db_dialect": "postgresql",
+  "db_ready": true,
+  "cookie_secure": false,
+  "email_transport": "sandbox_memory",
+  "alembic_heads_expected": [
+    "20261222_0001"
+  ],
+  "alembic_revisions_current": [
+    "20261222_0001"
+  ],
+  "counts": {
+    "chapters": 4,
+    "lessons": 13,
+    "questions": 29,
+    "question_answers": 29
+  },
+  "errors": []
+}
+public tables excluding alembic_version: 14
+2026-12-22T07:11:14.8049771Z
+
+2026-12-22T07:13:18.1380486Z
+
+{
+  "host": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.5",
+    "cpu_count": 32,
+    "db_backend": "local_sqlite_benchmark_only"
+  },
+  "cold_start_ms": 4292.57,
+  "concurrency": 4,
+  "requests_per_endpoint": 40,
+  "content_api_get_lesson_9_ms": {
+    "p50": 14.87,
+    "p95": 25.62,
+    "mean": 15.23
+  },
+  "math_api_post_svd_ms": {
+    "p50": 8.35,
+    "p95": 27.12,
+    "mean": 10.6
+  }
+}
+2026-12-22T07:13:27.2382867Z

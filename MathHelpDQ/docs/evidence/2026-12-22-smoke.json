@@ -1,0 +1,359 @@
+{
+  "ok": true,
+  "base_url": "http://127.0.0.1:59805",
+  "mode": "full",
+  "expect_staging": false,
+  "expect_production": false,
+  "expect_release": null,
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health/live",
+      "status": 200,
+      "request_id": "dd3942a0a1ad41ef95671c1a2813d263"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health/ready",
+      "status": 200,
+      "request_id": "3a9daa6977924446bdf148f62a335c86"
+    },
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "request_id": "b08d737572ba489c90f5fa2c6f6850b6"
+    },
+    {
+      "method": "GET",
+      "path": "/app.html",
+      "status": 200,
+      "request_id": "0ef3bc89bc7441178a6f827e0c258015"
+    },
+    {
+      "method": "GET",
+      "path": "/login.html",
+      "status": 200,
+      "request_id": "01b8460c5bbb474b8062ff3b396401e3"
+    },
+    {
+      "method": "GET",
+      "path": "/register.html",
+      "status": 200,
+      "request_id": "ca8781b0b4e943b292428eea9ce04700"
+    },
+    {
+      "method": "GET",
+      "path": "/create-account.html",
+      "status": 200,
+      "request_id": "21a8418201e1467b8788b7be0185cd8a"
+    },
+    {
+      "method": "GET",
+      "path": "/settings.html",
+      "status": 200,
+      "request_id": "241fbf1595da47858530f7631347f452"
+    },
+    {
+      "method": "GET",
+      "path": "/robots.txt",
+      "status": 200,
+      "request_id": "a84fc3505b9741c5b89b6a8609f508b1"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/feedback",
+      "status": 401,
+      "request_id": "ad56a5756c174b5db5bef7aa4223d6e2"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/lessons",
+      "status": 401,
+      "request_id": "a8507d573141480f9130693b0397da6a"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/questions",
+      "status": 401,
+      "request_id": "45da9062405644d68574d02fdbbc53bc"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/audit-logs",
+      "status": 401,
+      "request_id": "d98c1c9a0c37430091a2f3d8f1dc2be7"
+    },
+    {
+      "method": "GET",
+      "path": "/.env",
+      "status": 404,
+      "request_id": "384909290e294926a5e27e6b6ab51159"
+    },
+    {
+      "method": "GET",
+      "path": "/.git/config",
+      "status": 404,
+      "request_id": "4f0e9453444445fcaa3031e60abea1ba"
+    },
+    {
+      "method": "GET",
+      "path": "/backend/app/main.py",
+      "status": 404,
+      "request_id": "fc6531b58e9c436e853e3f0ddbb7286e"
+    },
+    {
+      "method": "GET",
+      "path": "/backend/content/seed_data.json",
+      "status": 404,
+      "request_id": "7f1ffcc65cf04bec9c14c4527c61b84b"
+    },
+    {
+      "method": "GET",
+      "path": "/js/data-lessons.js",
+      "status": 404,
+      "request_id": "45ee6c000be447538073093d4c3dcf00"
+    },
+    {
+      "method": "GET",
+      "path": "/js/data-quizzes.js",
+      "status": 404,
+      "request_id": "891a9edf766f4b57ab3542d99a61f704"
+    },
+    {
+      "method": "GET",
+      "path": "/metrics",
+      "status": 404,
+      "request_id": "133be17918f8429484f6e178b04b5026"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/metrics",
+      "status": 404,
+      "request_id": "fb65b23bff044ee4986a6236daf32df9"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/does-not-exist-smoke",
+      "status": 404,
+      "request_id": "cec08630cba54919a471d8d501c6f15d"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/chapters",
+      "status": 200,
+      "request_id": "a0ec7d838e314567b670e8063a1e89b4"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/lessons",
+      "status": 200,
+      "request_id": "e26d16f9a232420da10477b411ccea59"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/questions",
+      "status": 200,
+      "request_id": "2f3fcf04ff2b4543abfeb78243701a81"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/math/projection",
+      "status": 200,
+      "request_id": "c83ed1bedc504a07b394c28408e48cc6"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/math/svd",
+      "status": 200,
+      "request_id": "024c4d85e57a434d9fe0beb9f2fc71d4"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/math/symmetric",
+      "status": 200,
+      "request_id": "a928a63230714b6eb03a8e22b95ebc86"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "status": 201,
+      "request_id": "9db367b7c45e45d6bf9a433a70649e06"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/feedback",
+      "status": 403,
+      "request_id": "6490b8e254964f1ea158ff66b0a51e3d"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/lessons",
+      "status": 403,
+      "request_id": "7163e46990ca4e2c8e643bd047aacf4b"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/questions",
+      "status": 403,
+      "request_id": "edd5b5eb85ba4ebfa2d726a4f8690d7c"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/audit-logs",
+      "status": 403,
+      "request_id": "a2367f4d2b1542b0a727694273da8d3f"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/progress/9",
+      "status": 403,
+      "request_id": "6c034bd4acd4453c86b97381d7277c99"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/progress/9",
+      "status": 200,
+      "request_id": "3f2901c7e44340fc8d10e942465b678f"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/questions/qc-9/attempts",
+      "status": 200,
+      "request_id": "6a38988cdffd4bc6b527f9cc5591a2d0"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/questions/q9-2/attempts",
+      "status": 200,
+      "request_id": "4c408830048e44fd8a99d3982a6d7453"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/dashboard",
+      "status": 200,
+      "request_id": "f99d6660aad04e27b21601baa0413d16"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "status": 200,
+      "request_id": "69c6dd57a77f44c7b6f4e1ba7aa8b061"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 200,
+      "request_id": "f7b9055d418f4a19ba9d225b1cbe545c"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/dashboard",
+      "status": 200,
+      "request_id": "b014083ea82f4167a353bbdc1c91f5bb"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/attempts",
+      "status": 200,
+      "request_id": "9beb224e9f8c4ae4ac332d867ffa54c4"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/account",
+      "status": 200,
+      "request_id": "b0869f57e18d4dc4ad1e991fc8a66ed2"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": 401,
+      "request_id": "1326ec33c17746229703c10c4792630a"
+    }
+  ],
+  "started_at_utc": "2026-12-22T07:13:16.869164+00:00",
+  "finished_at_utc": "2026-12-22T07:13:18.056543+00:00",
+  "checks_passed": 13,
+  "checks_total": 13,
+  "error": null,
+  "results": [
+    {
+      "check": "health.live",
+      "ok": true,
+      "detail": "HTTP 200 env=test release=1.0.0",
+      "latency_ms": 11.8
+    },
+    {
+      "check": "health.ready",
+      "ok": true,
+      "detail": "HTTP 200 database=ok",
+      "latency_ms": 10.76
+    },
+    {
+      "check": "static.public_pages_and_headers",
+      "ok": true,
+      "detail": "6 public HTML pages returned 200 with CSP/nosniff/DENY",
+      "latency_ms": 61.33
+    },
+    {
+      "check": "deployment.robots_and_docs",
+      "ok": true,
+      "detail": "/robots.txt status=200 (staging headers not enforced in test)",
+      "latency_ms": 1.63
+    },
+    {
+      "check": "security.allowlist_and_api_404",
+      "ok": true,
+      "detail": "8 sensitive paths returned 404; unknown /api/* JSON 404; 4 admin endpoints 401",
+      "latency_ms": 25.43
+    },
+    {
+      "check": "content.canonical_and_no_answer_leak",
+      "ok": true,
+      "detail": "4 chapters, 13 lessons, 29 questions verified with 0 answer keys exposed",
+      "latency_ms": 82.44
+    },
+    {
+      "check": "math_tools.three_endpoints",
+      "ok": true,
+      "detail": "Projection, SVD, Symmetric/Cholesky verified=True",
+      "latency_ms": 66.53
+    },
+    {
+      "check": "auth.register",
+      "ok": true,
+      "detail": "HTTP 201 student, cookie flags verified, 4 admin endpoints 403",
+      "latency_ms": 155.7
+    },
+    {
+      "check": "security.csrf_enforced",
+      "ok": true,
+      "detail": "PUT without X-CSRF-Token rejected with 403",
+      "latency_ms": 6.95
+    },
+    {
+      "check": "learning.vertical_slice_write",
+      "ok": true,
+      "detail": "Lesson 9 completed, qc-9 & q9-2 verified by server and reflected in dashboard",
+      "latency_ms": 62.58
+    },
+    {
+      "check": "persistence.login_and_settings",
+      "ok": true,
+      "detail": "HTTP 200 fresh login, cookie flags verified, dark/emerald settings survived",
+      "latency_ms": 71.34
+    },
+    {
+      "check": "persistence.progress_and_attempts",
+      "ok": true,
+      "detail": "Lesson 9 progress + 2 server-verified attempts survived intact",
+      "latency_ms": 19.05
+    },
+    {
+      "check": "cleanup.delete_ephemeral_account",
+      "ok": true,
+      "detail": "DELETE 200, subsequent login 401",
+      "latency_ms": 162.39
+    }
+  ]
+}

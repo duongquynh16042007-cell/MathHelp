@@ -1,0 +1,65 @@
+2026-12-22T07:10:50.9366649Z
+All checks passed!
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: backend
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collecting ... collected 45 items
+
+tests/e2e/test_playwright_e2e.py::test_e2e_full_journey_15_scenarios PASSED [  2%]
+tests/e2e/test_playwright_e2e.py::test_e2e_viewports_overflow_reduced_motion_and_keyboard[390-844] PASSED [  4%]
+tests/e2e/test_playwright_e2e.py::test_e2e_viewports_overflow_reduced_motion_and_keyboard[768-1024] PASSED [  6%]
+tests/e2e/test_playwright_e2e.py::test_e2e_viewports_overflow_reduced_motion_and_keyboard[1366-768] PASSED [  8%]
+tests/e2e/test_playwright_e2e.py::test_e2e_viewports_overflow_reduced_motion_and_keyboard[1920-1080] PASSED [ 11%]
+tests/test_api_auth_and_security.py::test_register_both_flows_login_logout_and_revoked_session PASSED [ 13%]
+tests/test_api_auth_and_security.py::test_session_expiry_and_change_password_and_reset_password PASSED [ 15%]
+tests/test_api_auth_and_security.py::test_cannot_self_escalate_via_profile_and_admin_rbac_enforced PASSED [ 17%]
+tests/test_api_auth_and_security.py::test_user_a_and_user_b_strict_data_isolation PASSED [ 20%]
+tests/test_api_auth_and_security.py::test_api_404_returns_json_and_sensitive_files_not_exposed PASSED [ 22%]
+tests/test_api_auth_and_security.py::test_production_settings_guard_forbids_sqlite_and_weak_secret PASSED [ 24%]
+tests/test_api_learning_and_tools.py::test_public_content_counts_and_zero_answer_key_leakage PASSED [ 26%]
+tests/test_api_learning_and_tools.py::test_server_grading_ignores_fake_client_flags_and_deduplicates_double_submit PASSED [ 28%]
+tests/test_api_learning_and_tools.py::test_db_failure_rolls_back_and_does_not_report_success PASSED [ 31%]
+tests/test_api_learning_and_tools.py::test_controlled_local_import_idempotent_and_unverified_not_official_score PASSED [ 33%]
+tests/test_api_learning_and_tools.py::test_feedback_and_three_math_verification_endpoints PASSED [ 35%]
+tests/test_db_migrations_and_seed.py::test_alembic_upgrade_downgrade_upgrade_and_idempotent_seed_sqlite PASSED [ 37%]
+tests/test_db_migrations_and_seed.py::test_postgresql_migrations_seed_and_constraints PASSED [ 40%]
+tests/test_production_readiness.py::test_production_requires_safe_deployment_settings PASSED [ 42%]
+tests/test_production_readiness.py::test_smoke_rejects_credentials_and_insecure_origins PASSED [ 44%]
+tests/test_production_readiness.py::test_admin_cli_denies_unverified_production_account PASSED [ 46%]
+tests/test_production_readiness.py::test_reset_response_does_not_disclose_smtp_failure_or_account PASSED [ 48%]
+tests/test_production_readiness.py::test_legacy_seed_scripts_are_private PASSED [ 51%]
+tests/test_production_readiness.py::test_unhandled_failure_logging_and_request_id PASSED [ 53%]
+tests/test_staging_readiness.py::test_normalize_database_url_for_render_and_supabase PASSED [ 55%]
+tests/test_staging_readiness.py::test_staging_and_production_config_safety_guards PASSED [ 57%]
+tests/test_staging_readiness.py::test_staging_noindex_robots_hsts_and_production_docs_disabled PASSED [ 60%]
+tests/test_staging_readiness.py::test_live_server_restart_persistence_preflight_and_local_backup PASSED [ 62%]
+tests/test_staging_readiness.py::test_observability_logging_redaction_request_id_and_db_503 PASSED [ 64%]
+tests/test_unit_grading_and_math.py::TestNumericParserAndGrading::test_valid_integers_decimals_and_fractions PASSED [ 66%]
+tests/test_unit_grading_and_math.py::TestNumericParserAndGrading::test_distinguishes_invalid_format_vs_unsupported PASSED [ 68%]
+tests/test_unit_grading_and_math.py::TestNumericParserAndGrading::test_mcq_grades_by_stable_option_id_not_display_position PASSED [ 71%]
+tests/test_unit_grading_and_math.py::TestNumericParserAndGrading::test_numeric_grading_tolerance PASSED [ 73%]
+tests/test_unit_grading_and_math.py::TestNormalizationAndSanitization::test_focus_lesson_ids_normalization PASSED [ 75%]
+tests/test_unit_grading_and_math.py::TestNormalizationAndSanitization::test_html_sanitizer_strips_xss_and_keeps_math_tables PASSED [ 77%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_projection_full_column_rank_ch9_ex1 PASSED [ 80%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_projection_rank_deficient_ch9_ex2_never_inverts_singular_ata PASSED [ 82%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_projection_zero_matrix PASSED [ 84%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_polynomial_parabola_ch9_ex3 PASSED [ 86%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_svd_and_moore_penrose_invariants[mat0-2-expected_sigmas0] PASSED [ 88%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_svd_and_moore_penrose_invariants[mat1-1-expected_sigmas1] PASSED [ 91%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_svd_and_moore_penrose_invariants[mat2-1-expected_sigmas2] PASSED [ 93%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_svd_and_moore_penrose_invariants[mat3-0-expected_sigmas3] PASSED [ 95%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_symmetric_cholesky_and_five_norms PASSED [ 97%]
+tests/test_unit_grading_and_math.py::TestMathInvariants::test_math_schema_rejects_nan_inf_and_oversized PASSED [100%]
+
+============================== warnings summary ===============================
+.venv/Lib/site-packages\fastapi\testclient.py:1
+  backend\.venv/Lib/site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 45 passed, 1 warning in 78.03s (0:01:18) ===================
+2026-12-22T07:12:14.3207866Z

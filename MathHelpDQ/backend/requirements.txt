@@ -1,0 +1,15 @@
+alembic==1.20.1
+argon2-cffi==25.1.0
+email-validator==2.4.0
+fastapi==0.168.4
+nh3==0.3.8
+numpy==2.5.5
+psycopg[binary]==3.3.10
+pwdlib[argon2]==0.4.2
+pydantic==2.14.4
+pydantic-settings==2.16.4
+python-dotenv==1.2.4
+scipy==1.18.1
+SQLAlchemy==2.1.10
+sympy==1.14.0
+uvicorn[standard]==0.58.0

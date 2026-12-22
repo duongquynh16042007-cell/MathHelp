@@ -1,0 +1,52 @@
+name: Stage 7 — Staging Smoke Test (Manual)
+
+# Trigger manually after deploying Staging (never auto-deploys anything).
+on:
+  workflow_dispatch:
+    inputs:
+      staging_url:
+        description: "Staging base URL (e.g. https://mathhelp-staging.onrender.com)"
+        required: true
+        type: string
+      mode:
+        description: "Smoke test mode"
+        required: true
+        default: "full"
+        type: choice
+        options:
+          - full
+
+jobs:
+  staging-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install minimal HTTP test client
+        run: python -m pip install --upgrade pip httpx==0.29.0
+
+      - name: Run Staging Smoke Test (with no-index, HSTS, security & persistence checks)
+        env:
+          STAGING_URL: ${{ inputs.staging_url }}
+          SMOKE_MODE: ${{ inputs.mode }}
+        run: |
+          python backend/scripts/smoke_test_staging.py \
+            --base-url "$STAGING_URL" \
+            --expect-staging \
+            --mode "$SMOKE_MODE" \
+            --timeout 60 \
+            --json-report staging_smoke_report.json
+
+      - name: Upload Staging Smoke Test Evidence Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: staging-smoke-report
+          path: staging_smoke_report.json
+          retention-days: 30

@@ -1,0 +1,56 @@
+2026-12-22T07:10:56+00:00 LOCAL ONLY postgres (PostgreSQL) 16.16 temporary TLS and SMTP sink
+2026-12-22T07:11:14+00:00 staging mh_staging_local -> mh_staging_local_restore_verify
+2026-12-22T07:11:18+00:00 Seed complete: chapters(+4/~0), lessons(+13/~0/skip=0), questions(+29/~0/skip=0)
+2026-12-22T07:11:20+00:00 Seed complete: chapters(+0/~0), lessons(+0/~0/skip=0), questions(+0/~0/skip=0)
+2026-12-22T07:11:22+00:00 {'ok': True, 'app_env': 'staging', 'app_release': '1.0.0-rc.1', 'db_dialect': 'postgresql', 'db_ready': True, 'cookie_secure': True, 'email_transport': 'smtp', 'alembic_heads_expected': ['20261222_0001'], 'alembic_revisions_current': ['20261222_0001'], 'counts': {'chapters': 4, 'lessons': 13, 'questions': 29, 'question_answers': 29}, 'errors': []}
+2026-12-22T07:11:26+00:00 staging pre-restart Uvicorn 22092 https://127.0.0.1:56162 ready=200
+Session.login_data is deprecated and will be removed in version 2.0
+2026-12-22T07:11:27+00:00 pre-restart 10 checks passed
+2026-12-22T07:11:27+00:00 GET /api/v1/health/live=200 GET /api/v1/health/ready=200 GET /=200 GET /app.html=200 GET /login.html=200 GET /register.html=200 GET /create-account.html=200 GET /settings.html=200 GET /robots.txt=200 GET /api/v1/admin/feedback=401 GET /api/v1/admin/lessons=401 GET /api/v1/admin/questions=401 GET /api/v1/admin/audit-logs=401 GET /.env=404 GET /.git/config=404 GET /backend/app/main.py=404 GET /backend/content/seed_data.json=404 GET /js/data-lessons.js=404 GET /js/data-quizzes.js=404 GET /metrics=404 GET /api/v1/metrics=404 GET /api/v1/does-not-exist-smoke=404 GET /api/v1/chapters=200 GET /api/v1/lessons=200 GET /api/v1/questions=200 POST /api/v1/math/projection=200 POST /api/v1/math/svd=200 POST /api/v1/math/symmetric=200 POST /api/v1/auth/register=201 GET /api/v1/admin/feedback=403 GET /api/v1/admin/lessons=403 GET /api/v1/admin/questions=403 GET /api/v1/admin/audit-logs=403 PUT /api/v1/me/progress/9=403 PUT /api/v1/me/progress/9=200 POST /api/v1/questions/qc-9/attempts=200 POST /api/v1/questions/q9-2/attempts=200 GET /api/v1/me/dashboard=200 POST /api/v1/auth/logout=200
+Session.login_data is deprecated and will be removed in version 2.0
+2026-12-22T07:11:28+00:00 SMTP STARTTLS sink: verification URL -> 200, reset URL origin and path OK
+2026-12-22T07:11:28+00:00 read-only snapshot {'chapters': 4, 'lessons': 13, 'questions': 29, 'question_answers': 29, 'users': 1, 'lesson_progress': 1, 'quiz_attempts': 2}
+2026-12-22T07:11:28+00:00 pg_dump mathhelp_20261222T071128635001Z.dump 67520 bytes
+2026-12-22T07:11:29+00:00 pg_restore {'chapters': 4, 'lessons': 13, 'questions': 29, 'question_answers': 29, 'users': 1, 'lesson_progress': 1, 'quiz_attempts': 2}
+2026-12-22T07:11:29+00:00 PASS: 7/7 table counts match.
+2026-12-22T07:11:30+00:00 Populated target and source alias refused
+2026-12-22T07:11:34+00:00 Stopped source PostgreSQL, ready=503
+2026-12-22T07:11:34+00:00 {'ts': '2026-12-22T07:11:27.742763+00:00', 'request_id': '1686aa8121bc459f96749fa2ef32d30b', 'msg': 'email_sent_smtp'}
+2026-12-22T07:11:34+00:00 {'ts': '2026-12-22T07:11:27.823350+00:00', 'request_id': '810758a4d937402880bee21b7c029a61', 'msg': 'grading_attempt_saved', 'latency_ms': 11.4, 'question_id': 'qc-9'}
+2026-12-22T07:11:34+00:00 {'ts': '2026-12-22T07:11:27.833536+00:00', 'request_id': '7ac5bb32c6904cb9801371b0ef58eb2a', 'msg': 'grading_attempt_saved', 'latency_ms': 3.44, 'question_id': 'q9-2'}
+2026-12-22T07:11:34+00:00 {'ts': '2026-12-22T07:11:28.080067+00:00', 'request_id': 'fb6be6e0ee36490f913abd7b84ff7fc8', 'msg': 'email_sent_smtp'}
+2026-12-22T07:11:34+00:00 {'ts': '2026-12-22T07:11:34.180119+00:00', 'request_id': '72c340f782a4440b91760ff2e3b80a02', 'msg': 'db_readiness_failed'}
+2026-12-22T07:11:34+00:00 {'ts': '2026-12-22T07:11:34.180672+00:00', 'request_id': '72c340f782a4440b91760ff2e3b80a02', 'msg': 'http_5xx', 'latency_ms': 2038.81, 'status_code': 503}
+2026-12-22T07:11:34+00:00 Restarted source PostgreSQL
+2026-12-22T07:11:38+00:00 staging post-restart Uvicorn 32480 https://127.0.0.1:56162 ready=200
+2026-12-22T07:11:39+00:00 post-restart 10 checks passed
+2026-12-22T07:11:39+00:00 GET /api/v1/health/live=200 GET /api/v1/health/ready=200 GET /=200 GET /app.html=200 GET /login.html=200 GET /register.html=200 GET /create-account.html=200 GET /settings.html=200 GET /robots.txt=200 GET /api/v1/admin/feedback=401 GET /api/v1/admin/lessons=401 GET /api/v1/admin/questions=401 GET /api/v1/admin/audit-logs=401 GET /.env=404 GET /.git/config=404 GET /backend/app/main.py=404 GET /backend/content/seed_data.json=404 GET /js/data-lessons.js=404 GET /js/data-quizzes.js=404 GET /metrics=404 GET /api/v1/metrics=404 GET /api/v1/does-not-exist-smoke=404 GET /api/v1/chapters=200 GET /api/v1/lessons=200 GET /api/v1/questions=200 POST /api/v1/math/projection=200 POST /api/v1/math/svd=200 POST /api/v1/math/symmetric=200 POST /api/v1/auth/login=200 GET /api/v1/me/dashboard=200 GET /api/v1/me/attempts=200 DELETE /api/v1/me/account=200 POST /api/v1/auth/login=401
+2026-12-22T07:11:39+00:00 Cleanup confirmed in source DB: users=0, lesson_progress=0, quiz_attempts=0
+2026-12-22T07:11:40+00:00 production mh_production_local -> mh_production_local_restore_verify
+2026-12-22T07:11:44+00:00 Seed complete: chapters(+4/~0), lessons(+13/~0/skip=0), questions(+29/~0/skip=0)
+2026-12-22T07:11:46+00:00 Seed complete: chapters(+0/~0), lessons(+0/~0/skip=0), questions(+0/~0/skip=0)
+2026-12-22T07:11:48+00:00 {'ok': True, 'app_env': 'production', 'app_release': '1.0.0-rc.1', 'db_dialect': 'postgresql', 'db_ready': True, 'cookie_secure': True, 'email_transport': 'smtp', 'alembic_heads_expected': ['20261222_0001'], 'alembic_revisions_current': ['20261222_0001'], 'counts': {'chapters': 4, 'lessons': 13, 'questions': 29, 'question_answers': 29}, 'errors': []}
+2026-12-22T07:11:52+00:00 production pre-restart Uvicorn 7664 https://127.0.0.1:56271 ready=200
+Session.login_data is deprecated and will be removed in version 2.0
+2026-12-22T07:11:53+00:00 pre-restart 10 checks passed
+2026-12-22T07:11:53+00:00 GET /api/v1/health/live=200 GET /api/v1/health/ready=200 GET /=200 GET /app.html=200 GET /login.html=200 GET /register.html=200 GET /create-account.html=200 GET /settings.html=200 GET /robots.txt=200 GET /api/v1/docs=404 GET /api/v1/redoc=404 GET /api/v1/openapi.json=404 GET /api/v1/admin/feedback=401 GET /api/v1/admin/lessons=401 GET /api/v1/admin/questions=401 GET /api/v1/admin/audit-logs=401 GET /.env=404 GET /.git/config=404 GET /backend/app/main.py=404 GET /backend/content/seed_data.json=404 GET /js/data-lessons.js=404 GET /js/data-quizzes.js=404 GET /metrics=404 GET /api/v1/metrics=404 GET /api/v1/does-not-exist-smoke=404 GET /api/v1/chapters=200 GET /api/v1/lessons=200 GET /api/v1/questions=200 POST /api/v1/math/projection=200 POST /api/v1/math/svd=200 POST /api/v1/math/symmetric=200 POST /api/v1/auth/register=201 GET /api/v1/admin/feedback=403 GET /api/v1/admin/lessons=403 GET /api/v1/admin/questions=403 GET /api/v1/admin/audit-logs=403 PUT /api/v1/me/progress/9=403 PUT /api/v1/me/progress/9=200 POST /api/v1/questions/qc-9/attempts=200 POST /api/v1/questions/q9-2/attempts=200 GET /api/v1/me/dashboard=200 POST /api/v1/auth/logout=200
+Session.login_data is deprecated and will be removed in version 2.0
+2026-12-22T07:11:53+00:00 SMTP STARTTLS sink: verification URL -> 200, reset URL origin and path OK
+2026-12-22T07:11:54+00:00 read-only snapshot {'chapters': 4, 'lessons': 13, 'questions': 29, 'question_answers': 29, 'users': 1, 'lesson_progress': 1, 'quiz_attempts': 2}
+2026-12-22T07:11:54+00:00 pg_dump mathhelp_20261222T071154106973Z.dump 67538 bytes
+2026-12-22T07:11:54+00:00 pg_restore {'chapters': 4, 'lessons': 13, 'questions': 29, 'question_answers': 29, 'users': 1, 'lesson_progress': 1, 'quiz_attempts': 2}
+2026-12-22T07:11:54+00:00 PASS: 7/7 table counts match.
+2026-12-22T07:11:56+00:00 Populated target and source alias refused
+2026-12-22T07:11:59+00:00 Stopped source PostgreSQL, ready=503
+2026-12-22T07:11:59+00:00 {'ts': '2026-12-22T07:11:53.296921+00:00', 'request_id': '87216483c8134a2cb2c58f8f7d98e6a5', 'msg': 'email_sent_smtp'}
+2026-12-22T07:11:59+00:00 {'ts': '2026-12-22T07:11:53.372062+00:00', 'request_id': '9f327a60302f4892ab2780f73ad1dcaf', 'msg': 'grading_attempt_saved', 'latency_ms': 10.13, 'question_id': 'qc-9'}
+2026-12-22T07:11:59+00:00 {'ts': '2026-12-22T07:11:53.381168+00:00', 'request_id': 'd419804a03c84975a28d89b827cb6ef6', 'msg': 'grading_attempt_saved', 'latency_ms': 2.95, 'question_id': 'q9-2'}
+2026-12-22T07:11:59+00:00 {'ts': '2026-12-22T07:11:53.585589+00:00', 'request_id': '006b99a9818c435a92587f47515c7a92', 'msg': 'email_sent_smtp'}
+2026-12-22T07:11:59+00:00 {'ts': '2026-12-22T07:11:59.640681+00:00', 'request_id': 'b526882c28034f5db4fce58ff0e92ed4', 'msg': 'db_readiness_failed'}
+2026-12-22T07:11:59+00:00 {'ts': '2026-12-22T07:11:59.641146+00:00', 'request_id': 'b526882c28034f5db4fce58ff0e92ed4', 'msg': 'http_5xx', 'latency_ms': 2026.05, 'status_code': 503}
+2026-12-22T07:12:00+00:00 Restarted source PostgreSQL
+2026-12-22T07:12:03+00:00 production post-restart Uvicorn 8608 https://127.0.0.1:56271 ready=200
+2026-12-22T07:12:05+00:00 post-restart 10 checks passed
+2026-12-22T07:12:05+00:00 GET /api/v1/health/live=200 GET /api/v1/health/ready=200 GET /=200 GET /app.html=200 GET /login.html=200 GET /register.html=200 GET /create-account.html=200 GET /settings.html=200 GET /robots.txt=200 GET /api/v1/docs=404 GET /api/v1/redoc=404 GET /api/v1/openapi.json=404 GET /api/v1/admin/feedback=401 GET /api/v1/admin/lessons=401 GET /api/v1/admin/questions=401 GET /api/v1/admin/audit-logs=401 GET /.env=404 GET /.git/config=404 GET /backend/app/main.py=404 GET /backend/content/seed_data.json=404 GET /js/data-lessons.js=404 GET /js/data-quizzes.js=404 GET /metrics=404 GET /api/v1/metrics=404 GET /api/v1/does-not-exist-smoke=404 GET /api/v1/chapters=200 GET /api/v1/lessons=200 GET /api/v1/questions=200 POST /api/v1/math/projection=200 POST /api/v1/math/svd=200 POST /api/v1/math/symmetric=200 POST /api/v1/auth/login=200 GET /api/v1/me/dashboard=200 GET /api/v1/me/attempts=200 DELETE /api/v1/me/account=200 POST /api/v1/auth/login=401
+2026-12-22T07:12:05+00:00 Cleanup confirmed in source DB: users=0, lesson_progress=0, quiz_attempts=0
+2026-12-22T07:12:08+00:00 PASS local rehearsal, both clusters stopped and temporary data removed

@@ -1,0 +1,44 @@
+# Render Blueprint (Same-Origin Modular Monolith: Frontend + FastAPI)
+# NOTE: Production deploy requires manual approval; do NOT enable auto-deploy until approved.
+services:
+  - type: web
+    name: mathhelp-staging
+    branch: MathHelp1
+    plan: starter  # Paid. preDeployCommand and outbound SMTP port 587 require a paid instance.
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    autoDeploy: false
+    autoDeployTrigger: "off"
+    healthCheckPath: /api/v1/health/ready
+    preDeployCommand: "cd /app/backend && alembic upgrade head && python -m app.cli seed && python -m app.cli preflight"
+    envVars:
+      - key: APP_ENV
+        value: staging
+      - key: APP_RELEASE
+        value: "1.0.0-rc.1"
+      - key: ALLOW_DEMO_LOGIN
+        value: "false"
+      - key: DATABASE_URL
+        sync: false  # Dedicated Staging managed PostgreSQL URL (Supabase/Render); never share with production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false  # e.g. https://mathhelp-staging.onrender.com (must be https://)
+      - key: SESSION_COOKIE_SAMESITE
+        value: lax
+      - key: EMAIL_TRANSPORT
+        value: smtp
+      - key: SMTP_HOST
+        sync: false  # e.g. smtp.resend.com
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USE_TLS
+        value: "true"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: SMTP_FROM_NAME
+        value: MathHelp Staging
