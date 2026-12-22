@@ -2,6 +2,19 @@
 
 Ứng dụng học **Đại số tuyến tính** gồm **4 chương, 13 bài học** (trọng tâm Bài 9, 10, 11, 13), **29 câu hỏi chấm trên máy chủ** (13 câu tự kiểm tra nhanh trong bài + 16 câu luyện tập riêng), **3 công cụ tính toán tương tác kèm kiểm chứng NumPy/SciPy/SymPy**, và hệ thống tài khoản/tiến độ/cài đặt/góp ý đồng bộ đa thiết bị.
 
+## Mở trang web trực tuyến (bấm vào xem ngay, không cần tải về)
+
+### 1. Bản xem thử giao diện tĩnh trực tuyến (chạy ngay trên trình duyệt)
+- **Trang giới thiệu (`index.html`):** https://raw.githack.com/duongquynh16042007-cell/MathHelp/MathHelp1/index.html
+- **Không gian học tập 13 bài + 3 công cụ 3D + luyện tập (`app.html`):** https://raw.githack.com/duongquynh16042007-cell/MathHelp/MathHelp1/app.html
+- **Link dự phòng (HTMLPreview):** https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/MathHelp1/index.html
+
+> *Lưu ý:* Các link trên mở trực tiếp bản giao diện tĩnh từ nhánh `MathHelp1` (chạy hoàn toàn trên trình duyệt bằng `localStorage`, không cần cài đặt).
+
+### 2. Bản Full-Stack (`MathHelpDQ` — Backend FastAPI + PostgreSQL thật)
+- **Trạng thái deploy công khai:** Chưa cấp phát URL máy chủ backend công khai *(Raw.Githack và GitHub Pages chỉ phục vụ file tĩnh, **không chạy được backend FastAPI/PostgreSQL**)*.
+- **Cách có link bấm vào chạy đủ Full-Stack (đăng nhập thật, chấm bài máy chủ, đồng bộ DB):** Triển khai lên **Render** bằng [render.yaml](render.yaml) (Staging) hoặc [render.production.yaml](render.production.yaml) (Production), sau đó điền URL thật (dạng `https://mathhelp-staging.onrender.com`) ngay tại mục này.
+
 ## Kiến trúc hệ thống (Modular Monolith — Same Origin)
 
 ```text
