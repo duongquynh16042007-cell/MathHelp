@@ -1,0 +1,359 @@
+{
+  "applications": [
+    {
+      "tag": "Bài 1 & 12 • Đồ họa 2D/3D",
+      "title": "Phép quay, co giãn, phản xạ & biến đổi camera trong đồ họa máy tính",
+      "desc": "Mọi mô hình 3D đều là tập hàng nghìn đỉnh v = (x, y, z)ᵀ. Nhân chuỗi ma trận R · S · v xoay và co giãn cả vật thể tức thời trên GPU.",
+      "assumptions": "Vật thể là lưới điểm trong ℝ³ lấy gốc tọa độ làm tâm biến đổi tuyến tính.",
+      "formula": "v_mới = M · v_cũ, trong đó cột 1, 2, 3 của M là vị trí mới của e₁, e₂, e₃.",
+      "limit": "Phép tịnh tiến và chiếu phối cảnh không thuần tuyến tính trong ℝ³ — công cụ đồ họa thực tế mở rộng sang ma trận 4×4 (tọa độ thuần nhất)."
+    },
+    {
+      "tag": "Bài 2 & 5 • Kỹ thuật & Cân bằng mạng",
+      "title": "Giải hệ cân bằng mạch điện, kết cấu giàn & mạng dòng chảy",
+      "desc": "Định luật bảo toàn tại mỗi nút (dòng vào = dòng ra, tổng lực = 0) sinh ra hệ Ax = b. Khử Gauss và hạng ma trận cho biết hệ xác định tĩnh hay còn bậc tự do.",
+      "assumptions": "Quan hệ vật lý tuyến tính (định luật Ohm, đàn hồi tuyến tính biến dạng nhỏ) và trạng thái dừng.",
+      "formula": "A x = b; số bậc tự do (ẩn tự do) = n − rank(A).",
+      "limit": "Khi hệ có phần tử phi tuyến (van một chiều, biến dạng lớn, dòng rối bậc 2) phải dùng phương pháp lặp Newton–Raphson tuyến tính hóa từng bước."
+    },
+    {
+      "tag": "Bài 9 • Khoa học dữ liệu & Cảm biến",
+      "title": "Khớp đường xu hướng bằng phương pháp bình phương tối thiểu (OLS)",
+      "desc": "Dữ liệu thực nghiệm luôn có nhiễu khiến Ax = b vô nghiệm. Phép chiếu trực giao lên C(A) tìm đường thẳng y = C + Dt cực tiểu hóa tổng bình phương sai số dọc.",
+      "assumptions": "Xu hướng gần tuyến tính, sai số đo chủ yếu trên biến phụ thuộc y và không có điểm ngoại lai cực đoan.",
+      "formula": "AᵀA x̂ = Aᵀb ⇒ x̂ = (AᵀA)⁻¹Aᵀb (khi các cột A độc lập tuyến tính).",
+      "limit": "Rất nhạy với điểm ngoại lai (outlier); mô hình bậc cao dễ gây quá khớp (overfitting) và làm AᵀA suy biến số học."
+    },
+    {
+      "tag": "Bài 11 & 13 • Nén ảnh & Giảm chiều",
+      "title": "Xấp xỉ hạng thấp bằng SVD và giải ngược với giả nghịch đảo A⁺",
+      "desc": "Phân tích A = Σ σᵢ uᵢ vᵢᵀ tách ảnh hoặc ma trận dữ liệu thành các lớp xếp theo mức độ đóng góp σ₁ ≥ σ₂ ≥ … Giữ vài lớp đầu giúp nén gọn mà vẫn giữ cấu trúc chính.",
+      "assumptions": "Dữ liệu số dạng bảng/ảnh xám có tương quan cao nên các giá trị kỳ dị sau giảm nhanh gần về 0.",
+      "formula": "A ≈ Aₖ = Σᵢ₌₁..ₖ σᵢ uᵢ vᵢᵀ và nghiệm chuẩn cực tiểu x⁺ = A⁺b = VΣ⁺Uᵀb.",
+      "limit": "SVD tốn bộ nhớ với ma trận cực lớn và trong bài toán ngược có nhiễu, các σᵢ quá nhỏ làm 1/σᵢ khuếch đại nhiễu nên phải cắt ngưỡng hoặc điều chuẩn."
+    },
+    {
+      "tag": "Bài 6 & 10 • Tối ưu hóa & Thống kê",
+      "title": "Phát hiện đa cộng tuyến & kiểm tra điểm cực tiểu (Ma trận xác định dương)",
+      "desc": "Kiểm tra hạng ma trận dữ liệu giúp loại bỏ cột dư thừa; kiểm tra tính xác định dương của ma trận đối xứng (Hessian / hiệp phương sai) xác nhận hình dạng “đáy bát lồi”.",
+      "assumptions": "Hàm mất mát khả vi cấp 2 liên tục quanh điểm dừng ∇f(x*) = 0; ma trận Hessian đối xứng.",
+      "formula": "H(x*) = Hᵀ và mọi định thức con chính Δₖ > 0 ⇒ x* là cực tiểu địa phương chặt.",
+      "limit": "Tiêu chuẩn Sylvester chỉ đảm bảo cực tiểu địa phương; với bài toán phi lồi nhiều điểm yên ngựa cần kết hợp phân tích miền rộng hơn."
+    }
+  ],
+  "instructorGuide": [
+    {
+      "title": "1. Tổ chức tiết học đảo ngược 15 phút với Mô phỏng 3D/2D",
+      "points": [
+        "Chiếu bước “Tình huống & Dự đoán” trên màn hình lớn trước khi viết công thức — yêu cầu sinh viên giơ tay dự đoán kết quả (ví dụ: det(2A) cấp 4 tăng mấy lần, hay đường thẳng y = 2x + 3 có là không gian con không).",
+        "Kéo trực tiếp ma trận 2×2 sang Phản xạ qua trục Ox (det = −1) và Chiếu lên trục Ox (det = 0) để cả lớp nhìn thấy hình vuông đơn vị lật ngược rồi bẹp phẳng về 0 diện tích.",
+        "Đổi sang Mô phỏng 3D, kéo xoay khối lập phương qua phép biến đổi trượt (shear) và chiếu lên mặt phẳng Oxy để giải thích hạng r = 2 và không gian nghiệm N(A) bằng mắt thường."
+      ]
+    },
+    {
+      "title": "2. Câu hỏi thảo luận nhóm gợi mở tư duy bản chất",
+      "points": [
+        "Bài 1–2: “Tại sao không có hệ tuyến tính thực nào có đúng 2 nghiệm phân biệt? Hãy vẽ minh họa 2 đường thẳng để chứng minh.”",
+        "Bài 6: “Vì sao khi tìm cơ sở của không gian cột C(A), ta bắt buộc quay lại lấy các cột trụ ở ma trận A ban đầu thay vì lấy các cột của ma trận bậc thang U?”",
+        "Bài 9 & 13: “Nếu hệ chuẩn tắc AᵀAx̂ = Aᵀb có vô số nghiệm x̂ (do thiếu hạng cột), hình chiếu p = Ax̂ có bị thay đổi không? Khi đó x⁺ = A⁺b chọn nghiệm nào?”"
+      ]
+    },
+    {
+      "title": "3. Các lỗi sinh viên hay mắc nhất cần nhấn mạnh trên lớp",
+      "points": [
+        "Nhân ma trận giao hoán tùy tiện (viết (A + B)² = A² + 2AB + B² hoặc giải AX = B thành X = BA⁻¹).",
+        "Quên mũ n trong det(kA) = kⁿdet(A), hoặc ngộ nhận det(A + B) = det(A) + det(B).",
+        "Áp dụng tiêu chuẩn định thức con chính Δₖ > 0 cho ma trận KHÔNG đối xứng (lưu ý rà soát lại Đề 1 Câu 5 trong file đề tự luyện!).",
+        "Quên chuyển vị kích thước Σ⁺ (cỡ n×m thay vì m×n) khi lắp vào A⁺ = VΣ⁺Uᵀ."
+      ]
+    }
+  ],
+  "presets3d": [
+    {
+      "id": "id",
+      "name": "Đơn vị (Giữ nguyên)",
+      "M": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "v": [
+        1,
+        1,
+        1
+      ],
+      "note": "I₃ giữ nguyên mọi điểm và khối lập phương đơn vị (det = 1, hạng 3)."
+    },
+    {
+      "id": "scale",
+      "name": "Co giãn 3 trục",
+      "M": [
+        [
+          1.6,
+          0,
+          0
+        ],
+        [
+          0,
+          0.8,
+          0
+        ],
+        [
+          0,
+          0,
+          1.4
+        ]
+      ],
+      "v": [
+        1,
+        1,
+        1
+      ],
+      "note": "Giãn trục x (1.6×), co trục y (0.8×), giãn trục z (1.4×). Thể tích nhân |det| = 1.79."
+    },
+    {
+      "id": "rotZ",
+      "name": "Quay 90° quanh Oz",
+      "M": [
+        [
+          0,
+          -1,
+          0
+        ],
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "v": [
+        1.2,
+        0.5,
+        1
+      ],
+      "note": "Phép quay trực giao giữ nguyên độ dài, góc và thể tích (det = +1)."
+    },
+    {
+      "id": "shear",
+      "name": "Trượt (Shear) trục x",
+      "M": [
+        [
+          1,
+          0.9,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1
+        ]
+      ],
+      "v": [
+        0.5,
+        1,
+        1
+      ],
+      "note": "Hình hộp nghiêng đi theo trục x nhưng diện tích đáy và thể tích vẫn giữ đúng 1 (det = 1)."
+    },
+    {
+      "id": "reflect",
+      "name": "Phản xạ qua mp Oxy",
+      "M": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          -1
+        ]
+      ],
+      "v": [
+        1,
+        1,
+        1
+      ],
+      "note": "Đảo dấu tọa độ z: thể tích giữ nguyên 1 nhưng lật ngược định hướng không gian (det = −1)."
+    },
+    {
+      "id": "projXY",
+      "name": "Chiếu lên mp Oxy (r=2)",
+      "M": [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "v": [
+        1,
+        1,
+        1.3
+      ],
+      "note": "Ép toàn bộ khối 3D thành hình phẳng trên Oxy! det = 0, hạng 2, trục Oz rơi vào N(A)."
+    },
+    {
+      "id": "rank1",
+      "name": "Ép về đường thẳng (r=1)",
+      "M": [
+        [
+          1,
+          1,
+          0.5
+        ],
+        [
+          0.5,
+          0.5,
+          0.25
+        ],
+        [
+          0.5,
+          0.5,
+          0.25
+        ]
+      ],
+      "v": [
+        1,
+        0.5,
+        1
+      ],
+      "note": "Mọi cột đều tỷ lệ với (2, 1, 1)ᵀ: cả không gian 3D bị ép gọn vào 1 đường thẳng (hạng 1, det = 0)."
+    }
+  ],
+  "presets2d": [
+    {
+      "id": "id",
+      "name": "Giữ nguyên (I₂)",
+      "A": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "v": [
+        1.5,
+        1
+      ],
+      "note": "Ma trận đơn vị: e₁ → (1, 0), e₂ → (0, 1). Diện tích = 1, hướng dương."
+    },
+    {
+      "id": "rot90",
+      "name": "Quay 90° ngược chiều kim đồng hồ",
+      "A": [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      "v": [
+        1.5,
+        1
+      ],
+      "note": "Cột 1 là (0, 1)ᵀ, cột 2 là (−1, 0)ᵀ: quay 90° CCW, det = +1, bảo toàn độ dài và diện tích."
+    },
+    {
+      "id": "scale",
+      "name": "Co giãn (Scale)",
+      "A": [
+        [
+          2,
+          0
+        ],
+        [
+          0,
+          0.6
+        ]
+      ],
+      "v": [
+        1.2,
+        1.4
+      ],
+      "note": "Giãn trục Ox gấp 2 lần, nén trục Oy còn 0.6 lần: diện tích nhân |det| = 1.2."
+    },
+    {
+      "id": "refX",
+      "name": "Phản xạ qua trục Ox",
+      "A": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          -1
+        ]
+      ],
+      "v": [
+        1.5,
+        1
+      ],
+      "note": "e₁ giữ nguyên (1, 0), e₂ lật xuống (0, −1): det = −1 (diện tích giữ 1 nhưng lật hướng!)."
+    },
+    {
+      "id": "projX",
+      "name": "Chiếu lên trục Ox",
+      "A": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "v": [
+        1.5,
+        1.4
+      ],
+      "note": "Mọi điểm (x, y) rơi về (x, 0) trên trục Ox: det = 0 (ép mặt phẳng 2D xuống đường thẳng 1D!)."
+    }
+  ]
+}

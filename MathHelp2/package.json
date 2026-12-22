@@ -1,0 +1,29 @@
+{
+  "name": "mathhelp",
+  "version": "2.0.0",
+  "private": true,
+  "description": "MathHelp: tự học Đại số tuyến tính trực quan bằng tiếng Việt",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node scripts/build.mjs",
+    "migrate": "node scripts/migrate.mjs",
+    "backup": "node scripts/backup.mjs",
+    "restore": "node scripts/restore.mjs",
+    "admin": "node scripts/admin.mjs",
+    "health": "node scripts/health.mjs",
+    "content:export": "node scripts/export-content.mjs",
+    "test": "node scripts/build.mjs --check && node --test test/unit/*.test.mjs",
+    "test:e2e": "node --test --test-concurrency=1 test/e2e/*.test.mjs",
+    "test:all": "npm test && npm run test:e2e"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "1.24.0"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

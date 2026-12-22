@@ -1,0 +1,532 @@
+[
+  {
+    "id": 1,
+    "title": "Véc tơ – Ma trận",
+    "short": "Véc tơ & Ma trận",
+    "prereq": "Toán phổ thông (tọa độ Oxy/Oxyz)",
+    "duration": "20 phút",
+    "source": "1.pptx & BT Toan 3 (Tiết 1–2, tr. 1–2)",
+    "simType": "vec_add",
+    "hook": "Một robot giao hàng đi theo hai đoạn chuyển dịch liên tiếp u = (2, 1) và w = (1, 2). Làm sao mô tả đồng thời nhiều trạng thái và phép biến đổi chỉ bằng một bảng số?",
+    "predict": "Theo bạn, nếu nhân ma trận A rồi B (tính AB) so với nhân B rồi A (tính BA), kết quả có luôn giống nhau như phép nhân hai số thực không?",
+    "objectives": [
+      "Biểu diễn véc tơ cột, tính tổ hợp tuyến tính cv + dw và tích vô hướng.",
+      "Nhận diện các loại ma trận (vuông, đường chéo, đơn vị, tam giác, chuyển vị).",
+      "Thực hiện đúng phép cộng, nhân vô hướng, nhân ma trận AB và kiểm tra điều kiện cỡ."
+    ],
+    "plainExplain": "Véc tơ cột là danh sách số có thứ tự mô tả điểm hoặc độ dời; tổ hợp tuyến tính cv + dw là cách pha trộn các hướng cơ sở. Ma trận A cỡ m×n đóng vai trò “hộp biến đổi” nhận véc tơ n chiều thành véc tơ m chiều qua tích cột: Ax là tổ hợp tuyến tính các cột của A. Nhân ma trận AB tương ứng áp dụng B trước rồi đến A, nên nói chung AB ≠ BA.",
+    "formulaHTML": "<div><strong>Tổ hợp tuyến tính &amp; Tích vô hướng:</strong> c<b>v</b> + d<b>w</b>, &nbsp; <b>u</b>·<b>v</b> = Σ uᵢvᵢ, &nbsp; |<b>u</b>·<b>v</b>| ≤ ||<b>u</b>||·||<b>v</b>|| (Cauchy–Schwarz)</div><div style=\"margin-top:6px;\"><strong>Nhân ma trận (cỡ m×p nhân p×n):</strong> (AB)ᵢⱼ = Σ<sub>k=1..p</sub> aᵢₖ bₖⱼ, &nbsp; (AB)ᵀ = BᵀAᵀ</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (theo BT 2.1, BT Toan 3 tr. 2 — lời giải MathHelp):</strong><br>Cho A = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>2</td></tr><tr><td>0</td><td>0</td></tr></table></span>, B = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>0</td></tr><tr><td>3</td><td>0</td></tr></table></span>.<br>• AB = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>7</td><td>0</td></tr><tr><td>0</td><td>0</td></tr></table></span> nhưng BA = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>6</td></tr></table></span> ⇒ AB ≠ BA.<br>• Do đó (A + B)² = (A + B)(A + B) = A² + AB + BA + B², <strong>không</strong> rút gọn thành A² + 2AB + B² trừ khi AB = BA.",
+    "diffs": [
+      "+ Hiển thị véc tơ gốc v = (2, 1) và w = (1, 2) trên lưới tọa độ",
+      "~ Tạo tổ hợp tuyến tính v + w = (3, 3) theo quy tắc hình bình hành",
+      "~ Kiểm chứng tích ma trận tác động lên từng véc tơ cột"
+    ],
+    "application": {
+      "title": "Biến đổi tọa độ trong đồ họa 2D/3D",
+      "assumptions": "Điểm ảnh/đỉnh lưới được biểu diễn bằng véc tơ cột trong ℝ² hoặc ℝ³; phép xoay–co giãn là tuyến tính quanh gốc O.",
+      "formula": "v_mới = (A·B) v_cũ (áp dụng B trước, rồi A).",
+      "limit": "Phép tịnh tiến (cộng hằng số) không phải biến đổi tuyến tính thuần túy; đồ họa phải dùng tọa độ thuần nhất (ma trận 4×4)."
+    },
+    "mistakes": [
+      "Tự ý giao hoán AB = BA khi khai triển (A + B)² hoặc giải phương trình ma trận.",
+      "Nhân hai ma trận khi số cột của ma trận trái khác số hàng của ma trận phải.",
+      "Quên đảo thứ tự khi chuyển vị tích: viết sai (AB)ᵀ = AᵀBᵀ thay vì BᵀAᵀ."
+    ],
+    "summary": "Véc tơ biểu diễn đại lượng đa chiều; ma trận là ngôn ngữ gom nhiều phép tính tuyến tính thành một đối tượng, với quy tắc cốt lõi: kiểm tra kích thước trước khi nhân và không mặc định AB = BA.",
+    "tutor": {
+      "light": "Hãy kiểm tra số cột của ma trận đứng trước có khớp với số hàng của ma trận đứng sau chưa, và thử tính 1 phần tử (hàng 1 × cột 1) trước.",
+      "next": "Khi tính (AB)ᵢⱼ, lấy hàng i của A nhân tích vô hướng với cột j của B. Lưu ý: đổi vị trí A và B thay đổi hoàn toàn các hàng/cột tham gia nhân.",
+      "full": "Bước 1: Kiểm tra cỡ A(m×p) và B(p×n) ⇒ AB cỡ m×n. Bước 2: Mỗi cột thứ j của AB chính là tổ hợp tuyến tính các cột của A theo trọng số ở cột j của B. Câu kiểm tra: Nếu A là ma trận 3×2 và B là 2×3, cỡ của AB và BA khác nhau thế nào?"
+    }
+  },
+  {
+    "id": 2,
+    "title": "Hệ phương trình tuyến tính – Ma trận nghịch đảo",
+    "short": "Hệ PTTT & Nghịch đảo",
+    "prereq": "Bài 1 (Véc tơ – Ma trận)",
+    "duration": "25 phút",
+    "source": "2.pptx, BT Toan 3 (Tiết 1–2) & Đề 1–5 Câu 1–2",
+    "simType": "sys_2d",
+    "hook": "Một mạng điện trở hoặc bài toán cân bằng nguyên liệu dẫn tới hệ Ax = b. Khi nào hệ có đúng 1 nghiệm, vô nghiệm hay vô số nghiệm — và khi nào ta có thể “chia ngược” bằng A⁻¹?",
+    "predict": "Về mặt hình học trên mặt phẳng Oxy, hai đường thẳng biểu diễn hệ 2 ẩn có thể cắt nhau tại đúng 2 điểm phân biệt được không?",
+    "objectives": [
+      "Viết hệ phương trình tuyến tính dưới dạng hàng, dạng cột và ma trận mở rộng [A|b].",
+      "Giải hệ bằng khử Gauss và tìm A⁻¹ bằng phương pháp Gauss–Jordan [A|I] → [I|A⁻¹].",
+      "Hiểu ý nghĩa hình học của nghiệm duy nhất, vô nghiệm, vô số nghiệm và điều kiện khả nghịch."
+    ],
+    "plainExplain": "Mỗi phương trình tuyến tính 2 ẩn là một đường thẳng; nghiệm của hệ là giao điểm chung của mọi đường. Hai đường thẳng chỉ có thể cắt tại 1 điểm (nghiệm duy nhất), song song không trùng (vô nghiệm), hoặc trùng nhau (vô số nghiệm) — không bao giờ có đúng 2 nghiệm! Ma trận nghịch đảo A⁻¹ giống phép “hoàn tác” phép biến đổi A: nếu y = Ax thì x = A⁻¹y.",
+    "formulaHTML": "<div><strong>Dạng ma trận:</strong> A<b>x</b> = <b>b</b>, &nbsp; nếu A khả nghịch (AA⁻¹ = A⁻¹A = I) thì <b>x</b> = A⁻¹<b>b</b></div><div style=\"margin-top:6px;\"><strong>Gauss–Jordan:</strong> [A | I] —(phép biến đổi hàng sơ cấp)→ [I | A⁻¹] &nbsp; | &nbsp; (AB)⁻¹ = B⁻¹A⁻¹</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (giống Đề 1 Câu 2b — lời giải MathHelp):</strong><br>Tìm A⁻¹ với A = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>2</td><td>1</td></tr><tr><td>4</td><td>3</td></tr></table></span>.<br>• Lập [A|I]: hàng 2 − 2×hàng 1 ⇒ [[2, 1 | 1, 0], [0, 1 | −2, 1]].<br>• Khử ngược hàng 1 − hàng 2 ⇒ [[2, 0 | 3, −1], [0, 1 | −2, 1]]; chia hàng 1 cho 2 ⇒ A⁻¹ = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1.5</td><td>−0.5</td></tr><tr><td>−2</td><td>1</td></tr></table></span>.<br>• Kiểm tra độc lập: A·A⁻¹ = [[3−2, −1+1], [6−6, −2+3]] = I₂ (chính xác).",
+    "diffs": [
+      "+ Vẽ hai đường thẳng phương trình L₁ và L₂ trên mặt phẳng Oxy",
+      "~ Dịch chuyển điểm nghiệm tới giao điểm thực (x*, y*)",
+      "~ Khi hai đường song song (det = 0): báo hệ vô nghiệm / phụ thuộc"
+    ],
+    "application": {
+      "title": "Cân bằng dòng chảy / mạch điện trở tuyến tính",
+      "assumptions": "Các định luật bảo toàn (Kirchhoff / bảo toàn lưu lượng tại nút) là tuyến tính và thông số linh kiện không đổi theo thời gian.",
+      "formula": "G·v = i (ma trận độ dẫn × điện áp nút = dòng nguồn).",
+      "limit": "Không áp dụng trực tiếp cho phần tử phi tuyến (diode, dòng chảy rối có ma sát bậc hai) nếu chưa tuyến tính hóa quanh điểm làm việc."
+    },
+    "mistakes": [
+      "Giải AX = B thành X = BA⁻¹ thay vì X = A⁻¹B (nhân trái phải giữ đúng phía trái!).",
+      "Chia cho phần tử trụ bằng 0 mà quên hoán đổi hàng trước.",
+      "Viết sai (AB)⁻¹ = A⁻¹B⁻¹ thay vì đảo ngược thứ tự B⁻¹A⁻¹."
+    ],
+    "summary": "Hệ tuyến tính chỉ có 0, 1 hoặc vô số nghiệm; khử Gauss giải mọi hệ cỡ bất kỳ, còn A⁻¹ tồn tại khi A vuông và khử về được ma trận đơn vị I.",
+    "tutor": {
+      "light": "Trước khi giải tay, hãy viết rõ ma trận mở rộng [A|b] và xác định phần tử trụ đầu tiên ở góc trên trái.",
+      "next": "Muốn tìm A⁻¹ bằng Gauss–Jordan, ghép [A|I] và biến đổi đồng thời cả hai nửa sao cho nửa trái thành ma trận đơn vị I.",
+      "full": "Bước 1: Đưa A về bậc thang bằng phép biến đổi hàng. Bước 2: Nếu có hàng [0 0 ... 0 | c ≠ 0] ⇒ vô nghiệm; nếu đủ n trụ ⇒ nghiệm duy nhất; nếu ít hơn n trụ ⇒ có biến tự do (vô số nghiệm). Câu kiểm tra: Nếu AX = B và XA = B, công thức X theo A⁻¹ khác nhau ra sao?"
+    }
+  },
+  {
+    "id": 3,
+    "title": "Định thức",
+    "short": "Định thức (det)",
+    "prereq": "Bài 2 (Khử Gauss & Nghịch đảo)",
+    "duration": "20 phút",
+    "source": "3.pptx, BT Toan 3 (Tiết 3, tr. 3–4) & Đề 3–4",
+    "simType": "det_2d",
+    "hook": "Một con số duy nhất det(A) làm sao biết được phép biến đổi A có làm “bẹp” cả không gian xuống 0 diện tích, có lật ngược mặt giấy, hay có khả nghịch không?",
+    "predict": "Nếu nhân mọi phần tử của ma trận vuông A cỡ 4×4 lên gấp 2 lần (tạo ma trận 2A), định thức tăng lên gấp 2 lần hay gấp 16 lần?",
+    "objectives": [
+      "Hiểu định thức 2×2 là diện tích có hướng của hình bình hành tạo bởi 2 cột của A.",
+      "Áp dụng tính chất định thức qua phép khử Gauss, tích det(AB) = det(A)det(B) và det(kA) = kⁿdet(A).",
+      "Sử dụng tiêu chuẩn det(A) ≠ 0 cho khả nghịch và quy tắc Cramer cho hệ nhỏ."
+    ],
+    "plainExplain": "Định thức det(A) đo “hệ số phóng đại diện tích (2D) hoặc thể tích (3D) có hướng” của phép biến đổi A. Nếu |det(A)| = 3, mọi hình vuông đơn vị giãn thành hình bình hành diện tích 3. Nếu det(A) < 0, không gian bị lật mặt (như soi gương). Nếu det(A) = 0, diện tích/thể tích sụp về 0 — thông tin bị nén mất nên không thể đảo ngược (không tồn tại A⁻¹)!",
+    "formulaHTML": "<div><strong>Cấp 2:</strong> det <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table></span> = ad − bc &nbsp;|&nbsp; <strong>Tính chất:</strong> det(AB) = det(A)·det(B), &nbsp; det(kA) = kⁿ det(A)</div><div style=\"margin-top:6px;\"><strong>Quy tắc Cramer (khi det A ≠ 0):</strong> xⱼ = det(Bⱼ) / det(A) &nbsp;|&nbsp; <strong>Khử Gauss:</strong> Đổi 2 hàng ⇒ đổi dấu det</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (BT 3.1, BT Toan 3 tr. 3 — lời giải MathHelp):</strong><br>A là ma trận vuông cấp n = 4 có det(A) = 1/2.<br>• det(2A) = 2⁴ · det(A) = 16 · (1/2) = <strong>8</strong> (mỗi trong 4 hàng đều nhân 2!).<br>• det(−A) = (−1)⁴ · (1/2) = <strong>1/2</strong>; &nbsp; det(A²) = (1/2)² = <strong>1/4</strong>; &nbsp; det(A⁻¹) = 1 / (1/2) = <strong>2</strong>.",
+    "diffs": [
+      "+ Vẽ hình vuông đơn vị 1×1 (diện tích = 1) làm mốc so sánh",
+      "~ Biến dạng thành hình bình hành có diện tích = |det(A)|",
+      "~ Đổi màu hồng cảnh báo khi det(A) < 0 (lật hướng) hoặc det(A) = 0 (ép phẳng)"
+    ],
+    "application": {
+      "title": "Kiểm tra suy biến lưới đa giác & biến đổi Jacobian",
+      "assumptions": "Phần tử tam giác/tứ giác phẳng trong mô phỏng đồ họa hoặc phần tử hữu hạn được ánh xạ tuyến tính từ ô chuẩn.",
+      "formula": "Diện tích phần tử mới = |det(J)| × Diện tích ô chuẩn.",
+      "limit": "Với ma trận cỡ lớn trong tính toán số, det(A) dễ tràn số hoặc tiệm cận 0 dù ma trận vẫn dùng được; kỹ sư ưu tiên kiểm tra số điều kiện (condition number) thay vì chỉ nhìn det."
+    },
+    "mistakes": [
+      "Nhầm lẫn det(kA) = k·det(A) thay vì kⁿ·det(A) với n là cấp ma trận.",
+      "Nghĩ rằng det(A + B) = det(A) + det(B) (sai! Ví dụ A = I₂, B = I₂: det(2I₂) = 4 ≠ 1 + 1).",
+      "Quên đổi dấu định thức khi hoán đổi hai hàng trong khử Gauss."
+    ],
+    "summary": "Định thức là thước đo hình học của độ giãn thể tích và hướng: det(A) ≠ 0 ⇔ A khả nghịch ⇔ hệ vuông Ax = b có nghiệm duy nhất.",
+    "tutor": {
+      "light": "Hãy nhớ công thức tỷ lệ theo số chiều n: khi nhân cả ma trận cấp n với k, mỗi hàng góp một thừa số k vào định thức.",
+      "next": "Để tính định thức cấp 4 nhanh, dùng phép cộng bội một hàng vào hàng khác (không đổi det!) để tạo nhiều số 0 rồi đưa về tam giác trên.",
+      "full": "Với ma trận tam giác, det chính là tích các phần tử trên đường chéo chính. Nếu có một hàng bằng 0 hoặc hai hàng tỷ lệ ⇒ det = 0 ngay lập tức. Câu kiểm tra: Vì sao mọi ma trận trực giao Q (QᵀQ = I) luôn có |det(Q)| = 1?"
+    }
+  },
+  {
+    "id": 4,
+    "title": "Không gian véc tơ – Không gian con",
+    "short": "Không gian con & 4 KGC",
+    "prereq": "Bài 1–2 (Tổ hợp tuyến tính & Hệ Ax = 0)",
+    "duration": "25 phút",
+    "source": "4.ppt, BT Toan 3 (Tiết 4, tr. 4–5) & Đề 1–5 Câu 3",
+    "simType": "span_2d",
+    "hook": "Tập hợp tất cả các điểm thỏa mãn x₁ + x₂ + x₃ = 0 là một mặt phẳng đi qua gốc tọa độ — nhưng nếu đổi vế phải thành 1 (x₁ + x₂ + x₃ = 1), vì sao nó không còn là không gian con?",
+    "predict": "Điều kiện nhanh nhất để bác bỏ một tập hợp là không gian con là kiểm tra điểm nào?",
+    "objectives": [
+      "Kiểm tra một tập hợp có phải không gian con (chứa 0, đóng với cộng và nhân vô hướng).",
+      "Hiểu khái niệm không gian sinh span(v₁, ..., vₖ) như tập mọi tổ hợp tuyến tính.",
+      "Phân biệt bốn không gian con của ma trận A: không gian cột C(A), hàng C(Aᵀ), nghiệm N(A) và N(Aᵀ)."
+    ],
+    "plainExplain": "Không gian con là một “thế giới phẳng” (gốc 0, đường thẳng qua O, mặt phẳng qua O, ...) đóng kín dưới phép cộng hai véc tơ và kéo giãn bằng số thực: bạn không bao giờ thoát khỏi nó bằng phép toán tuyến tính. Do đó mọi không gian con BẮT BUỘC phải chứa véc tơ 0. Với ma trận A cỡ m×n, không gian cột C(A) là mọi vế phải b làm hệ Ax = b có nghiệm, còn không gian nghiệm N(A) là mọi nghiệm của hệ thuần nhất Ax = 0.",
+    "formulaHTML": "<div><strong>Tiêu chuẩn không gian con U ⊆ V:</strong> (i) <b>0</b> ∈ U &nbsp;và&nbsp; (ii) ∀<b>u</b>,<b>v</b> ∈ U, ∀a,b ∈ ℝ ⇒ a<b>u</b> + b<b>v</b> ∈ U</div><div style=\"margin-top:6px;\"><strong>4 Không gian con của Aₘₓₙ:</strong> C(A) ⊆ ℝᵐ, &nbsp; N(A) ⊆ ℝⁿ, &nbsp; C(Aᵀ) ⊆ ℝⁿ, &nbsp; N(Aᵀ) ⊆ ℝᵐ</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (theo BT 4.2, BT Toan 3 tr. 5 — lời giải MathHelp):</strong><br>Trong ℝ³, xét hai tập hợp:<br>• S₁ = {(b₁, b₂, b₃) : b₁ + b₂ + b₃ = 0} ⇒ <strong>là không gian con</strong> (chứa (0,0,0), tổng và bội của hai nghiệm vẫn có tổng bằng 0).<br>• S₂ = {(b₁, b₂, b₃) : b₁b₂b₃ = 0} ⇒ <strong>KHÔNG</strong> là không gian con: u = (1, 1, 0) ∈ S₂ và v = (0, 0, 1) ∈ S₂ nhưng u + v = (1, 1, 1) có tích 1 ≠ 0 ∉ S₂.<br><em>(Ghi chú tài liệu: slide 16 Bài 4.ppt có lỗi đánh máy 3x₁+3x₃=0 ở ví dụ không gian con, bản chuẩn là 3x₁+3x₂=0.)</em>",
+    "diffs": [
+      "+ Vẽ hai véc tơ sinh u và v từ gốc O",
+      "~ Quét vùng tổ hợp tuyến tính span(u, v) = {c·u + d·v}",
+      "~ Khi v cùng phương u: không gian sinh thu hẹp thành đường thẳng 1 chiều"
+    ],
+    "application": {
+      "title": "Không gian tín hiệu & tập nghiệm khả dĩ trong kỹ thuật",
+      "assumptions": "Hệ tuyến tính thuần nhất mô tả các trạng thái cân bằng nội tại (ví dụ dòng điện vòng không nguồn ngoài).",
+      "formula": "Mọi trạng thái cân bằng tự do tạo thành không gian con N(A) = {x : Ax = 0}.",
+      "limit": "Các bài toán có ràng buộc bất đẳng thức (như x ≥ 0 trong tối ưu hóa) không tạo thành không gian con vì không đóng khi nhân số âm."
+    },
+    "mistakes": [
+      "Thấy tập chứa véc tơ 0 rồi vội kết luận ngay là không gian con mà quên kiểm tra tính đóng phép cộng/nhân (như b₁b₂b₃ = 0 hoặc b₁ ≤ b₂ ≤ b₃).",
+      "Nhầm lẫn chiều của không gian chứa C(A) (nằm trong ℝᵐ) và N(A) (nằm trong ℝⁿ)."
+    ],
+    "summary": "Không gian con luôn đi qua gốc 0 và đóng kín dưới tổ hợp tuyến tính a·u + b·v; mọi bài toán Ax = b đều gắn liền với C(A) và N(A).",
+    "tutor": {
+      "light": "Hãy thử kiểm tra 3 câu hỏi ngắn theo thứ tự: (1) Véc tơ 0 có thuộc tập không? (2) Nhân với −1 có còn ở trong tập không? (3) Cộng hai phần tử bất kỳ có bị rơi ra ngoài không?",
+      "next": "Nếu tập cho bởi hệ phương trình tuyến tính thuần nhất Ax = 0 thì nó luôn là không gian con N(A). Nếu có số hạng tự do khác 0 (như x + y = 1) thì không chứa 0 nên loại ngay.",
+      "full": "Định lý: U là không gian con ⇔ U ≠ ∅ và ∀u, v ∈ U, ∀c, d ∈ ℝ ⇒ cu + dv ∈ U. Để chứng minh KHÔNG phải không gian con, chỉ cần chỉ ra 1 phản ví dụ cụ thể (ví dụ 2 véc tơ thuộc tập nhưng tổng không thuộc tập). Câu kiểm tra: Đường thẳng y = 2x + 3 trong ℝ² có phải không gian con không?"
+    }
+  },
+  {
+    "id": 5,
+    "title": "Hạng của ma trận – Nghiệm hệ phương trình tuyến tính",
+    "short": "Hạng & Nghiệm đầy đủ",
+    "prereq": "Bài 2 & Bài 4 (Khử Gauss & N(A))",
+    "duration": "25 phút",
+    "source": "5.pptx, BT Toan 3 (Tiết 5, tr. 6) & Đề 1, 5 Câu 1",
+    "simType": "sys_2d",
+    "hook": "Một hệ 3 phương trình 4 ẩn có bao nhiêu phương trình “thực sự mới” và bao nhiêu ẩn bạn được quyền chọn tự do? Hạng ma trận r(A) trả lời chính xác câu hỏi đó.",
+    "predict": "Nếu một hệ Ax = b có hạng r(A) = 2 trong tổng số n = 4 ẩn và có nghiệm riêng x_p, tập nghiệm tổng quát phụ thuộc vào mấy tham số tự do?",
+    "objectives": [
+      "Xác định hạng r(A) = số phần tử trụ (số hàng khác 0) sau khi đưa về dạng bậc thang.",
+      "Phân biệt biến trụ và biến tự do; viết nghiệm đầy đủ x = x_p + x_n.",
+      "Vận dụng mối liên hệ giữa hạng r(A), r([A|b]) và số nghiệm của hệ Ax = b."
+    ],
+    "plainExplain": "Hạng r(A) là số “thông tin độc lập thực sự” trong ma trận A — tức số phần tử trụ sau khi khử Gauss. Số ẩn còn lại (n − r) chính là số biến tự do tạo nên các nghiệm đặc biệt của hệ thuần nhất Ax = 0. Mọi nghiệm của Ax = b đều tách gọn thành hai phần: một nghiệm riêng x_p (đưa bạn tới đúng đích b) cộng với mọi nghiệm x_n ∈ N(A) (trượt tự do mà vẫn giữ Ax_n = 0).",
+    "formulaHTML": "<div><strong>Nghiệm đầy đủ:</strong> <b>x</b> = <b>x</b><sub>p</sub> + c₁<b>s</b>₁ + … + c<sub>n−r</sub><b>s</b><sub>n−r</sub> &nbsp; (<b>x</b><sub>p</sub>: nghiệm riêng, <b>s</b>ᵢ: nghiệm đặc biệt của A<b>x</b> = <b>0</b>)</div><div style=\"margin-top:6px;\"><strong>Tiêu chuẩn Kronecker–Capelli:</strong> Có nghiệm ⇔ r(A) = r([A|<b>b</b>]); &nbsp; Duy nhất ⇔ r(A) = r([A|<b>b</b>]) = n</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (BT 5.4, BT Toan 3 tr. 6 — lời giải MathHelp):</strong><br>Giải [A|b] = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>3</td><td>1</td><td>2</td><td>1</td></tr><tr><td>2</td><td>6</td><td>4</td><td>8</td><td>3</td></tr><tr><td>0</td><td>0</td><td>2</td><td>4</td><td>1</td></tr></table></span>.<br>• Hàng 2 − 2×Hàng 1 ⇒ hàng 2 thành [0, 0, 2, 4 | 1], trùng hàng 3 ⇒ hàng 3 thành [0, 0, 0, 0 | 0].<br>• Có r = 2 trụ (cột 1, 3) ⇒ biến trụ x, z; biến tự do y, t (n − r = 2).<br>• Cho y = t = 0 ⇒ 2z = 1 ⇒ z = 1/2, x = 1 − 1/2 = 1/2 ⇒ <b>x</b><sub>p</sub> = (1/2, 0, 1/2, 0)ᵀ.<br>• Nghiệm đặc biệt (Ax = 0): cho (y=1,t=0) ⇒ (−3,1,0,0)ᵀ; cho (y=0,t=1) ⇒ (0,0,−2,1)ᵀ. Thay ngược vào A đều thỏa Ax = b!",
+    "diffs": [
+      "+ Biến đổi hàng sơ cấp để lộ rõ các cột trụ và cột tự do",
+      "~ Tìm một nghiệm riêng x_p ứng với mọi biến tự do = 0",
+      "~ Cộng thêm tổ hợp nghiệm đặc biệt của Ax = 0 để quét toàn bộ tập nghiệm"
+    ],
+    "application": {
+      "title": "Phân tích bậc tự do (DOF) của cơ cấu & mạng cân bằng",
+      "assumptions": "Ràng buộc giữa các biến trạng thái là tuyến tính quanh cấu hình làm việc.",
+      "formula": "Số bậc tự do = n − rank(A).",
+      "limit": "Khi hệ gần suy biến (các hàng gần tỷ lệ), sai số đo lường nhỏ có thể làm thay đổi hạng số học; thực tế dùng ngưỡng SVD để xác định hạng hiệu dụng."
+    },
+    "mistakes": [
+      "Chọn biến tự do rồi đặt tùy ý khiến quên mất phương trình ràng buộc ở hàng bậc thang.",
+      "Đếm số trụ trên ma trận ban đầu chưa khử Gauss.",
+      "Quên kiểm tra hàng 0 = bᵢ ≠ 0 ở ma trận mở rộng [A|b] trước khi kết luận vô số nghiệm."
+    ],
+    "summary": "Hạng r(A) chốt số trụ, n − r chốt số biến tự do, và mọi nghiệm đầy đủ của hệ có nghiệm đều có cấu trúc x = x_p + x_n.",
+    "tutor": {
+      "light": "Hãy đưa [A|b] về dạng bậc thang trước, khoanh tròn các phần tử trụ đầu tiên ở mỗi hàng khác 0.",
+      "next": "Cột có trụ là biến trụ; cột không có trụ là biến tự do. Để tìm nghiệm riêng x_p, đặt tất cả biến tự do = 0 và thế ngược từ hàng dưới lên.",
+      "full": "Quy trình 3 bước chuẩn: (1) Khử Gauss tìm r trụ; kiểm tra không có hàng [0...0 | ≠0]. (2) Tìm nghiệm riêng x_p bằng cách cho mọi biến tự do = 0. (3) Giải Ax = 0 bằng cách lần lượt cho từng biến tự do = 1, các biến tự do khác = 0 để lấy nghiệm đặc biệt sᵢ. Câu kiểm tra: Nếu r(A) = 2 nhưng r([A|b]) = 3 thì kết luận gì?"
+    }
+  },
+  {
+    "id": 6,
+    "title": "Độc lập/phụ thuộc tuyến tính – Cơ sở và số chiều",
+    "short": "ĐLTT, Cơ sở & Số chiều",
+    "prereq": "Bài 4–5 (Không gian con & Hạng)",
+    "duration": "25 phút",
+    "source": "6.ppt, BT Toan 3 (Tiết 6, tr. 6–8) & Đề 3 Câu 2–3",
+    "simType": "span_2d",
+    "hook": "Bạn có 3 véc tơ trong mặt phẳng ℝ² — liệu cả 3 đều cần thiết để xác định vị trí mọi điểm, hay chắc chắn có ít nhất 1 véc tơ “dư thừa”?",
+    "predict": "Trong không gian ℝ³, 4 véc tơ bất kỳ có thể độc lập tuyến tính được không?",
+    "objectives": [
+      "Kiểm tra hệ véc tơ độc lập tuyến tính (ĐLTT) hay phụ thuộc tuyến tính (PTTT) bằng định nghĩa hoặc hạng.",
+      "Xác định cơ sở và số chiều của không gian véc tơ (đặc biệt 4 không gian con cơ bản của A).",
+      "Vận dụng định lý hạng – số chiều: dim C(A) + dim N(A) = n."
+    ],
+    "plainExplain": "Một hệ véc tơ độc lập tuyến tính nghĩa là không có véc tơ nào bị thừa (không thể ghép từ các véc tơ còn lại). Cơ sở là “bộ khung tối giản nhưng đầy đủ”: vừa sinh ra toàn bộ không gian, vừa độc lập tuyến tính. Số véc tơ trong mọi cơ sở của cùng một không gian luôn bằng nhau và gọi là số chiều (dim). Trong ℝⁿ, có nhiều hơn n véc tơ chắc chắn bị thừa (PTTT).",
+    "formulaHTML": "<div><strong>ĐLTT:</strong> c₁<b>v</b>₁ + … + cₖ<b>v</b>ₖ = <b>0</b> ⇔ c₁ = … = cₖ = 0 &nbsp; (⇔ rank([<b>v</b>₁ … <b>v</b>ₖ]) = k)</div><div style=\"margin-top:6px;\"><strong>Chiều 4 KGC của Aₘₓₙ (hạng r):</strong> dim C(A) = dim C(Aᵀ) = r, &nbsp; dim N(A) = n − r, &nbsp; dim N(Aᵀ) = m − r</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (theo Đề 3 Câu 2a — lời giải MathHelp):</strong><br>Trong ℝ³, tìm m để S = {(2,1,3), (0,1,1), (4,2,m)} là cơ sở của ℝ³.<br>• Vì có đúng 3 véc tơ trong ℝ³, S là cơ sở ⇔ S ĐLTT ⇔ det <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>2</td><td>0</td><td>4</td></tr><tr><td>1</td><td>1</td><td>2</td></tr><tr><td>3</td><td>1</td><td>m</td></tr></table></span> ≠ 0.<br>• Khai triển theo hàng 1: 2(m − 2) − 0 + 4(1 − 3) = 2m − 12.<br>• Vậy S là cơ sở của ℝ³ khi và chỉ khi <strong>m ≠ 6</strong>. (Kiểm tra tại m = 6: (4, 2, 6) = 2·(2, 1, 3) ⇒ PTTT!)",
+    "diffs": [
+      "+ So sánh 2 véc tơ không cùng phương (ĐLTT, tạo cơ sở ℝ²)",
+      "~ Kéo 2 véc tơ về cùng một đường thẳng (PTTT: v = k·u, det = 0)",
+      "~ Cập nhật số chiều span(u, v) nhảy từ 2 xuống 1"
+    ],
+    "application": {
+      "title": "Loại bỏ đặc trưng dư thừa (đa cộng tuyến) trong dữ liệu",
+      "assumptions": "Các cột dữ liệu đặc trưng được mô hình hóa như các véc tơ trong ℝᵐ.",
+      "formula": "Số đặc trưng độc lập tuyến tính tối đa = rank(X).",
+      "limit": "Độc lập tuyến tính chỉ bắt mối quan hệ tuyến tính; hai biến có quan hệ phi tuyến (như x và x²) vẫn có thể độc lập tuyến tính dưới dạng véc tơ."
+    },
+    "mistakes": [
+      "Lấy các cột của ma trận bậc thang U làm cơ sở cho C(A) thay vì quay lại lấy các cột trụ tương ứng của ma trận A ban đầu!",
+      "Kết luận 2 véc tơ trong ℝ³ là cơ sở của ℝ³ chỉ vì chúng ĐLTT (thiếu điều kiện số véc tơ = dim = 3)."
+    ],
+    "summary": "Cơ sở = Tập sinh + Độc lập tuyến tính. Luôn lấy cột trụ của A gốc cho cơ sở C(A), và ghi nhớ tổng dim C(A) + dim N(A) = n.",
+    "tutor": {
+      "light": "Đếm số véc tơ k và số chiều không gian n trước: nếu k > n thì chắc chắn PTTT ngay, khỏi cần tính toán dài.",
+      "next": "Xếp các véc tơ thành cột của ma trận A rồi khử Gauss. Nếu mọi cột đều có trụ (rank = k) ⇒ ĐLTT; nếu có cột tự do ⇒ PTTT.",
+      "full": "Để kiểm tra hệ S có là cơ sở của ℝⁿ: cần ĐỒNG THỜI (1) số véc tơ = n và (2) det(A) ≠ 0 (hoặc rank = n). Chú ý cực quan trọng: cơ sở C(A) phải lấy cột trụ từ A BAN ĐẦU, không lấy từ ma trận sau khử Gauss. Câu kiểm tra: Nếu A có 2 cột trụ nằm ở cột 1 và cột 3, ta chọn cột nào làm cơ sở cho C(A)?"
+    }
+  },
+  {
+    "id": 7,
+    "title": "Giá trị riêng – Véc tơ riêng",
+    "short": "GTR – VTR (Eigen)",
+    "prereq": "Bài 3 & Bài 5 (Định thức & Hệ Ax = 0)",
+    "duration": "25 phút",
+    "source": "7.pptx & BT Toan 3 (Tiết 7, tr. 8–9)",
+    "simType": "eigen_2d",
+    "hook": "Khi ma trận A tác động lên mặt phẳng, hầu hết các mũi tên đều bị xoay lệch sang phương mới — nhưng có những phương “bướng bỉnh” giữ nguyên đường thẳng của nó, chỉ co lại hoặc giãn dài ra!",
+    "predict": "Nếu v là véc tơ riêng của A với giá trị riêng λ = 3, thì khi tác động A liên tiếp 2 lần (tính A²v), mũi tên v dài ra gấp mấy lần?",
+    "objectives": [
+      "Hiểu ý nghĩa hình học của Av = λv: hướng bất biến với hệ số co giãn λ.",
+      "Lập đa thức đặc trưng det(A − λI) = 0 để tìm giá trị riêng λ và giải (A − λI)v = 0 tìm véc tơ riêng.",
+      "Kiểm tra nhanh bằng hai bất biến: tổng các λᵢ = tr(A) và tích các λᵢ = det(A)."
+    ],
+    "plainExplain": "Véc tơ riêng v ≠ 0 là phương đặc biệt mà ma trận A tác động vào chỉ giống như phép nhân với một con số λ (giá trị riêng): Av = λv. Nếu λ > 1, hướng đó bị kéo giãn; 0 < λ < 1 thì co ngắn; λ < 0 thì lật ngược chiều trên cùng đường thẳng; λ = 0 thì v bị nén về gốc 0 (nằm trong N(A)). Nhờ véc tơ riêng, ta dự đoán được hành vi của Aᵏ rất nhanh vì Aᵏv = λᵏv.",
+    "formulaHTML": "<div><strong>Phương trình riêng:</strong> A<b>v</b> = λ<b>v</b> &nbsp;(<b>v</b> ≠ <b>0</b>) &nbsp;⇔&nbsp; (A − λI)<b>v</b> = <b>0</b> &nbsp;⇒&nbsp; det(A − λI) = 0</div><div style=\"margin-top:6px;\"><strong>Kiểm chứng nhanh:</strong> Σ λᵢ = tr(A) = Σ aᵢᵢ &nbsp;|&nbsp; Π λᵢ = det(A)</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (BT 7.1, BT Toan 3 tr. 8 — lời giải MathHelp):</strong><br>Tìm GTR và VTR của A = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>4</td></tr><tr><td>2</td><td>3</td></tr></table></span>.<br>• det(A − λI) = (1 − λ)(3 − λ) − 8 = λ² − 4λ − 5 = (λ − 5)(λ + 1) = 0 ⇒ <strong>λ₁ = 5, λ₂ = −1</strong>.<br>• Kiểm tra nhanh: λ₁ + λ₂ = 4 = tr(A); λ₁·λ₂ = −5 = det(A) ✓.<br>• Với λ₁ = 5: (A − 5I)v = 0 ⇒ −4x + 4y = 0 ⇒ <b>v</b>₁ = (1, 1)ᵀ. Với λ₂ = −1: 2x + 4y = 0 ⇒ <b>v</b>₂ = (−2, 1)ᵀ.<br>• Mở rộng BT 7.1: A + I giữ nguyên hai véc tơ riêng v₁, v₂ còn giá trị riêng tăng thêm 1 thành 6 và 0.",
+    "diffs": [
+      "+ Chiếu chùm véc tơ mẫu qua ma trận A = [[1, 4], [2, 3]]",
+      "~ Làm nổi 2 phương bất biến v₁ = (1, 1) (giãn 5×) và v₂ = (−2, 1) (đảo chiều −1×)",
+      "~ Mọi hướng khác đều bị xoay lệch khỏi đường gốc ban đầu"
+    ],
+    "application": {
+      "title": "Ổn định hệ động lực rời rạc xₖ₊₁ = Axₖ & Chuỗi Markov",
+      "assumptions": "Trạng thái hệ chuyển bước tuyến tính với ma trận chuyển A không đổi theo thời gian.",
+      "formula": "xₖ = c₁ λ₁ᵏ v₁ + … + cₙ λₙᵏ vₙ (khi A chéo hóa được).",
+      "limit": "Nếu |λ_max| > 1 thì trạng thái bùng nổ; ngoài ra mô hình tuyến tính không mô tả được hiện tượng bão hòa hay hỗn loạn phi tuyến."
+    },
+    "mistakes": [
+      "Quên điều kiện v ≠ 0 và nhận v = 0 làm véc tơ riêng.",
+      "Cho rằng giá trị riêng của A + B luôn bằng tổng giá trị riêng của A và B (sai — xem BT 7.4!).",
+      "Tính sai dấu khi trừ λ trên đường chéo chính det(A − λI)."
+    ],
+    "summary": "Véc tơ riêng chỉ ra các trục “tự nhiên” của ma trận A nơi phép nhân ma trận trở thành phép nhân số đơn giản Av = λv.",
+    "tutor": {
+      "light": "Sau khi giải phương trình bậc 2 tìm λ₁, λ₂, luôn kiểm tra lại nhanh xem λ₁ + λ₂ có bằng tổng đường chéo chính tr(A) không.",
+      "next": "Khi giải (A − λI)v = 0, nếu bạn thu được chỉ nghiệm v = 0 nghĩa là giá trị λ vừa tìm bị sai (vì det(A − λI) phải bằng 0).",
+      "full": "Bước 1: Tính đa thức đặc trưng det(A − λI) = 0. Bước 2: Kiểm tra Σλᵢ = tr(A) và Πλᵢ = det(A). Bước 3: Thay từng λ vào (A − λI)v = 0 tìm nghiệm đặc biệt khác 0. Câu kiểm tra: Nếu A có λ = 0 là giá trị riêng thì A có khả nghịch không?"
+    }
+  },
+  {
+    "id": 8,
+    "title": "Tính trực giao",
+    "short": "Trực giao & Gram–Schmidt",
+    "prereq": "Bài 4 & Bài 6 (Không gian con & Cơ sở)",
+    "duration": "25 phút",
+    "source": "8.pptx, BT Toan 3 (Tiết 8, tr. 9–11) & Đề 3 Câu 5",
+    "simType": "ortho_2d",
+    "hook": "Tại sao hệ trục tọa độ vuông góc (trực chuẩn) lại dễ làm việc hơn hẳn hệ trục xiên? Vì mọi tọa độ được đọc trực tiếp bằng tích vô hướng, và ma trận trực giao Q có nghịch đảo ngay lập tức là Qᵀ!",
+    "predict": "Cho hai véc tơ u = (1, 2, −1) và v = (2, −1, 0). Chúng có vuông góc với nhau không?",
+    "objectives": [
+      "Kiểm tra tính trực giao u·v = 0 và hiểu quan hệ trực giao giữa 4 không gian con cơ bản.",
+      "Trực giao hóa và chuẩn hóa cơ sở bằng thuật toán Gram–Schmidt.",
+      "Nhận diện tính chất bảo toàn độ dài/góc của ma trận trực giao Q (QᵀQ = I ⇔ Q⁻¹ = Qᵀ)."
+    ],
+    "plainExplain": "Hai véc tơ vuông góc (trực giao) khi tích vô hướng uᵀv = 0. Mọi ma trận A tự nhiên tách không gian thành 2 cặp không gian vuông góc: N(A) ⊥ C(Aᵀ) trong ℝⁿ và N(Aᵀ) ⊥ C(A) trong ℝᵐ. Khi có một cơ sở xiên {v₁, v₂, ...}, thuật toán Gram–Schmidt lần lượt “gọt bỏ phần bóng chiếu” lên các trục trước để tạo thành cơ sở vuông góc rồi chia độ dài để được cơ sở trực chuẩn.",
+    "formulaHTML": "<div><strong>Trực giao:</strong> <b>u</b>ᵀ<b>v</b> = 0 &nbsp;|&nbsp; N(A) = C(Aᵀ)<sup>⊥</sup>, &nbsp; N(Aᵀ) = C(A)<sup>⊥</sup> &nbsp;|&nbsp; <strong>Ma trận trực giao:</strong> QᵀQ = I ⇒ Q⁻¹ = Qᵀ</div><div style=\"margin-top:6px;\"><strong>Gram–Schmidt:</strong> <b>u</b>₁ = <b>v</b>₁, &nbsp; <b>u</b>₂ = <b>v</b>₂ − (<b>v</b>₂·<b>u</b>₁ / ||<b>u</b>₁||²)<b>u</b>₁, &nbsp; <b>q</b>ᵢ = <b>u</b>ᵢ / ||<b>u</b>ᵢ||</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (theo Đề 3 Câu 5 — lời giải MathHelp):</strong><br>Cho hai cột trụ của C(A): <b>v</b>₁ = (1, 2, 0)ᵀ, <b>v</b>₂ = (0, 1, 2)ᵀ.<br>• Chọn <b>u</b>₁ = <b>v</b>₁ = (1, 2, 0)ᵀ ⇒ ||<b>u</b>₁||² = 1² + 2² + 0² = 5.<br>• <b>v</b>₂·<b>u</b>₁ = 0·1 + 1·2 + 2·0 = 2 ⇒ <b>u</b>₂ = (0, 1, 2)ᵀ − (2/5)(1, 2, 0)ᵀ = <strong>(−2/5, 1/5, 2)ᵀ</strong>.<br>• Kiểm tra độc lập: <b>u</b>₁·<b>u</b>₂ = 1(−2/5) + 2(1/5) + 0 = 0 (vuông góc chính xác!).",
+    "diffs": [
+      "+ Vẽ cặp véc tơ cơ sở xiên v₁, v₂ ban đầu",
+      "~ Trừ đi thành phần hình chiếu của v₂ dọc theo u₁",
+      "~ Thu được véc tơ u₂ vuông góc với u₁ (u₁·u₂ = 0) và chuẩn hóa thành q₁, q₂"
+    ],
+    "application": {
+      "title": "Phân tích QR & Quay camera không méo hình trong 3D",
+      "assumptions": "Vật thể rắn quay quanh tâm trong không gian Euclid không biến dạng.",
+      "formula": "||Q x||₂ = ||x||₂ và (Q x)·(Q y) = x·y với mọi Q trực giao.",
+      "limit": "Thuật toán Gram–Schmidt cổ điển có thể mất dần độ trực giao do sai số dấu phẩy động khi cỡ lớn; thư viện số học thực tế dùng Gram–Schmidt cải tiến hoặc phép phản xạ Householder."
+    },
+    "mistakes": [
+      "Trong bước Gram–Schmidt thứ 3, quên trừ thành phần chiếu lên CẢ u₁ lẫn u₂ (hoặc dùng v₁ thay vì u₁ đã trực giao).",
+      "Nhầm hệ trực giao (vuông góc) với hệ trực chuẩn (vuông góc VÀ có độ dài bằng 1)."
+    ],
+    "summary": "Trực giao hóa biến hệ trục xiên thành hệ trục vuông góc dễ tính toán, còn ma trận trực giao Q bảo toàn hoàn toàn độ dài và góc.",
+    "tutor": {
+      "light": "Bắt đầu bước Gram–Schmidt bằng cách kiểm tra tích vô hướng u₁·v₂: nếu đã bằng 0 thì chúng vuông góc sẵn rồi!",
+      "next": "Công thức trừ bóng chiếu là u₂ = v₂ − (v₂·u₁ / u₁·u₁) u₁. Hãy luôn kiểm tra lại u₁·u₂ = 0 sau khi tính xong.",
+      "full": "Bước 1: Đặt u₁ = v₁. Bước 2: Với mỗi vₖ tiếp theo, trừ đi tổng các hình chiếu lên mọi uⱼ (j < k) ĐÃ tìm được. Bước 3: Nếu đề yêu cầu trực chuẩn, chia mỗi uᵢ cho độ dài ||uᵢ|| = √(uᵢ·uᵢ). Câu kiểm tra: Nếu Q là ma trận trực giao, vì sao giải Qx = b lại cực nhanh?"
+    }
+  },
+  {
+    "id": 9,
+    "title": "Phép chiếu và phương pháp bình phương tối thiểu",
+    "short": "Phép chiếu & Bình phương TT",
+    "prereq": "Bài 8 (Tính trực giao)",
+    "duration": "30 phút",
+    "source": "9.pdf (Vũ Nam Phong), BT Toan 3 (Tiết 9) & Đề 2 Câu 5",
+    "simType": "proj_ols",
+    "hook": "Khi đo 5 điểm thực nghiệm bị nhiễu, hệ Ax = b vô nghiệm vì không đường thẳng nào đi qua cả 5 điểm. Vậy đường thẳng nào là “gần đúng tốt nhất”?",
+    "predict": "Để khoảng cách ||b − p|| từ điểm b tới mặt phẳng C(A) đạt nhỏ nhất, véc tơ sai số e = b − p phải tạo góc bao nhiêu độ với mặt phẳng C(A)?",
+    "objectives": [
+      "Hiểu hình chiếu vuông góc p ∈ C(A) với điều kiện trực giao e = b − p ⊥ C(A).",
+      "Thiết lập và giải phương trình chuẩn tắc AᵀAx̂ = Aᵀb (phân biệt đủ hạng r = n và thiếu hạng r < n).",
+      "Ứng dụng bình phương tối thiểu để khớp đường thẳng / đa thức gần tập dữ liệu đo đạc."
+    ],
+    "plainExplain": "Khi hệ Ax = b vô nghiệm (b nằm ngoài không gian cột C(A)), ta thay b bằng “bóng chiếu vuông góc” p = Ax̂ gần b nhất trong C(A). Vì đoạn nối vuông góc luôn ngắn nhất, sai số e = b − Ax̂ phải vuông góc với mọi cột của A, tức Aᵀ(b − Ax̂) = 0 — đó chính là phương trình chuẩn tắc AᵀAx̂ = Aᵀb! Trong khớp đường thẳng y = C + Dt, cực tiểu hóa ||e||₂² chính là cực tiểu tổng bình phương sai số dọc Σ(yᵢ − C − Dtᵢ)².",
+    "formulaHTML": "<div><strong>Phương trình chuẩn tắc:</strong> AᵀA <b>x̂</b> = Aᵀ<b>b</b> &nbsp;|&nbsp; Khi r(A) = n: &nbsp; <b>x̂</b> = (AᵀA)⁻¹Aᵀ<b>b</b>, &nbsp; <b>p</b> = P<b>b</b>, &nbsp; P = A(AᵀA)⁻¹Aᵀ</div><div style=\"margin-top:6px;\"><strong>Khi thiếu hạng r(A) &lt; n:</strong> Không nghịch đảo AᵀA! Tách ma trận cột trụ D ⇒ <b>p</b> = D(DᵀD)⁻¹Dᵀ<b>b</b> (duy nhất)</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (BT 9.1a &amp; 9.pdf — lời giải MathHelp):</strong><br>Chiếu <b>b</b> = (1, 2, 2)ᵀ lên đường thẳng sinh bởi <b>a</b> = (1, 1, 1)ᵀ.<br>• <b>a</b>ᵀ<b>b</b> = 1+2+2 = 5; &nbsp; <b>a</b>ᵀ<b>a</b> = 1+1+1 = 3 ⇒ x̂ = 5/3.<br>• Hình chiếu <b>p</b> = (5/3, 5/3, 5/3)ᵀ; &nbsp; sai số <b>e</b> = <b>b</b> − <b>p</b> = (−2/3, 1/3, 1/3)ᵀ.<br>• Kiểm tra trực giao: <b>a</b>ᵀ<b>e</b> = −2/3 + 1/3 + 1/3 = 0 ✓.<br><em>(Ghi chú tài liệu: slide 8 của 9.pdf có lỗi in P = AAᵀ/(AᵀA)⁻¹; công thức chuẩn cho 1 cột là P = aaᵀ/(aᵀa).)</em>",
+    "diffs": [
+      "+ Đặt tập điểm đo thực nghiệm (tᵢ, yᵢ) trên mặt phẳng tọa độ",
+      "~ Giải hệ chuẩn tắc AᵀAx̂ = Aᵀb để tìm đường khớp y = C + Dt",
+      "~ Vẽ các đoạn sai số dọc eᵢ màu hồng và tính tổng bình phương SSE = ||e||₂²"
+    ],
+    "application": {
+      "title": "Hồi quy tuyến tính & Khớp đường cong dữ liệu cảm biến",
+      "assumptions": "Sai số đo chủ yếu theo trục tung y, độc lập và không có điểm ngoại lai cực lớn.",
+      "formula": "x̂ = (AᵀA)⁻¹Aᵀb với ma trận thiết kế Vandermonde A = [1, tᵢ, tᵢ², ...].",
+      "limit": "Bình phương tối thiểu rất nhạy với điểm ngoại lai (outlier); ngoài ra chọn bậc đa thức quá cao dễ gây quá khớp (overfitting) và làm AᵀA xấu điều kiện."
+    },
+    "mistakes": [
+      "Cố tính (AᵀA)⁻¹ ngay cả khi các cột của A phụ thuộc tuyến tính (r(A) < n khiến AᵀA suy biến!).",
+      "Nhầm rằng P = A(AᵀA)⁻¹Aᵀ luôn bằng ma trận đơn vị I (chỉ đúng khi A vuông khả nghịch!).",
+      "Quên rằng hình chiếu p luôn duy nhất ngay cả khi hệ chuẩn tắc có vô số nghiệm x̂."
+    ],
+    "summary": "Phép chiếu vuông góc biến bài toán vô nghiệm Ax = b thành bài toán tối ưu AᵀAx̂ = Aᵀb có nghiệm với sai số trực giao e ⊥ C(A).",
+    "tutor": {
+      "light": "Trước tiên kiểm tra xem các cột của A có độc lập tuyến tính không. Nếu có, lập AᵀA và Aᵀb.",
+      "next": "Với bài toán khớp đường y = C + Dt, mỗi điểm (tᵢ, yᵢ) tạo thành một hàng [1, tᵢ] của A và phần tử yᵢ của b.",
+      "full": "Bước 1: Lập ma trận A và véc tơ b. Bước 2: Tính AᵀA (luôn đối xứng) và Aᵀb. Bước 3: Giải AᵀAx̂ = Aᵀb. Bước 4: Tính p = Ax̂, e = b − p và kiểm tra lại Aᵀe = 0 để chắc chắn không tính nhầm. Câu kiểm tra: Nếu b đã nằm sẵn trong C(A) thì ||e||₂ bằng bao nhiêu?"
+    }
+  },
+  {
+    "id": 10,
+    "title": "Ma trận đối xứng, xác định dương và chuẩn",
+    "short": "Đối xứng, XĐD & Chuẩn",
+    "prereq": "Bài 3, 7, 8 (Định thức, GTR & Trực giao)",
+    "duration": "30 phút",
+    "source": "10.pdf (Vũ Nam Phong), BT Toan 3 (Tiết 10) & Đề 1 Câu 5",
+    "simType": "quad_2d",
+    "hook": "Trong tối ưu hóa nhiều biến, làm sao biết một điểm dừng là đáy thung lũng (cực tiểu thật sự) hay là điểm yên ngựa? Câu trả lời nằm ở dấu của dạng toàn phương f(x) = xᵀAx!",
+    "predict": "Nếu ma trận đối xứng A = [[1, b], [b, 9]] xác định dương, tham số b phải nằm trong khoảng nào?",
+    "objectives": [
+      "Nắm định lý phổ cho ma trận đối xứng thực: mọi GTR đều thực và VTR trực giao (A = QΛQᵀ).",
+      "Kiểm tra ma trận đối xứng xác định dương bằng 4 tiêu chuẩn tương đương và Cholesky A = LLᵀ.",
+      "Tính đúng các chuẩn véc tơ (ℓ₁, ℓ₂, ℓ∞) và chuẩn ma trận (||A||₁, ||A||∞, ||A||₂, ||A||_F)."
+    ],
+    "plainExplain": "Ma trận đối xứng thực (A = Aᵀ) là lớp ma trận “đẹp nhất” trong Đại số tuyến tính: các giá trị riêng luôn thực và các trục riêng luôn vuông góc nhau (A = QΛQᵀ). Khi mọi giá trị riêng đều dương (tương đương mọi định thức con chính đều dương), đồ thị năng lượng z = xᵀAx có dạng “cái bát lồi” đạt cực tiểu duy nhất tại gốc 0 — gọi là xác định dương (SPD). Đường đồng mức xᵀAx = 1 khi đó là hình elip có bán trục 1/√λᵢ.",
+    "formulaHTML": "<div><strong>XĐD (A = Aᵀ):</strong> <b>x</b>ᵀA<b>x</b> &gt; 0 (∀<b>x</b> ≠ <b>0</b>) ⇔ λᵢ &gt; 0 ⇔ Δₖ &gt; 0 (k=1..n) ⇔ trụ Gauss &gt; 0 ⇔ A = LLᵀ (Cholesky)</div><div style=\"margin-top:6px;\"><strong>Chuẩn:</strong> ||<b>x</b>||₁ = Σ|xᵢ|, ||<b>x</b>||₂ = √(Σxᵢ²), ||<b>x</b>||∞ = max|xᵢ| &nbsp;|&nbsp; ||A||₂ = σ<sub>max</sub>(A), ||A||<sub>F</sub> = √(Σ aᵢⱼ²)</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (BT 10.4 &amp; 10.7, BT Toan 3 tr. 13 — lời giải MathHelp):</strong><br>1) Ma trận đối xứng A = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>b</td></tr><tr><td>b</td><td>9</td></tr></table></span>: Δ₁ = 1 &gt; 0, Δ₂ = 9 − b² &gt; 0 ⇔ <strong>−3 &lt; b &lt; 3</strong>.<br>2) Elip x² + xy + y² = 1 ứng với A = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>0.5</td></tr><tr><td>0.5</td><td>1</td></tr></table></span> có λ₁ = 3/2, λ₂ = 1/2 ⇒ độ dài hai bán trục là 1/√(3/2) ≈ 0.82 và 1/√(1/2) = √2 ≈ 1.41.<br><em>(Lưu ý đối chiếu: BT Toan 3 tr. 12 ghi thiếu dấu căn ở ||x||₂ và thiếu chữ max ở ||x||∞; Đề 1 Câu 5 có Δ₂ = 4−49 = −45 &lt; 0 nên không tồn tại c để ma trận đó xác định dương!)</em>",
+    "diffs": [
+      "+ Vẽ đường đồng mức xᵀAx = 1 tương ứng dạng toàn phương 2 biến",
+      "~ Khi λ₁, λ₂ > 0 (XĐD): đường đồng mức khép kín thành elip quanh điểm cực tiểu O",
+      "~ Khi λ₁ > 0, λ₂ < 0 (không XĐ dấu): biến thành hyperbol ứng với mặt yên ngựa"
+    ],
+    "application": {
+      "title": "Kiểm tra cực tiểu hàm mất mát (Hessian) & Ma trận hiệp phương sai",
+      "assumptions": "Hàm mục tiêu f(x) khả vi cấp 2 liên tục quanh điểm dừng ∇f(x*) = 0.",
+      "formula": "H(x*) xác định dương ⇒ x* là cực tiểu địa phương chặt.",
+      "limit": "Với hàm nhiều biến phi lồi trong học sâu, Hessian có thể bán xác định dương hoặc không xác định dấu (nhiều điểm yên ngựa), cần thuật toán tối ưu bậc nhất/bậc hai có điều chuẩn."
+    },
+    "mistakes": [
+      "Áp dụng tiêu chuẩn định thức con chính Δₖ > 0 mà quên kiểm tra ma trận có ĐỐI XỨNG (A = Aᵀ) hay chưa!",
+      "Quên chia đôi hệ số hỗn hợp cᵢⱼ (i ≠ j) khi lập ma trận đối xứng A từ dạng toàn phương (ví dụ 2bxy ứng với b ở hai vị trí ngoài đường chéo).",
+      "Nhầm ||A||₂ bằng giá trị riêng lớn nhất của A thay vì căn bậc hai giá trị riêng lớn nhất của AᵀA."
+    ],
+    "summary": "A = Aᵀ đảm bảo chéo hóa trực giao QΛQᵀ; tính xác định dương đồng nghĩa mọi λᵢ > 0 và Δₖ > 0; còn chuẩn đo độ lớn véc tơ và độ khuếch đại tối đa của ma trận.",
+    "tutor": {
+      "light": "Đầu tiên luôn kiểm tra A có đối xứng (A = Aᵀ) không, rồi tính nhanh định thức con chính góc trên trái Δ₁, Δ₂, ...",
+      "next": "Nhớ công thức Sylvester: A đối xứng XĐD ⇔ Δ₁ > 0, Δ₂ > 0, ..., Δₙ > 0. Nếu có Δₖ = 0 thì có thể là bán xác định dương (cần kiểm tra mọi định thức con chính hoặc trị riêng).",
+      "full": "Với ma trận đối xứng 2×2 [[a, b], [b, c]]: XĐD ⇔ a > 0 và ac − b² > 0; xác định âm ⇔ a < 0 và ac − b² > 0; nếu ac − b² < 0 ⇒ không xác định dấu. Câu kiểm tra: Ma trận B = [[−1, −2], [−2, −5]] trong BT 10.3 thuộc loại nào?"
+    }
+  },
+  {
+    "id": 11,
+    "title": "Ma trận đồng dạng và phân tích giá trị suy biến (SVD)",
+    "short": "Đồng dạng & SVD",
+    "prereq": "Bài 7 & Bài 10 (GTR & Ma trận đối xứng)",
+    "duration": "30 phút",
+    "source": "11.pdf (Vũ Nam Phong), BT Toan 3 (Tiết 11) & Đề 4–5 Câu 5",
+    "simType": "svd_2d",
+    "hook": "Không phải ma trận nào cũng vuông để có trị riêng — nhưng MỌI ma trận m×n bất kỳ đều phân tích được thành 3 bước hình học cực đẹp: Quay (Vᵀ) → Co giãn theo trục vuông góc (Σ) → Quay (U)!",
+    "predict": "Khi một ma trận A cỡ 2×2 tác động lên toàn bộ đường tròn đơn vị bán kính 1, hình thu được tổng quát là hình gì?",
+    "objectives": [
+      "Hiểu hai ma trận đồng dạng B = M⁻¹AM biểu diễn cùng một phép biến đổi trong hai cơ sở khác nhau và giữ nguyên 6 bất biến.",
+      "Hiểu ý nghĩa hình học của phân tích giá trị suy biến A = UΣVᵀ trên mọi ma trận chữ nhật m×n.",
+      "Thực hiện quy trình tìm SVD qua ma trận đối xứng bán XĐD AᵀA và lập 4 cơ sở trực chuẩn."
+    ],
+    "plainExplain": "Hai ma trận vuông A, B đồng dạng (B = M⁻¹AM) giống như cùng một vật thể nhìn từ hai góc camera khác nhau nên có chung vết, định thức, hạng, đa thức đặc trưng, trị riêng và số khối Jordan. Còn SVD (A = UΣVᵀ) là “chìa khóa vạn năng” cho mọi ma trận chữ nhật: chọn hệ trục trực chuẩn V ở không gian vào sao cho qua A nó biến thành hệ trục trực chuẩn U ở không gian ra với độ co giãn σ₁ ≥ σ₂ ≥ … ≥ σᵣ > 0 (giá trị kỳ dị).",
+    "formulaHTML": "<div><strong>Đồng dạng:</strong> B = M⁻¹AM ⇒ tr(A)=tr(B), det(A)=det(B), rank(A)=rank(B), λ(A)=λ(B)</div><div style=\"margin-top:6px;\"><strong>SVD (Aₘₓₙ):</strong> A = U Σ Vᵀ &nbsp; (Uₘₓₘ, Vₙₓₙ trực giao; σᵢ = √λᵢ(AᵀA); <b>u</b>ᵢ = A<b>v</b>ᵢ / σᵢ với i ≤ r)</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (theo Đề 5 Câu 5 — lời giải MathHelp):</strong><br>Phân tích SVD của A = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>−1</td></tr><tr><td>2</td><td>2</td></tr></table></span>.<br>• AᵀA = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>5</td><td>3</td></tr><tr><td>3</td><td>5</td></tr></table></span> ⇒ trị riêng λ₁ = 8, λ₂ = 2 ⇒ giá trị kỳ dị <strong>σ₁ = 2√2, σ₂ = √2</strong>.<br>• Véc tơ riêng đơn vị của AᵀA: <b>v</b>₁ = (1/√2, 1/√2)ᵀ, <b>v</b>₂ = (1/√2, −1/√2)ᵀ.<br>• Tính <b>u</b>₁ = Av₁/σ₁ = (0, 1)ᵀ; &nbsp; <b>u</b>₂ = Av₂/σ₂ = (1, 0)ᵀ ⇒ A = UΣVᵀ (kiểm tra: σ₁σ₂ = 4 = |det A| ✓).<br><em>(Ghi chú tài liệu: VD 2 trang 34 của 11.pdf chọn hai véc tơ null v₂, v₃ có tích vô hướng 4/5 ≠ 0 — cần trực giao hóa Gram–Schmidt để V thực sự trực giao.)</em>",
+    "diffs": [
+      "+ Vẽ đường tròn đơn vị S¹ (nét đứt) ở miền vào",
+      "~ Áp dụng ma trận A biến đường tròn S¹ thành elip A(S¹)",
+      "~ Hiển thị hai bán trục trực giao σ₁u₁ và σ₂u₂ đo đúng độ giãn cực đại/cực tiểu"
+    ],
+    "application": {
+      "title": "Nén ảnh & Giảm chiều dữ liệu (xấp xỉ hạng thấp SVD)",
+      "assumptions": "Ảnh xám (hoặc bảng dữ liệu số) được lưu dưới dạng ma trận thực A cỡ m×n có các giá trị kỳ dị giảm nhanh.",
+      "formula": "A ≈ Aₖ = Σᵢ₌₁..ₖ σᵢ uᵢ vᵢᵀ (giữ k thành phần kỳ dị lớn nhất, k ≪ min(m, n)).",
+      "limit": "Nén SVD tối ưu theo sai số Frobenius toàn cục nhưng không tự bảo toàn chi tiết biên sắc nét như chuẩn nén ảnh chuyên dụng (JPEG/WebP), và tốn chi phí tính khi ma trận quá lớn."
+    },
+    "mistakes": [
+      "Để sai thứ tự giữa σᵢ, cột vᵢ của V và cột uᵢ = Avᵢ/σᵢ của U (phải khớp đúng từng cặp!).",
+      "Quên trực giao hóa các véc tơ riêng ứng với trị riêng bội (đặc biệt λ = 0) khi lập ma trận trực giao V.",
+      "Thấy hai ma trận có cùng trị riêng rồi kết luận đồng dạng mà quên kiểm tra dạng Jordan (ví dụ [[3,0],[0,3]] và [[3,1],[0,3]])."
+    ],
+    "summary": "SVD phân rã mọi ma trận A thành 3 phép biến đổi dễ hiểu (quay Vᵀ, giãn Σ, quay U) và đồng thời cung cấp cơ sở trực chuẩn cho cả 4 không gian con cơ bản.",
+    "tutor": {
+      "light": "Luôn bắt đầu tính SVD bằng cách tính AᵀA (nếu m ≥ n) hoặc AAᵀ (nếu m < n) để tìm giá trị kỳ dị σᵢ = √λᵢ.",
+      "next": "Sau khi có vᵢ trực chuẩn ứng với σᵢ > 0, bắt buộc tính uᵢ = (1/σᵢ) A vᵢ để dấu của uᵢ và vᵢ khớp với A = UΣVᵀ.",
+      "full": "Bước 1: Tìm λᵢ ≥ 0 của AᵀA và sắp giảm dần ⇒ σᵢ = √λᵢ. Bước 2: Tìm hệ véc tơ riêng trực chuẩn v₁..vₙ lập thành V. Bước 3: Tính uᵢ = Avᵢ/σᵢ (i ≤ r) và bổ sung cơ sở trực chuẩn nếu r < m để đủ U. Câu kiểm tra: Nếu σ₁ = 5, σ₂ = 0 thì ảnh của đường tròn đơn vị qua A có hình dạng gì?"
+    }
+  },
+  {
+    "id": 12,
+    "title": "Phép biến đổi tuyến tính (ánh xạ tuyến tính)",
+    "short": "Ánh xạ tuyến tính",
+    "prereq": "Bài 1 & Bài 6 (Ma trận & Cơ sở)",
+    "duration": "25 phút",
+    "source": "12.pptx, BT Toan 3 (Tiết 12, tr. 15–16) & Đề 1–5 Câu 4",
+    "simType": "linmap_2d",
+    "hook": "Phép quay 90°, phản xạ gương qua trục Ox và phép chiếu xuống Ox có điểm gì chung? Chúng đều giữ gốc tọa độ đứng yên và giữ mọi đường thẳng song song vẫn thẳng và cách đều!",
+    "predict": "Ánh xạ T(x, y) = (x + 1, y) (dịch sang phải 1 đơn vị) có phải là phép biến đổi tuyến tính không?",
+    "objectives": [
+      "Kiểm tra tính tuyến tính T(au + bv) = aT(u) + bT(v) (và nhận diện nhanh ánh xạ phi tuyến qua T(0) ≠ 0).",
+      "Xây dựng ma trận chính tắc A = [T(e₁) … T(eₙ)] và hiểu ma trận chuyển cơ sở.",
+      "Xác định ảnh Im(T) = C(A), hạt nhân ker(T) = N(A) và định lý dim ker(T) + dim Im(T) = dim U."
+    ],
+    "plainExplain": "Phép biến đổi tuyến tính T : U → V là quy tắc biến véc tơ bảo toàn phép cộng và phép kéo giãn: T(u + v) = T(u) + T(v) và T(cu) = cT(u). Nhờ tính chất này, chỉ cần biết T biến các véc tơ cơ sở e₁, ..., eₙ đi đâu là biết ngay ảnh của MỌI véc tơ trong không gian! Đặt các ảnh T(e₁), ..., T(eₙ) làm các cột, bạn thu ngay ma trận chính tắc A sao cho T(x) = Ax.",
+    "formulaHTML": "<div><strong>Điều kiện tuyến tính:</strong> T(a<b>u</b> + b<b>v</b>) = aT(<b>u</b>) + bT(<b>v</b>) &nbsp;(hệ quả bắt buộc: T(<b>0</b>) = <b>0</b>)</div><div style=\"margin-top:6px;\"><strong>Ma trận chính tắc:</strong> A = [T(<b>e</b>₁) &nbsp; T(<b>e</b>₂) &nbsp; … &nbsp; T(<b>e</b>ₙ)], &nbsp; dim ker(T) + dim Im(T) = dim U</div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (theo Đề 5 Câu 4 — lời giải MathHelp):</strong><br>Biết ánh xạ tuyến tính f : ℝ² → ℝ³ thỏa f((1,1)ᵀ) = (−2,3,1)ᵀ và f((1,0)ᵀ) = (2,1,0)ᵀ.<br>• Biểu diễn <b>e</b>₂ = (0,1)ᵀ = (1,1)ᵀ − (1,0)ᵀ.<br>• Dùng tính tuyến tính: f(<b>e</b>₂) = f((1,1)ᵀ) − f((1,0)ᵀ) = (−2−2, 3−1, 1−0)ᵀ = (−4, 2, 1)ᵀ.<br>• Ma trận chính tắc A = [f(<b>e</b>₁) &nbsp; f(<b>e</b>₂)] = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>2</td><td>−4</td></tr><tr><td>1</td><td>2</td></tr><tr><td>0</td><td>1</td></tr></table></span>. Kiểm tra: A(1,1)ᵀ = (−2, 3, 1)ᵀ ✓.",
+    "diffs": [
+      "+ Hiển thị hai véc tơ cơ sở e₁ = (1, 0), e₂ = (0, 1) và lưới gốc",
+      "~ Biến đổi lưới theo phép quay 90° / phản xạ / chiếu tuyến tính",
+      "~ Đọc trực tiếp hai cột của ma trận A từ vị trí mới T(e₁) và T(e₂)"
+    ],
+    "application": {
+      "title": "Biến đổi hình học 2D/3D (quay, đối xứng, chiếu màn hình)",
+      "assumptions": "Vật thể là tập các véc tơ vị trí lấy tâm quay/đối xứng tại gốc tọa độ O.",
+      "formula": "Quay θ: [[cosθ, −sinθ], [sinθ, cosθ]]; Phản xạ Ox: [[1,0],[0,−1]]; Chiếu Ox: [[1,0],[0,0]].",
+      "limit": "Phép tịnh tiến và chiếu phối cảnh camera là biến đổi affine/xạ ảnh — cần mở rộng sang tọa độ thuần nhất để viết thành nhân ma trận."
+    },
+    "mistakes": [
+      "Xếp ảnh T(e₁), T(e₂) thành HÀNG thay vì CỘT của ma trận biểu diễn.",
+      "Nhầm ánh xạ có hằng số cộng (như T(x, y) = (0, 1) ở BT 12.2d) là tuyến tính dù T(0, 0) = (0, 1) ≠ (0, 0).",
+      "Đảo ngược chiều ma trận chuyển cơ sở từ F sang E."
+    ],
+    "summary": "Mọi phép biến đổi tuyến tính giữa hai không gian hữu hạn chiều đều hoàn toàn tương đương với phép nhân ma trận A = [T(e₁) … T(eₙ)].",
+    "tutor": {
+      "light": "Để kiểm tra nhanh một ánh xạ có tuyến tính không, hãy thay x = 0 vào trước: nếu kết quả khác 0 thì chắc chắn KHÔNG tuyến tính!",
+      "next": "Muốn tìm ma trận chính tắc A, chỉ cần tính T(e₁), T(e₂), ... rồi đặt chúng thành các CỘT của A.",
+      "full": "Bước 1: Kiểm tra T(au + bv) = aT(u) + bT(v). Bước 2: Thay lần lượt e₁=(1,0,...), e₂=(0,1,...) vào T để lấy từng cột của ma trận chính tắc A. Bước 3: Từ đó Im(T) = C(A) và ker(T) = N(A). Câu kiểm tra: Nếu ánh xạ T : ℝ³ → ℝ² có dim Im(T) = 2 thì dim ker(T) bằng mấy?"
+    }
+  },
+  {
+    "id": 13,
+    "title": "Chéo hóa và ma trận giả nghịch đảo",
+    "short": "Chéo hóa & Giả nghịch đảo A⁺",
+    "prereq": "Bài 7, 9, 11 (GTR, Bình phương TT & SVD)",
+    "duration": "30 phút",
+    "source": "13.pdf (Vũ Nam Phong) & BT Toan 3 (Tiết 13, tr. 16)",
+    "simType": "pinv_2d",
+    "hook": "Ma trận không vuông (hoặc vuông nhưng det = 0) thì không có nghịch đảo A⁻¹. Vậy làm sao tìm ma trận “nghịch đảo gần đúng tốt nhất” A⁺ áp dụng cho MỌI ma trận?",
+    "predict": "Khi A là ma trận vuông khả nghịch (det A ≠ 0), ma trận giả nghịch đảo Moore–Penrose A⁺ có trùng khít với A⁻¹ không?",
+    "objectives": [
+      "Nắm điều kiện chéo hóa vuông A = SΛS⁻¹ và mở rộng chéo hóa chữ nhật U⁻¹AV = Σ (SVD).",
+      "Xây dựng ma trận giả nghịch đảo Moore–Penrose A⁺ = VΣ⁺Uᵀ và kiểm chứng 4 tiên đề.",
+      "Kết nối A⁺ với nghiệm bình phương tối thiểu chuẩn nhỏ nhất x⁺ = A⁺b."
+    ],
+    "plainExplain": "Chéo hóa vuông A = SΛS⁻¹ chỉ thực hiện được khi A vuông và có đủ n véc tơ riêng ĐLTT, giúp tính lũy thừa Aᵏ = SΛᵏS⁻¹ tức thì. Với ma trận m×n bất kỳ, SVD chéo hóa tổng quát thành UᵀAV = Σ, và đảo ngược mọi giá trị kỳ dị khác 0 (1/σᵢ) đồng thời giữ 0 ở chỗ σᵢ = 0 để tạo ra giả nghịch đảo Moore–Penrose A⁺ = VΣ⁺Uᵀ! Kỳ diệu nhất: véc tơ x⁺ = A⁺b luôn là nghiệm bình phương tối thiểu có độ dài ||x||₂ nhỏ nhất.",
+    "formulaHTML": "<div><strong>Chéo hóa vuông:</strong> A = SΛS⁻¹ ⇒ Aᵏ = SΛᵏS⁻¹ &nbsp;|&nbsp; <strong>Giả nghịch đảo (mọi Aₘₓₙ):</strong> A⁺ = V Σ⁺ Uᵀ &nbsp;(cỡ n×m)</div><div style=\"margin-top:6px;\"><strong>4 tiên đề Moore–Penrose:</strong> (1) AA⁺A = A, (2) A⁺AA⁺ = A⁺, (3) (AA⁺)ᵀ = AA⁺, (4) (A⁺A)ᵀ = A⁺A &nbsp;|&nbsp; <b>x</b>⁺ = A⁺<b>b</b></div>",
+    "exampleHTML": "<strong>Ví dụ kiểm chứng (BT 13.1 &amp; 13.2, BT Toan 3 tr. 16 — lời giải MathHelp):</strong><br>1) Ma trận hạng 1: A = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>2</td></tr><tr><td>3</td><td>6</td></tr></table></span> = u·vᵀ với u = (1,3)ᵀ, v = (1,2)ᵀ.<br>Công thức nhanh hạng 1: A⁺ = Aᵀ / (||u||₂²·||v||₂²) = Aᵀ / (10·5) = (1/50) <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>3</td></tr><tr><td>2</td><td>6</td></tr></table></span>. Kiểm tra: AA⁺A = (1/50)[[50,100],[150,300]] = A ✓!<br>2) Ma trận khả nghịch A = <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>3</td><td>3</td></tr><tr><td>−1</td><td>1</td></tr></table></span> (det = 6 ≠ 0) ⇒ A⁺ = A⁻¹ = (1/6) <span class=\"mat-wrap\"><table class=\"mat-tbl\" aria-label=\"Ma trận\"><tr><td>1</td><td>−3</td></tr><tr><td>1</td><td>3</td></tr></table></span>.<br><em>(Ghi chú đối chiếu: BT Toan 3 tr. 16 ghi Σ⁺ cỡ m×n; kích thước chuẩn của Σ⁺ là n×m để tích V(n×n)Σ⁺(n×m)Uᵀ(m×m) cho A⁺ cỡ n×m.)</em>",
+    "diffs": [
+      "+ Cho ma trận suy biến / chữ nhật A không tồn tại A⁻¹",
+      "~ Đảo ngược riêng các giá trị kỳ dị σᵢ > 0 trong Σ⁺ và giữ 0 ở không gian null",
+      "~ Thu được nghiệm chuẩn cực tiểu x⁺ = A⁺b vừa tối thiểu sai số ||Ax − b||₂ vừa tối thiểu ||x||₂"
+    ],
+    "application": {
+      "title": "Giải ngược bài toán dư ẩn / thiếu dữ liệu trong kỹ thuật & học máy",
+      "assumptions": "Quan hệ đo đạc tuyến tính Ax = b có thể thiếu phương trình (vô số nghiệm) hoặc dư phương trình có nhiễu.",
+      "formula": "x⁺ = A⁺b = V Σ⁺ Uᵀ b.",
+      "limit": "Khi có giá trị kỳ dị σᵢ rất nhỏ gần 0, phép chia 1/σᵢ sẽ khuếch đại nhiễu đo cực mạnh; thực tế phải cắt ngưỡng (Truncated SVD) hoặc dùng điều chuẩn Ridge (AᵀA + λI)⁻¹Aᵀb."
+    },
+    "mistakes": [
+      "Quên chuyển vị kích thước của Σ⁺ (Σ cỡ m×n nhưng Σ⁺ phải cỡ n×m!).",
+      "Nghĩ rằng mọi ma trận vuông có trị riêng bội đều không chéo hóa được (sai! Ví dụ ma trận đơn vị I hay mọi ma trận đối xứng đều chéo hóa được).",
+      "Dùng nhầm công thức (AB)⁺ = B⁺A⁺ trong trường hợp tổng quát (chỉ đúng dưới điều kiện đặc biệt về hạng/trực giao!)."
+    ],
+    "summary": "Chéo hóa biến lũy thừa ma trận thành lũy thừa số thực; còn A⁺ = VΣ⁺Uᵀ tổng quát hóa khái niệm nghịch đảo cho MỌI ma trận và cho nghiệm bình phương tối thiểu chuẩn nhỏ nhất.",
+    "tutor": {
+      "light": "Trước khi tính SVD đầy đủ, hãy kiểm tra 3 trường hợp nhanh của A⁺: A khả nghịch (A⁺=A⁻¹), A hạng 1 (A⁺=Aᵀ/||A||_F²), hoặc đủ hạng cột/hàng.",
+      "next": "Khi lập Σ⁺ từ Σ: đảo ngược mọi phần tử khác 0 trên đường chéo thành 1/σᵢ, giữ nguyên các số 0, rồi CHUYỂN VỊ kích thước từ m×n sang n×m!",
+      "full": "Bước 1: Tìm SVD A = UΣVᵀ. Bước 2: Lập Σ⁺ cỡ n×m với (Σ⁺)ᵢᵢ = 1/σᵢ nếu σᵢ > 0, ngược lại = 0. Bước 3: Nhân A⁺ = VΣ⁺Uᵀ và kiểm tra lại AA⁺A = A. Câu kiểm tra: Nếu A là ma trận không cỡ 2×3 thì A⁺ có cỡ và giá trị bằng gì?"
+    }
+  }
+]

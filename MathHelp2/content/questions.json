@@ -1,0 +1,902 @@
+[
+  {
+    "id": "c1q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 1,
+    "position": 1,
+    "src": "",
+    "q": "Cho ma trận A cỡ 2×3 và ma trận B cỡ 3×4. Khẳng định nào đúng về tích AB và BA?",
+    "opts": [
+      {
+        "id": "4cbf7e",
+        "t": "AB có cỡ 3×3 vì hai chỉ số ở giữa bằng 3."
+      },
+      {
+        "id": "942007",
+        "t": "Cả AB và BA đều xác định và bằng nhau."
+      },
+      {
+        "id": "f67a3b",
+        "t": "AB xác định và có cỡ 2×4; BA không xác định."
+      }
+    ],
+    "answer": "f67a3b",
+    "exp": "Điều kiện nhân AB là số cột của A (3) bằng số hàng của B (3), kết quả có cỡ (số hàng A) × (số cột B) = 2×4. Ngược lại BA cần 4 = 2 nên không xác định."
+  },
+  {
+    "id": "c1q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 1,
+    "position": 2,
+    "src": "",
+    "q": "Với v = (2, 1)ᵀ và w = (1, 2)ᵀ (BT 1.1), giá trị của 3v − w bằng bao nhiêu?",
+    "opts": [
+      {
+        "id": "09d27f",
+        "t": "(5, 1)ᵀ"
+      },
+      {
+        "id": "0f36da",
+        "t": "(7, 5)ᵀ"
+      },
+      {
+        "id": "57da82",
+        "t": "(5, 5)ᵀ"
+      }
+    ],
+    "answer": "09d27f",
+    "exp": "3v = (6, 3)ᵀ, trừ w = (1, 2)ᵀ theo từng tọa độ ta được (6 − 1, 3 − 2)ᵀ = (5, 1)ᵀ."
+  },
+  {
+    "id": "c2q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 2,
+    "position": 1,
+    "src": "",
+    "q": "Vì sao một hệ phương trình tuyến tính thực Ax = b không thể có đúng 2 nghiệm phân biệt (BT 1.6)?",
+    "opts": [
+      {
+        "id": "19aafe",
+        "t": "Vì ma trận vuông luôn có định thức khác 0."
+      },
+      {
+        "id": "b306ed",
+        "t": "Nếu x₁, x₂ đều là nghiệm thì mọi tổ hợp x₁ + t(x₂ − x₁) (với mọi t ∈ ℝ) cũng là nghiệm, nên có vô số nghiệm."
+      },
+      {
+        "id": "fc69e9",
+        "t": "Vì hệ phương trình tuyến tính chỉ luôn có đúng 1 nghiệm."
+      }
+    ],
+    "answer": "b306ed",
+    "exp": "Kiểm tra trực tiếp: A(x₁ + t(x₂ − x₁)) = Ax₁ + t(Ax₂ − Ax₁) = b + t(b − b) = b với mọi số thực t, tạo ra cả một đường thẳng vô hạn nghiệm."
+  },
+  {
+    "id": "c2q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 2,
+    "position": 2,
+    "src": "",
+    "q": "Cho A = [[1, 3], [2, 7]] (BT 2.7). Ma trận nghịch đảo A⁻¹ là:",
+    "opts": [
+      {
+        "id": "0ecc20",
+        "t": "[[1, −3], [−2, 7]]"
+      },
+      {
+        "id": "4695df",
+        "t": "[[7, 3], [2, 1]]"
+      },
+      {
+        "id": "c6aa45",
+        "t": "[[7, −3], [−2, 1]]"
+      }
+    ],
+    "answer": "c6aa45",
+    "exp": "det(A) = 1·7 − 3·2 = 1. Công thức nghịch đảo 2×2: (1/det)[[d, −b], [−c, a]] = [[7, −3], [−2, 1]]. Kiểm tra: [[1,3],[2,7]][[7,−3],[−2,1]] = I₂."
+  },
+  {
+    "id": "c3q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 3,
+    "position": 1,
+    "src": "",
+    "q": "Cho A là ma trận vuông cấp 3 có det(A) = −1 (BT 3.2). Giá trị của det(2A) bằng bao nhiêu?",
+    "opts": [
+      {
+        "id": "6f36e4",
+        "t": "−8"
+      },
+      {
+        "id": "8adaeb",
+        "t": "−2"
+      },
+      {
+        "id": "dee95a",
+        "t": "8"
+      }
+    ],
+    "answer": "6f36e4",
+    "exp": "Áp dụng det(kA) = kⁿ det(A) với n = 3 và k = 2: det(2A) = 2³ · (−1) = 8 · (−1) = −8."
+  },
+  {
+    "id": "c3q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 3,
+    "position": 2,
+    "src": "",
+    "q": "Phép biến đổi 2D có ma trận A = [[1, 0], [0, −1]] (phản xạ qua trục Ox) có det(A) bằng bao nhiêu và ý nghĩa gì?",
+    "opts": [
+      {
+        "id": "5fda0a",
+        "t": "det(A) = 1: giữ nguyên cả diện tích lẫn hướng."
+      },
+      {
+        "id": "7a55a1",
+        "t": "det(A) = −1: giữ nguyên diện tích (|−1| = 1) nhưng lật ngược hướng không gian."
+      },
+      {
+        "id": "e1a373",
+        "t": "det(A) = 0: ép mặt phẳng thành đường thẳng."
+      }
+    ],
+    "answer": "7a55a1",
+    "exp": "det(A) = 1·(−1) − 0·0 = −1. Độ lớn bằng 1 nên diện tích không đổi, dấu âm cho biết hướng quay từ e₁ sang e₂ bị đảo ngược."
+  },
+  {
+    "id": "c4q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 4,
+    "position": 1,
+    "src": "",
+    "q": "Tập hợp nào sau đây trong ℝ³ KHÔNG phải là không gian con (BT 4.2)?",
+    "opts": [
+      {
+        "id": "02d00e",
+        "t": "Tập các véc tơ thỏa mãn b₁ = b₂."
+      },
+      {
+        "id": "2b888b",
+        "t": "Tập các véc tơ (b₁, b₂, b₃) thỏa mãn b₁ ≤ b₂ ≤ b₃."
+      },
+      {
+        "id": "c89e92",
+        "t": "Tập mọi tổ hợp tuyến tính của v = (1, 4, 0) và w = (2, 2, 2)."
+      }
+    ],
+    "answer": "2b888b",
+    "exp": "Với b₁ ≤ b₂ ≤ b₃, lấy v = (1, 2, 3) thuộc tập nhưng nhân với −1 được (−1, −2, −3) không còn thỏa −1 ≤ −2 ≤ −3 (không đóng dưới phép nhân số âm)."
+  },
+  {
+    "id": "c4q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 4,
+    "position": 2,
+    "src": "",
+    "q": "Với ma trận A cỡ 3×5, không gian cột C(A) và không gian nghiệm N(A) lần lượt nằm trong không gian nào?",
+    "opts": [
+      {
+        "id": "653807",
+        "t": "Cả hai đều nằm trong ℝ³."
+      },
+      {
+        "id": "7d9b3e",
+        "t": "C(A) ⊆ ℝ³ và N(A) ⊆ ℝ⁵."
+      },
+      {
+        "id": "d8f352",
+        "t": "C(A) ⊆ ℝ⁵ và N(A) ⊆ ℝ³."
+      }
+    ],
+    "answer": "7d9b3e",
+    "exp": "Mỗi cột của A có 3 phần tử nên C(A) ⊆ ℝ³; nghiệm x của Ax = 0 phải có 5 thành phần để nhân với 5 cột của A nên N(A) ⊆ ℝ⁵."
+  },
+  {
+    "id": "c5q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 5,
+    "position": 1,
+    "src": "",
+    "q": "Một hệ Ax = b gồm 3 phương trình, 5 ẩn và có r(A) = r([A|b]) = 3. Hệ có bao nhiêu biến tự do?",
+    "opts": [
+      {
+        "id": "7a0ac1",
+        "t": "Vô nghiệm vì ít phương trình hơn số ẩn."
+      },
+      {
+        "id": "c51da7",
+        "t": "Nghiệm duy nhất vì r(A) = 3."
+      },
+      {
+        "id": "ed8555",
+        "t": "2 biến tự do (vô số nghiệm phụ thuộc 2 tham số)."
+      }
+    ],
+    "answer": "ed8555",
+    "exp": "Vì r(A) = r([A|b]) = 3 nên hệ có nghiệm. Số biến tự do là n − r = 5 − 3 = 2."
+  },
+  {
+    "id": "c5q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 5,
+    "position": 2,
+    "src": "",
+    "q": "Theo BT 5.5b: có tồn tại ma trận B cỡ 2×3 để nghiệm DUY NHẤT của Bx = (0, 1)ᵀ là x = (1, 2, 3)ᵀ không?",
+    "opts": [
+      {
+        "id": "7c1c9a",
+        "t": "Có thể, chỉ cần chọn 2 hàng độc lập tuyến tính."
+      },
+      {
+        "id": "a11eb9",
+        "t": "Có thể nếu det(B) ≠ 0."
+      },
+      {
+        "id": "ce48a9",
+        "t": "Không thể, vì B cỡ 2×3 có tối đa r ≤ 2 < 3 cột, nên luôn có ít nhất 1 biến tự do."
+      }
+    ],
+    "answer": "ce48a9",
+    "exp": "Ma trận 2×3 có r ≤ min(2, 3) = 2 < n = 3, do đó dim N(B) = 3 − r ≥ 1: nếu hệ có 1 nghiệm thì chắc chắn có vô số nghiệm (không thể duy nhất)."
+  },
+  {
+    "id": "c6q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 6,
+    "position": 1,
+    "src": "",
+    "q": "Ma trận A cỡ 7×9 có hạng r = 5 (BT 6.8a). Số chiều của 4 không gian con C(A), C(Aᵀ), N(A), N(Aᵀ) lần lượt là:",
+    "opts": [
+      {
+        "id": "478641",
+        "t": "5, 5, 4, 2 (tổng 4 chiều bằng 7 + 9 = 16)."
+      },
+      {
+        "id": "af063f",
+        "t": "5, 5, 2, 4."
+      },
+      {
+        "id": "bd57ac",
+        "t": "7, 9, 2, 4."
+      }
+    ],
+    "answer": "478641",
+    "exp": "dim C(A) = r = 5; dim C(Aᵀ) = r = 5; dim N(A) = n − r = 9 − 5 = 4; dim N(Aᵀ) = m − r = 7 − 5 = 2."
+  },
+  {
+    "id": "c6q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 6,
+    "position": 2,
+    "src": "",
+    "q": "Xét hệ 3 véc tơ (1, −3, 2), (2, 1, −3), (−3, 2, 1) (BT 6.4b). Hệ này ĐLTT hay PTTT?",
+    "opts": [
+      {
+        "id": "31efc6",
+        "t": "ĐLTT vì không có cặp nào tỷ lệ với nhau."
+      },
+      {
+        "id": "6185f1",
+        "t": "ĐLTT vì có đúng 3 véc tơ trong ℝ³."
+      },
+      {
+        "id": "b6771a",
+        "t": "PTTT vì tổng cả 3 véc tơ đúng bằng (0, 0, 0)."
+      }
+    ],
+    "answer": "b6771a",
+    "exp": "Cộng trực tiếp: (1+2−3, −3+1+2, 2−3+1) = (0, 0, 0) ⇒ tồn tại bộ hệ số (1, 1, 1) ≠ (0, 0, 0) nên hệ PTTT!"
+  },
+  {
+    "id": "c7q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 7,
+    "position": 1,
+    "src": "",
+    "q": "Cho ma trận vuông B cấp 3 có các giá trị riêng là 0, 1, 2 (BT 7.6). Định thức det(B) và giá trị riêng của (B + I)⁻¹ lần lượt là:",
+    "opts": [
+      {
+        "id": "137adb",
+        "t": "det(B) = 3; giá trị riêng của (B + I)⁻¹ là 1, 2, 3."
+      },
+      {
+        "id": "6eeeef",
+        "t": "det(B) = 2; giá trị riêng của (B + I)⁻¹ là 0, 1, 1/2."
+      },
+      {
+        "id": "fff471",
+        "t": "det(B) = 0; giá trị riêng của (B + I)⁻¹ là 1, 1/2, 1/3."
+      }
+    ],
+    "answer": "fff471",
+    "exp": "det(B) = 0·1·2 = 0. Ma trận B + I có giá trị riêng 0+1=1, 1+1=2, 2+1=3 (đều khác 0 nên khả nghịch), suy ra (B + I)⁻¹ có giá trị riêng là nghịch đảo 1, 1/2, 1/3."
+  },
+  {
+    "id": "c7q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 7,
+    "position": 2,
+    "src": "",
+    "q": "Nếu v là véc tơ riêng của A ứng với λ = −2, thì A³v bằng:",
+    "opts": [
+      {
+        "id": "defd8a",
+        "t": "8v"
+      },
+      {
+        "id": "e0c412",
+        "t": "−6v"
+      },
+      {
+        "id": "e85d6b",
+        "t": "−8v"
+      }
+    ],
+    "answer": "e85d6b",
+    "exp": "Áp dụng A³v = λ³v = (−2)³v = −8v."
+  },
+  {
+    "id": "c8q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 8,
+    "position": 1,
+    "src": "",
+    "q": "Với v = (1, 1) và w = (1, 5) (BT 1.3), giá trị c để (w − cv) vuông góc với v là:",
+    "opts": [
+      {
+        "id": "2eb167",
+        "t": "c = 2"
+      },
+      {
+        "id": "307a38",
+        "t": "c = 3"
+      },
+      {
+        "id": "609a63",
+        "t": "c = 6"
+      }
+    ],
+    "answer": "307a38",
+    "exp": "(w − cv)·v = 0 ⇔ c = (w·v)/(v·v) = (1·1 + 5·1)/(1² + 1²) = 6/2 = 3. Kiểm tra: w − 3v = (−2, 2), vuông góc với (1, 1)."
+  },
+  {
+    "id": "c8q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 8,
+    "position": 2,
+    "src": "",
+    "q": "Ma trận vuông Q cấp n có các cột tạo thành hệ trực chuẩn. Khẳng định nào luôn đúng?",
+    "opts": [
+      {
+        "id": "5102fb",
+        "t": "Q⁻¹ = Qᵀ và ||Qx||₂ = ||x||₂ với mọi x ∈ ℝⁿ."
+      },
+      {
+        "id": "5f8d24",
+        "t": "det(Q) luôn bằng +1."
+      },
+      {
+        "id": "ca966c",
+        "t": "Q luôn là ma trận đối xứng Q = Qᵀ."
+      }
+    ],
+    "answer": "5102fb",
+    "exp": "QᵀQ = I ⇒ Q⁻¹ = Qᵀ và ||Qx||₂² = xᵀQᵀQx = ||x||₂². Lưu ý det(Q) có thể bằng −1 (phép phản xạ) và Q không nhất thiết đối xứng (như phép quay 90°)."
+  },
+  {
+    "id": "c9q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 9,
+    "position": 1,
+    "src": "",
+    "q": "Cho ma trận chiếu vuông góc P = A(AᵀA)⁻¹Aᵀ lên không gian cột C(A). Hai tính chất đặc trưng luôn đúng của P là:",
+    "opts": [
+      {
+        "id": "43768b",
+        "t": "P = I với mọi ma trận chữ nhật A."
+      },
+      {
+        "id": "5d031f",
+        "t": "P⁻¹ = Pᵀ và det(P) = 1."
+      },
+      {
+        "id": "931124",
+        "t": "P² = P (chiếu hai lần vẫn bằng một lần) và Pᵀ = P (đối xứng)."
+      }
+    ],
+    "answer": "931124",
+    "exp": "Chiếu một véc tơ đã nằm trong C(A) thì giữ nguyên nên P² = P; và (A(AᵀA)⁻¹Aᵀ)ᵀ = A(AᵀA)⁻¹Aᵀ nên P đối xứng."
+  },
+  {
+    "id": "c9q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 9,
+    "position": 2,
+    "src": "",
+    "q": "Theo BT 9.3: A cỡ 4×3 thu được bằng cách bỏ cột cuối của I₄. Hình chiếu p của b = (1, 2, 3, 4)ᵀ lên C(A) là:",
+    "opts": [
+      {
+        "id": "5c26c1",
+        "t": "p = (1, 2, 3, 0)ᵀ và sai số e = (0, 0, 0, 4)ᵀ."
+      },
+      {
+        "id": "ace370",
+        "t": "p = (0, 0, 0, 4)ᵀ và sai số e = (1, 2, 3, 0)ᵀ."
+      },
+      {
+        "id": "c299f8",
+        "t": "p = (1, 2, 3, 4)ᵀ."
+      }
+    ],
+    "answer": "5c26c1",
+    "exp": "C(A) gồm mọi véc tơ có thành phần thứ 4 bằng 0. Chiếu vuông góc b lên C(A) chỉ việc giữ 3 tọa độ đầu và đặt tọa độ thứ 4 bằng 0 ⇒ p = (1, 2, 3, 0)ᵀ."
+  },
+  {
+    "id": "c10q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 10,
+    "position": 1,
+    "src": "",
+    "q": "Ma trận nào sau đây là xác định dương (BT 10.3)?",
+    "opts": [
+      {
+        "id": "d4730f",
+        "t": "C = [[1, 10], [10, 100]]"
+      },
+      {
+        "id": "d8b540",
+        "t": "D = [[1, 10], [10, 101]]"
+      },
+      {
+        "id": "ed0c89",
+        "t": "A = [[5, 6], [6, 7]]"
+      }
+    ],
+    "answer": "d8b540",
+    "exp": "Kiểm tra định thức con chính (các ma trận đều đối xứng): D có Δ₁ = 1 > 0 và Δ₂ = 101 − 100 = 1 > 0 ⇒ XĐD! Còn A có Δ₂ = 35 − 36 = −1 < 0; C có Δ₂ = 0 (bán XĐD)."
+  },
+  {
+    "id": "c10q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 10,
+    "position": 2,
+    "src": "",
+    "q": "Với x = (1, 1, 1, 1, 1)ᵀ (BT 10.8), ba chuẩn ||x||₁, ||x||₂, ||x||∞ lần lượt bằng:",
+    "opts": [
+      {
+        "id": "29ad33",
+        "t": "5, 5, 1"
+      },
+      {
+        "id": "3a4e80",
+        "t": "1, √5, 5"
+      },
+      {
+        "id": "53c4a8",
+        "t": "5, √5, 1"
+      }
+    ],
+    "answer": "53c4a8",
+    "exp": "||x||₁ = 1+1+1+1+1 = 5; ||x||₂ = √(1²+1²+1²+1²+1²) = √5; ||x||∞ = max{1,1,1,1,1} = 1."
+  },
+  {
+    "id": "c11q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 11,
+    "position": 1,
+    "src": "",
+    "q": "Theo Đề 4 Câu 5: hai ma trận A = [[3, 3], [1, 5]] và B = [[9, 7], [−3, −1]] có đồng dạng không?",
+    "opts": [
+      {
+        "id": "4813b1",
+        "t": "Có đồng dạng: cả hai đều có 2 trị riêng phân biệt λ₁ = 6, λ₂ = 2 nên cùng đồng dạng với diag(6, 2)."
+      },
+      {
+        "id": "4c0df0",
+        "t": "Không đồng dạng vì det(A) ≠ det(B)."
+      },
+      {
+        "id": "efbdff",
+        "t": "Không đồng dạng vì các phần tử ở vị trí tương ứng khác nhau."
+      }
+    ],
+    "answer": "4813b1",
+    "exp": "Kiểm tra độc lập: tr(A) = 8, det(A) = 15 − 3 = 12 ⇒ λ² − 8λ + 12 = 0 ⇒ λ = 6, 2. Với B: tr(B) = 8, det(B) = −9 − (−21) = 12 ⇒ cũng có λ = 6, 2 phân biệt nên cả hai cùng chéo hóa về diag(6, 2), suy ra A ~ B."
+  },
+  {
+    "id": "c11q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 11,
+    "position": 2,
+    "src": "",
+    "q": "Trong phân tích SVD A = UΣVᵀ của ma trận A cỡ 2×3 có hạng r = 2, kích thước của U, Σ, V lần lượt là:",
+    "opts": [
+      {
+        "id": "ae3ba3",
+        "t": "U cỡ 3×3, Σ cỡ 2×3, V cỡ 2×2."
+      },
+      {
+        "id": "c7f61c",
+        "t": "U cỡ 2×2, Σ cỡ 2×3, V cỡ 3×3."
+      },
+      {
+        "id": "ce079d",
+        "t": "Cả ba ma trận đều cỡ 2×3."
+      }
+    ],
+    "answer": "c7f61c",
+    "exp": "A cỡ m×n = 2×3 ⇒ U vuông cỡ m×m = 2×2, Σ cùng cỡ với A là 2×3, và V vuông cỡ n×n = 3×3 (nên Vᵀ cỡ 3×3)."
+  },
+  {
+    "id": "c12q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 12,
+    "position": 1,
+    "src": "",
+    "q": "Trong các ánh xạ sau từ ℝ² → ℝ² (BT 12.2), ánh xạ nào KHÔNG phải biến đổi tuyến tính?",
+    "opts": [
+      {
+        "id": "a9c591",
+        "t": "T(x, y) = (y, x)"
+      },
+      {
+        "id": "ea254b",
+        "t": "T(x, y) = (0, x)"
+      },
+      {
+        "id": "f39b35",
+        "t": "T(x, y) = (0, 1)"
+      }
+    ],
+    "answer": "f39b35",
+    "exp": "Với T(x, y) = (0, 1), ta có T(0, 0) = (0, 1) ≠ (0, 0), vi phạm điều kiện cần T(0) = 0 của mọi ánh xạ tuyến tính."
+  },
+  {
+    "id": "c12q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 12,
+    "position": 2,
+    "src": "",
+    "q": "Theo Đề 2 Câu 4: cho T(x, y, z) = (2x − z, x − y + 3z)ᵀ. Ma trận chính tắc của T là:",
+    "opts": [
+      {
+        "id": "a4c17e",
+        "t": "[[2, 1], [0, −1], [−1, 3]]"
+      },
+      {
+        "id": "d34336",
+        "t": "[[2, −1, 0], [1, 3, −1]]"
+      },
+      {
+        "id": "d61f07",
+        "t": "[[2, 0, −1], [1, −1, 3]]"
+      }
+    ],
+    "answer": "d61f07",
+    "exp": "Tính ảnh từng véc tơ cơ sở: T(e₁) = (2, 1)ᵀ, T(e₂) = (0, −1)ᵀ, T(e₃) = (−1, 3)ᵀ. Xếp 3 véc tơ cột này lại được [[2, 0, −1], [1, −1, 3]]."
+  },
+  {
+    "id": "c13q1",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 13,
+    "position": 1,
+    "src": "",
+    "q": "Cho ma trận hạng 1 A = [[1, 2], [3, 6]] (BT 13.1). Giả nghịch đảo Moore–Penrose A⁺ bằng:",
+    "opts": [
+      {
+        "id": "06b0f5",
+        "t": "(1/50) [[1, 3], [2, 6]]"
+      },
+      {
+        "id": "16a50b",
+        "t": "(1/50) [[1, 2], [3, 6]]"
+      },
+      {
+        "id": "c1f313",
+        "t": "Không tồn tại vì det(A) = 0."
+      }
+    ],
+    "answer": "06b0f5",
+    "exp": "Tổng bình phương các phần tử ||A||_F² = 1²+2²+3²+6² = 50. Với ma trận hạng 1, A⁺ = Aᵀ / ||A||_F² = (1/50)[[1, 3], [2, 6]]. Mọi ma trận thực đều tồn tại duy nhất A⁺!"
+  },
+  {
+    "id": "c13q2",
+    "version": 1,
+    "kind": "chapter",
+    "chapter": 13,
+    "position": 2,
+    "src": "",
+    "q": "Nếu A cỡ m×n có đủ hạng cột (r = n), giả nghịch đảo A⁺ trùng với công thức nào?",
+    "opts": [
+      {
+        "id": "567098",
+        "t": "A⁺ = Aᵀ."
+      },
+      {
+        "id": "931958",
+        "t": "A⁺ = Aᵀ(AAᵀ)⁻¹ (nghịch đảo phải)."
+      },
+      {
+        "id": "f526d1",
+        "t": "A⁺ = (AᵀA)⁻¹Aᵀ (nghịch đảo trái)."
+      }
+    ],
+    "answer": "f526d1",
+    "exp": "Khi r(A) = n, AᵀA khả nghịch và (AᵀA)⁻¹Aᵀ thỏa mãn đủ cả 4 tiên đề Moore–Penrose nên A⁺ = (AᵀA)⁻¹Aᵀ, suy ra x⁺ = A⁺b khớp đúng nghiệm bình phương tối thiểu!"
+  },
+  {
+    "id": "ex1",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 2,
+    "position": 1,
+    "src": "Theo Đề 1 Câu 2a (lời giải MathHelp)",
+    "q": "Giải hệ phương trình tuyến tính: x₁ − 2x₂ + x₃ = 1; 2x₁ − 3x₂ + x₃ = 4; 3x₁ − 5x₂ + 2x₃ = 5.",
+    "opts": [
+      {
+        "id": "19fe5e",
+        "t": "Vô nghiệm vì phương trình 3 là tổng hai phương trình đầu."
+      },
+      {
+        "id": "2612be",
+        "t": "Nghiệm duy nhất (5, 2, 0)."
+      },
+      {
+        "id": "c318bd",
+        "t": "Vô số nghiệm: (x₁, x₂, x₃) = (5 + t, 2 + t, t) với t ∈ ℝ."
+      }
+    ],
+    "answer": "c318bd",
+    "exp": "Phương trình 3 đúng bằng PT1 + PT2 (vế phải 1 + 4 = 5) nên khi khử Gauss hàng 3 biến thành [0 0 0 | 0]. Từ R2 − 2R1 có x₂ − x₃ = 2 ⇒ x₂ = 2 + t; thay vào PT1 được x₁ = 1 + 2(2 + t) − t = 5 + t."
+  },
+  {
+    "id": "ex2",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 2,
+    "position": 2,
+    "src": "Theo Đề 1 Câu 2b (lời giải MathHelp)",
+    "q": "Ma trận nghịch đảo A⁻¹ của A = [[1, 2], [3, 5]] là:",
+    "opts": [
+      {
+        "id": "28240f",
+        "t": "[[5, −2], [−3, 1]]"
+      },
+      {
+        "id": "7ec464",
+        "t": "[[−5, −2], [−3, −1]]"
+      },
+      {
+        "id": "a6372f",
+        "t": "[[−5, 2], [3, −1]]"
+      }
+    ],
+    "answer": "a6372f",
+    "exp": "det(A) = 1·5 − 2·3 = −1. Suy ra A⁻¹ = (1/−1)[[5, −2], [−3, 1]] = [[−5, 2], [3, −1]]. Kiểm tra nhanh: A·A⁻¹ = I₂."
+  },
+  {
+    "id": "ex3",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 3,
+    "position": 3,
+    "src": "Theo BT 3.1, BT Toan 3 tr. 3",
+    "q": "Cho ma trận vuông A cấp 4 có det(A) = 1/2. Bộ giá trị (det(2A), det(A⁻¹)) lần lượt là:",
+    "opts": [
+      {
+        "id": "0c730f",
+        "t": "(1, 2)"
+      },
+      {
+        "id": "17230a",
+        "t": "(8, −1/2)"
+      },
+      {
+        "id": "4b6966",
+        "t": "(8, 2)"
+      }
+    ],
+    "answer": "4b6966",
+    "exp": "Với cấp n = 4: det(2A) = 2⁴ · det(A) = 16 · (1/2) = 8; và det(A⁻¹) = 1 / det(A) = 2."
+  },
+  {
+    "id": "ex4",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 5,
+    "position": 4,
+    "src": "Theo Đề 1 Câu 3 & BT 5.1",
+    "q": "Ma trận A cỡ 3×5 có hạng r(A) = 2. Bộ số chiều (dim C(A), dim N(A), dim C(Aᵀ), dim N(Aᵀ)) là:",
+    "opts": [
+      {
+        "id": "7eee7f",
+        "t": "(2, 3, 2, 1)"
+      },
+      {
+        "id": "be69d6",
+        "t": "(2, 1, 2, 3)"
+      },
+      {
+        "id": "ebf2b4",
+        "t": "(3, 2, 5, 2)"
+      }
+    ],
+    "answer": "7eee7f",
+    "exp": "m = 3, n = 5, r = 2 ⇒ dim C(A) = r = 2; dim N(A) = n − r = 3; dim C(Aᵀ) = r = 2; dim N(Aᵀ) = m − r = 1."
+  },
+  {
+    "id": "ex5",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 6,
+    "position": 5,
+    "src": "Theo Đề 3 Câu 2a (lời giải MathHelp)",
+    "q": "Trong ℝ³, ba véc tơ v₁ = (1, 1, 0), v₂ = (1, 0, 1), v₃ = (0, 1, 1) có tạo thành một cơ sở của ℝ³ không?",
+    "opts": [
+      {
+        "id": "3e7616",
+        "t": "Có, vì det([v₁ v₂ v₃]) = −2 ≠ 0 nên 3 véc tơ ĐLTT trong ℝ³."
+      },
+      {
+        "id": "c54d60",
+        "t": "Không, vì mỗi véc tơ đều chứa một thành phần bằng 0."
+      },
+      {
+        "id": "eb8963",
+        "t": "Không, vì v₁ + v₂ + v₃ = 0."
+      }
+    ],
+    "answer": "3e7616",
+    "exp": "Tính định thức ma trận 3 cột: 1(0 − 1) − 1(1 − 0) + 0 = −2 ≠ 0. Có đúng 3 véc tơ ĐLTT trong ℝ³ nên chúng tạo thành một cơ sở."
+  },
+  {
+    "id": "ex6",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 7,
+    "position": 6,
+    "src": "Theo BT 7.1, BT Toan 3 tr. 8",
+    "q": "Hai giá trị riêng của ma trận A = [[1, 4], [2, 3]] là:",
+    "opts": [
+      {
+        "id": "2a2eab",
+        "t": "λ₁ = 3 và λ₂ = 1"
+      },
+      {
+        "id": "f4a6a4",
+        "t": "λ₁ = 5 và λ₂ = −1"
+      },
+      {
+        "id": "f564c8",
+        "t": "λ₁ = 4 và λ₂ = −5"
+      }
+    ],
+    "answer": "f4a6a4",
+    "exp": "det(A − λI) = (1 − λ)(3 − λ) − 8 = λ² − 4λ − 5 = (λ − 5)(λ + 1) = 0 ⇒ λ₁ = 5, λ₂ = −1. Kiểm tra: tổng = 4 = tr(A), tích = −5 = det(A)."
+  },
+  {
+    "id": "ex7",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 8,
+    "position": 7,
+    "src": "Theo BT 8.1, BT Toan 3 tr. 9",
+    "q": "Cho hai véc tơ u = (1, 2, −1) và v = (2, −1, 0) trong ℝ³. Nhận xét nào đúng?",
+    "opts": [
+      {
+        "id": "2015f8",
+        "t": "u và v tạo thành hệ trực chuẩn vì u·v = 0."
+      },
+      {
+        "id": "93c7a9",
+        "t": "u và v trực giao (vuông góc nhau) vì u·v = 1·2 + 2·(−1) + (−1)·0 = 0."
+      },
+      {
+        "id": "d42b4c",
+        "t": "u và v cùng phương vì đều nằm trong ℝ³."
+      }
+    ],
+    "answer": "93c7a9",
+    "exp": "u·v = 0 nên hai véc tơ trực giao (góc 90°). Chúng chưa trực chuẩn vì ||u|| = √6 ≠ 1 và ||v|| = √5 ≠ 1."
+  },
+  {
+    "id": "ex8",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 9,
+    "position": 8,
+    "src": "Theo BT 9.1a, BT Toan 3 tr. 11",
+    "q": "Hình chiếu vuông góc p của b = (1, 2, 2)ᵀ lên đường thẳng đi qua a = (1, 1, 1)ᵀ là:",
+    "opts": [
+      {
+        "id": "2a0a2d",
+        "t": "p = (1, 1, 1)ᵀ"
+      },
+      {
+        "id": "b67690",
+        "t": "p = (5/3, 5/3, 5/3)ᵀ"
+      },
+      {
+        "id": "f76b96",
+        "t": "p = (5, 5, 5)ᵀ"
+      }
+    ],
+    "answer": "b67690",
+    "exp": "x̂ = (aᵀb)/(aᵀa) = (1 + 2 + 2)/(1 + 1 + 1) = 5/3 ⇒ p = (5/3)a = (5/3, 5/3, 5/3)ᵀ. Kiểm tra: e = b − p = (−2/3, 1/3, 1/3)ᵀ thỏa aᵀe = 0."
+  },
+  {
+    "id": "ex9",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 10,
+    "position": 9,
+    "src": "Theo BT 10.4 & tiêu chuẩn Sylvester",
+    "q": "Ma trận đối xứng A = [[2, −1, 0], [−1, 2, −1], [0, −1, 2]] có tính chất gì?",
+    "opts": [
+      {
+        "id": "9b879d",
+        "t": "Xác định dương vì 3 định thức con chính là Δ₁ = 2 > 0, Δ₂ = 3 > 0, Δ₃ = 4 > 0."
+      },
+      {
+        "id": "a7b969",
+        "t": "Không xác định dấu vì có các phần tử −1 ngoài đường chéo."
+      },
+      {
+        "id": "cd3e1f",
+        "t": "Bán xác định dương vì det(A) = 0."
+      }
+    ],
+    "answer": "9b879d",
+    "exp": "A đối xứng và Δ₁ = 2 > 0, Δ₂ = 4 − 1 = 3 > 0, Δ₃ = 2(4 − 1) − (−1)(−2) = 4 > 0. Theo tiêu chuẩn Sylvester, A xác định dương."
+  },
+  {
+    "id": "ex10",
+    "version": 1,
+    "kind": "exam",
+    "chapter": 11,
+    "position": 10,
+    "src": "Theo Bài 11 & Bài 13 (SVD & A⁺)",
+    "q": "Cho ma trận A = [[3, 0], [0, −2], [0, 0]]. Các giá trị kỳ dị khác 0 của A và hạng r(A) lần lượt là:",
+    "opts": [
+      {
+        "id": "589c68",
+        "t": "σ₁ = 3, σ₂ = 2 và r(A) = 2 (với Σ⁺ cỡ 2×3)."
+      },
+      {
+        "id": "91cace",
+        "t": "σ₁ = 3, σ₂ = −2 và r(A) = 2."
+      },
+      {
+        "id": "abc979",
+        "t": "σ₁ = 9, σ₂ = 4 và r(A) = 3."
+      }
+    ],
+    "answer": "589c68",
+    "exp": "AᵀA = diag(9, 4) nên giá trị kỳ dị luôn không âm: σ₁ = √9 = 3, σ₂ = √4 = 2; số σᵢ > 0 chính là hạng r = 2."
+  }
+]
