@@ -15,7 +15,7 @@ Dự án sinh viên ngành Công nghệ thông tin — Trường Đại học Th
 - **Mã nguồn bản Full-Stack (FastAPI + PostgreSQL):** Xem chi tiết tại [MathHelpDQ/README.md](MathHelpDQ/README.md) *(Raw.Githack/GitHub Pages chỉ chạy được giao diện tĩnh, không chạy được backend FastAPI/PostgreSQL; để bấm link chạy đủ đăng nhập & chấm bài phía máy chủ cần deploy `MathHelpDQ` lên Render bằng `MathHelpDQ/render.yaml`)*.
 
 ### 3. MathHelp1 bản mới (54 bài, 4 môn: Đại số tuyến tính, Xác suất thống kê, Giải tích một biến và nhiều biến)
-- **[Bấm vào đây để mở trang web](https://raw.githack.com/duongquynh16042007-cell/MathHelp/Tiqi/MathHelp1/index.html)** ([link dự phòng](https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/Tiqi/MathHelp1/index.html))
+- **[Bấm vào đây để mở trang web](https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/Tiqi/MathHelp1/index.html)** ([link dự phòng](https://raw.githack.com/duongquynh16042007-cell/MathHelp/Tiqi/MathHelp1/index.html))
 - **Mã nguồn (Node.js + Express + PostgreSQL) và cách chạy đầy đủ:** [MathHelp1/README.md](MathHelp1/README.md)
 
 ## Cấu trúc kho lưu trữ (Nhánh làm việc: `Tiqi`)

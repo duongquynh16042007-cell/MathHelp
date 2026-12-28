@@ -1,9 +1,9 @@
 # MathHelp1: học Toán đại cương bằng lời dễ hiểu và hình minh họa
 
-## 👉 [Bấm vào đây để mở trang web](https://raw.githack.com/duongquynh16042007-cell/MathHelp/Tiqi/MathHelp1/index.html)
+## 👉 [Bấm vào đây để mở trang web](https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/Tiqi/MathHelp1/index.html)
 
-Không cần cài đặt hay đăng nhập. Nếu hiện trang "One more step", bấm **Open the page** để vào.
-Link trên không mở được thì dùng [link dự phòng](https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/Tiqi/MathHelp1/index.html).
+Không cần cài đặt hay đăng nhập. Trang mở sau vài giây.
+Link trên không mở được thì dùng [link dự phòng](https://raw.githack.com/duongquynh16042007-cell/MathHelp/Tiqi/MathHelp1/index.html); nếu hiện trang "One more step", bấm **Open the page** để vào.
 
 ## Trong web có gì
 
