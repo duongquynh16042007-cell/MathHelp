@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>MathHelp1: bản xem trước</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- TỆP index.html ĐƯỢC TẠO TỰ ĐỘNG bằng "npm run build:preview" từ public/ và preview/. Đừng sửa tay. -->
+<style>
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:#faf6f0;font:14px/1.4 Inter,"Segoe UI",system-ui,sans-serif}
+#note{margin:0;padding:7px 14px;background:#2a2b2f;color:#faf6f0;text-align:center}
+iframe{flex:1;min-height:0;width:100%;border:0;display:block}
+</style>
+</head>
+<body>
+<p id="note"><strong>Bản xem trước, chế độ khách.</strong> Đăng nhập, lưu tiến độ và chấm bài chỉ có ở bản đầy đủ.</p>
+<iframe id="view" title="MathHelp"></iframe>
+<script>
+(function () {
+  // Cả 6 trang nằm gọn trong tệp này. Mỗi trang được ghép thành một tài liệu riêng (blob) rồi mở trong khung.
+  // Nhờ vậy chuyển trang vẫn chạy ở những nơi chỉ xem được đúng một tệp HTML, như HTML Preview.
+  const DATA = /*DATA*/;
+  const frame = document.getElementById('view');
+  const assets = new URL('public/assets/', document.baseURI).href;
+  const urls = {};
+
+  function pageUrl(name) {
+    if (!urls[name]) {
+      const tag = (kind, text) => '<' + kind + '>' + text + '</' + kind + '>';
+      const html = DATA.pages[name]
+        .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, file) => tag('style', DATA.files[file]))
+        .replace(/<(?:script) src="([^"]+)"><\/(?:script)>/g, (_, file) => tag('script', DATA.files[file]))
+        .replaceAll('assets/images/', assets + 'images/');
+      urls[name] = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    }
+    return urls[name];
+  }
+
+  window.addEventListener('message', (e) => {
+    if (e.source !== frame.contentWindow || !e.data || !Object.hasOwn(DATA.pages, e.data.mathhelpPage)) return;
+    frame.src = pageUrl(e.data.mathhelpPage) + e.data.hash;
+  });
+  frame.src = pageUrl('index.html');
+})();
+</script>
+</body>
+</html>
