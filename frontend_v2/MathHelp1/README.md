@@ -1,6 +1,6 @@
 # MathHelp · Đại số tuyến tính
 
-**[Mở giao diện MathHelp trực tuyến →](https://raw.githack.com/duongquynh16042007-cell/MathHelp/DuongQuynh/frontend_v2/MathHelp1/index.html)**
+**[Mở giao diện MathHelp trực tuyến →](https://raw.githack.com/duongquynh16042007-cell/MathHelp/DuongQuynh/frontend_v2/MathHelp1/index.html?v=a4424351)**
 
 Bạn có thể xem trực tiếp trên điện thoại hoặc máy tính mà không cần cài đặt hay đăng nhập GitHub.
 
