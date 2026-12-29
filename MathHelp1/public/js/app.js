@@ -68,6 +68,10 @@
     return { path: '/' + segments.join('/'), segments, params };
   }
 
+  /** Tài khoản khách chỉ mở được một bài. Đây là khóa ở giao diện; máy chủ tự chặn mọi yêu cầu ghi của khách. */
+  const GUEST_ROUTE = '/lesson/' + Store.GUEST_LESSON_ID;
+  const isBlocked = (path) => Store.isGuestAccount() && path !== GUEST_ROUTE;
+
   function statusLabel(st) {
     if (st === 'completed') return { text: 'Đã hoàn thành', cls: 'pill-emerald', dot: 'done' };
     if (st === 'in_progress') return { text: 'Đang học', cls: 'pill-amber', dot: 'in-progress' };
@@ -691,6 +695,11 @@
     const idx = LESSONS.findIndex((l) => l.id === lesson.id);
     const prevLes = idx > 0 ? LESSONS[idx - 1] : null;
     const nextLes = idx < LESSONS.length - 1 ? LESSONS[idx + 1] : null;
+    const isGuest = Store.isGuestAccount();
+    const guestBanner = isGuest
+      ? '<div class="callout callout-info guest-banner">Bạn đang xem bằng <strong>tài khoản khách</strong> nên chỉ đọc được bài này. ' +
+        '<a href="register.html">Đăng ký miễn phí</a> để học đủ ' + LESSONS.length + ' bài và lưu tiến độ.</div>'
+      : '';
 
     breadcrumbEl.innerHTML =
       'MathHelp / Bài học / <strong>' + MR.escapeHTML(lesson.code + ': ' + lesson.shortTitle) + '</strong>';
@@ -852,6 +861,7 @@
       '</div>' +
       '</div>' +
 
+      guestBanner +
       instructorBanner +
 
       (lessonReadMode === 'steps'
@@ -928,11 +938,11 @@
       '<div class="al-fact-row"><span>Ví dụ có lời giải</span><span class="al-fact-chip">' + lesson.examples.length + ' VD</span></div>' +
       '<div class="al-fact-row"><span>Trạng thái hiện tại</span><span id="lesson-status-chip" class="al-fact-chip">' + stInfo.text + '</span></div>' +
       '</div>' +
-      '<div class="al-status-pills">' +
+      (isGuest ? '' : '<div class="al-status-pills">' +
       '<button type="button" class="btn btn-sm ' + (curStatus === 'not_started' ? 'btn-primary' : 'btn-secondary') + '" data-set-status="not_started">Chưa học</button>' +
       '<button type="button" class="btn btn-sm ' + (curStatus === 'in_progress' ? 'btn-primary' : 'btn-secondary') + '" data-set-status="in_progress">Đang học</button>' +
       '<button type="button" class="btn btn-sm ' + (curStatus === 'completed' ? 'btn-success' : 'btn-secondary') + '" data-set-status="completed">✓ Hoàn thành</button>' +
-      '</div>' +
+      '</div>') +
       '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft);">' +
       toolButtonsHTML +
       '<a class="btn btn-secondary btn-sm" href="#/practice?lesson=' + lesson.id + '">Bài tập ' + MR.escapeHTML(lesson.code) + '</a>' +
@@ -1132,7 +1142,9 @@
           } else {
             // Không chờ lưu xong mới chuyển bài; nếu lưu lỗi sẽ có thông báo kèm nút Thử lại.
             if (Store.canSave()) saveLessonStatus(lesson, 'completed');
-            window.location.hash = nextLes ? '#/lesson/' + nextLes.id : '#/practice';
+            const nextRoute = nextLes ? '/lesson/' + nextLes.id : '/practice';
+            if (isBlocked(nextRoute)) FX.toastNeedLogin(nextRoute);
+            else window.location.hash = '#' + nextRoute;
           }
         });
 
@@ -2766,12 +2778,14 @@
 
   window.addEventListener('mathhelp:statechange', (e) => {
     const kind = e.detail.kind;
-    if (locked || !Store.canSave()) {
+    if (locked || !Store.canStudy()) {
       if (!locked) lockWorkspace(); // vừa mất phiên: giấu bài học và dữ liệu cá nhân ngay
       if (kind === 'session') admit();
       return;
     }
     if (kind === 'settings' || kind === 'feedback') return;
+    document.body.classList.toggle('is-guest', Store.isGuestAccount());
+    if (isBlocked(parseRoute().path)) return routeApp(); // tab khác vừa chuyển sang tài khoản khách
     if (kind === 'session' || kind === 'session-lost' || kind === 'role' || kind === 'account') {
       // Đổi người hoặc đổi chế độ: vẽ lại, trừ trang luyện tập/công cụ (giữ dữ liệu đang nhập).
       const page = parseRoute().segments[0];
@@ -2837,6 +2851,13 @@
 
   function routeApp() {
     if (locked) return;
+    const wanted = parseRoute();
+    if (isBlocked(wanted.path)) { // khách mở thẳng địa chỉ của phần khác: đưa về bài được đọc
+      const hash = window.location.hash;
+      history.replaceState(null, '', '#' + GUEST_ROUTE);
+      if (hash.length > 2) FX.toastNeedLogin(hash.slice(1));
+      if (shownLessonId === Store.GUEST_LESSON_ID) return; // đang đọc bài đó rồi: giữ nguyên chỗ đọc
+    }
     saveReadingPlace(); // bài cũ vẫn còn trên màn hình
     shownLessonId = null;
     let resumed = false;
@@ -2945,9 +2966,10 @@
   }
 
   function admit() {
-    if (Store.canSave()) {
+    if (Store.canStudy()) {
       if (!locked) return;
       locked = false;
+      document.body.classList.toggle('is-guest', Store.isGuestAccount());
       document.body.classList.remove('is-locked');
       routeApp();
     } else if (Store.getState().status === 'offline') {
@@ -2962,6 +2984,13 @@
   }
 
   lockWorkspace();
+  // Khách bấm vào phần bị khóa: chỉ báo ở góc, không chuyển trang và không mất chỗ đang đọc.
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#/"]');
+    if (!link || !isBlocked(link.getAttribute('href').slice(1))) return;
+    e.preventDefault();
+    FX.toastNeedLogin(link.getAttribute('href').slice(1));
+  }, true);
   window.addEventListener('hashchange', routeApp);
   Store.ready.then(admit);
 })();

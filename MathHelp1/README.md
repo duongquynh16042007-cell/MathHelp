@@ -107,7 +107,20 @@ Lỗi `redirect_uri_mismatch`: địa chỉ ở bước 4 chưa khớp từng k�
 Email đã đăng ký bằng mật khẩu thì vẫn đăng nhập bằng mật khẩu; hệ thống không tự gộp để tránh bị chiếm tài khoản.
 Client secret là mật khẩu: không gửi cho ai và không commit `.env`.
 
-## 4. Chạy kiểm thử
+## 4. Tài khoản khách (cho người xem thử và giáo viên)
+
+Ở trang Đăng nhập, bấm **Vào xem bằng tài khoản khách**. Không cần đăng ký hay mật khẩu. Muốn gõ tay thì dùng:
+
+| Email | Mật khẩu |
+|---|---|
+| `khach@mathhelp.local` | `khach123` |
+
+- Khách **chỉ đọc được Bài 1 của Giải tích một biến**. Bấm bài khác, Luyện tập hay Tiện ích thì góc màn hình báo phải đăng nhập.
+- Tài khoản này dùng chung nên không lưu tiến độ, không đổi được mật khẩu hay hồ sơ. Mật khẩu để công khai vì máy chủ không cho khách ghi gì.
+- Tài khoản được tạo tự động khi mở `MO-MATHHELP.bat` hoặc chạy `npm run db:migrate` rồi `npm run db:seed`.
+- Đây là khóa ở giao diện và API, **không phải giữ bí mật nội dung**: chữ của các bài nằm trong tệp `public/js/data-lessons*.js` mà trình duyệt nào cũng tải được.
+
+## 5. Chạy kiểm thử
 
 PostgreSQL phải đang chạy. Test chỉ dùng DB có tên kết thúc bằng `_test` và **xóa sạch** các DB đó, không đụng DB thật.
 
@@ -119,7 +132,7 @@ npm run test:e2e                  # test trên trình duyệt thật
 
 Sau khi sửa tệp trong `public/`, chạy `npm run build:preview` để cập nhật `index.html` của bản xem trước. Lệnh `npm test` sẽ báo nếu bạn quên.
 
-## 5. Lỗi thường gặp
+## 6. Lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
@@ -131,7 +144,7 @@ Sau khi sửa tệp trong `public/`, chạy `npm run build:preview` để cập 
 | PostgreSQL cục bộ không tạo được | Chuyển dự án sang đường dẫn không dấu; không chạy bằng quyền Administrator |
 | Trang báo "Không kết nối được máy chủ" | Bạn đang mở tệp tĩnh, hoặc `npm start` đã tắt |
 
-## 6. Cấu trúc thư mục
+## 7. Cấu trúc thư mục
 
 ```
 public/        Phần DUY NHẤT trình duyệt tải được: 6 trang HTML, css, js, ảnh
@@ -153,14 +166,14 @@ tests/         unit, api, e2e
 docs/          tài liệu để học và bảo vệ
 ```
 
-## 7. Tài liệu
+## 8. Tài liệu
 
 - [docs/giai-thich.md](docs/giai-thich.md): giải thích từng giai đoạn, sơ đồ ERD, đường đi của cú nhấp "Kiểm tra đáp án"
 - [docs/api.md](docs/api.md): toàn bộ API kèm ví dụ
 - [docs/integration.md](docs/integration.md): bảng nối giao diện với API và ca kiểm thử
 - [docs/kich-ban-demo.md](docs/kich-ban-demo.md): kịch bản trình bày 5 phút
 
-## 8. Đưa lên mạng với HTTPS (khi cần)
+## 9. Đưa lên mạng với HTTPS (khi cần)
 
 Chưa triển khai sẵn. Các bước chung cho mọi nhà cung cấp:
 

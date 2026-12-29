@@ -6,6 +6,7 @@ const { ROOT_DIR } = require('../server/config');
 const { withTransaction } = require('../server/db');
 const { readLessonCatalog } = require('../server/data/lessons');
 const quizBank = require('../server/data/quiz-bank');
+const { ensureGuest } = require('../server/services/users');
 
 const MIGRATIONS_DIR = path.join(ROOT_DIR, 'migrations');
 
@@ -39,7 +40,7 @@ async function migrate(pool, log = console.log) {
   });
 }
 
-/** Nạp danh mục bài và câu hỏi. Chạy lại chỉ cập nhật tên, không đụng dữ liệu học viên. */
+/** Nạp danh mục bài, câu hỏi và tài khoản khách. Chạy lại chỉ cập nhật tên, không đụng dữ liệu học viên. */
 async function seed(pool, log = console.log) {
   const lessons = readLessonCatalog();
   await withTransaction(pool, async (client) => {
@@ -57,6 +58,7 @@ async function seed(pool, log = console.log) {
         [quiz.id, quiz.lessonId, quiz.type, quiz.title, index + 1]);
     }
   });
+  await ensureGuest(pool, log);
   log(`Đã nạp ${lessons.length} bài học và ${quizBank.length} câu luyện tập.`);
 }
 

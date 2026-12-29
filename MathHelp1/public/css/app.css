@@ -2150,6 +2150,21 @@ button.al-nav-link {
   max-width: 100%;
 }
 
+/* Tài khoản khách: mọi liên kết trong không gian học đều có ổ khóa, trừ bài được đọc (GUEST_LESSON_ID trong storage.js). */
+.is-guest a[href^="#/"]:not([href="#/lesson/28"])::after {
+  content: "🔒";
+  margin-left: 0.35rem;
+  font-size: 0.72em;
+}
+
+.is-guest .al-side-foot {
+  display: none;
+}
+
+.guest-banner {
+  margin: 0 0 8px;
+}
+
 /* Chưa đăng nhập: chỉ còn khung thông báo, không hiện danh mục bài và thanh công cụ học. */
 .is-locked .al-sidebar,
 .is-locked .al-nav,

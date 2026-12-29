@@ -11,4 +11,10 @@ function requireUser(pool) {
     next();
   };
 }
-module.exports = { requireUser };
+
+/** Tài khoản khách nhiều người dùng chung nên không được ghi gì. Đặt sau requireUser. */
+function requireMember(req, res, next) {
+  if (!req.user.isGuest) return next();
+  throw new AppError(403, 'GUEST_READ_ONLY', 'Tài khoản khách chỉ đọc được Bài 1 của Giải tích một biến. Hãy đăng ký miễn phí để dùng phần này.');
+}
+module.exports = { requireUser, requireMember };

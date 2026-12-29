@@ -20,6 +20,7 @@ Mọi lỗi có cùng dạng:
 | 400 | `INVALID_INPUT`, `INVALID_JSON`, `INVALID_BACKUP`, `UNSUPPORTED_BACKUP_VERSION`, `BAD_REQUEST` | Dữ liệu gửi lên sai |
 | 401 | `UNAUTHENTICATED`, `INVALID_CREDENTIALS` | Chưa đăng nhập; sai tài khoản hoặc mật khẩu |
 | 403 | `CSRF_INVALID` | Thiếu token hoặc token của phiên cũ |
+| 403 | `GUEST_READ_ONLY` | Tài khoản khách gọi phần cần tài khoản riêng |
 | 404 | `NOT_FOUND`, `LESSON_NOT_FOUND`, `QUIZ_NOT_FOUND` | Không tồn tại |
 | 409 | `EMAIL_TAKEN`, `SUBMISSION_CONFLICT` | Trùng email; dùng lại mã nộp cho câu trả lời khác |
 | 413 | `PAYLOAD_TOO_LARGE` | Quá 32 KB (nhập sao lưu: 1 MB) |
@@ -34,6 +35,7 @@ Mọi lỗi có cùng dạng:
 | `GET /auth/session` | Không | Trả `user` (hoặc `null`) và `csrfToken` |
 | `POST /auth/register` | Không | 201. Lỗi: 400, 409, 429 |
 | `POST /auth/login` | Không | 200. Lỗi: 400, 401, 429 |
+| `POST /auth/guest` | Không | Vào bằng tài khoản khách dùng chung, không cần thân yêu cầu. 200 như đăng nhập. Lỗi: 429, 503 `GUEST_OFF` |
 | `GET /auth/google` | Không | Chuyển sang trang chọn tài khoản Google. Nhận `next`, `remember=1` |
 | `GET /auth/google/callback` | Không | Google gọi về: tạo phiên rồi chuyển tới `next`; lỗi thì về `login.html?error=google_...` |
 | `POST /auth/logout` | Không bắt buộc | 200 `{"ok":true}`, hủy phiên trong DB |
@@ -52,7 +54,7 @@ Mọi lỗi có cùng dạng:
 {
   "user": {
     "id": "0b6f...", "fullName": "Lan Anh", "email": "lananh@example.edu.vn", "username": "lananh",
-    "role": "student", "viewMode": "student", "avatar": "cyan-prism", "goal": "Đạt điểm A",
+    "role": "student", "isGuest": false, "viewMode": "student", "avatar": "cyan-prism", "goal": "Đạt điểm A",
     "focusChapters": [9, 11], "createdAt": "2026-12-22T10:00:00.000Z"
   },
   "csrfToken": "9300..."
@@ -61,6 +63,11 @@ Mọi lỗi có cùng dạng:
 
 `POST /auth/login`: `{"identifier":"lananh","password":"matkhau123","remember":true}`. `identifier` là email hoặc username.
 `remember: true` giữ đăng nhập 30 ngày; `false` thì cookie mất khi đóng trình duyệt và phiên hết hạn sau 12 giờ không dùng.
+
+### Tài khoản khách
+
+`user.isGuest` là `true`. Khách chỉ gọi được `GET /me`, `GET /me/settings`, `GET /me/progress`, `GET /me/feedback` (luôn rỗng) và `POST /feedback` (lưu như người chưa đăng nhập).
+Mọi đường dẫn `/me` khác và toàn bộ `/quizzes` trả 403 `GUEST_READ_ONLY`.
 
 ## Hồ sơ và cài đặt (cần đăng nhập)
 

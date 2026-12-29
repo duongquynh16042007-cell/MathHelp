@@ -4,8 +4,10 @@ const toFeedback = (row) => ({
 });
 
 async function createFeedback(db, userId, { name, topic, message }) {
+  // Tài khoản khách dùng chung: lưu như người chưa đăng nhập để các khách không đọc được góp ý của nhau.
   const { rows } = await db.query(
-    'INSERT INTO feedback (user_id, name, topic, message) VALUES ($1, $2, $3, $4) RETURNING *',
+    `INSERT INTO feedback (user_id, name, topic, message)
+     VALUES ((SELECT id FROM users WHERE id = $1 AND NOT is_guest), $2, $3, $4) RETURNING *`,
     [userId, name, topic, message]);
   return toFeedback(rows[0]);
 }

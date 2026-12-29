@@ -27,6 +27,7 @@ function createLimiters(limits) {
       skipSuccessfulRequests: true,
       keyGenerator: (req) => req.user.id // chạy sau requireUser
     }),
+    guest: make(15 * MINUTE, limits.guestPerIp, 'Có quá nhiều lượt vào bằng tài khoản khách từ mạng này. Vui lòng đợi khoảng 15 phút.'),
     register: make(60 * MINUTE, limits.registerPerIp, 'Có quá nhiều lượt đăng ký từ mạng này. Vui lòng thử lại sau.'),
     feedback: make(10 * MINUTE, limits.feedbackPerIp, 'Bạn gửi góp ý hơi nhanh. Vui lòng thử lại sau ít phút.')
   };

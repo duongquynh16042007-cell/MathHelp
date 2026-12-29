@@ -18,7 +18,8 @@ function swap(text, from, to, times = 1) {
 const GO = 'window.MathHelpPreviewGo(';
 const EDITS = {
   'js/app.js': (s) => swap(s, 'window.location.replace(Store.exitUrl());', GO + 'Store.exitUrl());'),
-  'js/auth.js': (s) => swap(s, 'window.location.href = Store.getNextUrl();', GO + 'Store.getNextUrl());', 2),
+  'js/auth.js': (s) => swap(s, 'window.location.href = user.isGuest ? Store.GUEST_URL : Store.getNextUrl();',
+    GO + 'user.isGuest ? Store.GUEST_URL : Store.getNextUrl());'),
   'js/landing.js': (s) => swap(s, "window.location.href = 'app.html#/overview';", GO + "'app.html#/overview');"),
   'js/ui-fx.js': (s) => swap(swap(swap(s,
     "toast(res.error, 'error', { label: 'Đăng nhập', onClick: goLogin });", "toast(res.error, 'info');"),

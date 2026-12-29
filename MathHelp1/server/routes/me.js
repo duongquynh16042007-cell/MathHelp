@@ -1,7 +1,7 @@
 'use strict';
 const express = require('express');
 const v = require('../validation');
-const { requireUser } = require('../middleware/require-user');
+const { requireUser, requireMember } = require('../middleware/require-user');
 const users = require('../services/users');
 const settings = require('../services/settings');
 const progress = require('../services/progress');
@@ -10,9 +10,14 @@ const backup = require('../services/backup');
 const { AppError } = require('../errors');
 const { MAX_AVATAR_BYTES } = require('../constants');
 
+// Khách chỉ được ĐỌC các đường dẫn này; đường dẫn thêm sau mặc định bị chặn.
+const GUEST_CAN_READ = ['/', '/settings', '/progress', '/feedback'];
+
 module.exports = function meRoutes({ pool, limiters }) {
   const router = express.Router();
   router.use(requireUser(pool)); // mọi đường dẫn /me đều cần đăng nhập
+  router.use((req, res, next) => (
+    req.method === 'GET' && GUEST_CAN_READ.includes(req.path) ? next() : requireMember(req, res, next)));
 
   router.get('/', (req, res) => res.json({ user: req.user }));
   router.patch('/', async (req, res) => {

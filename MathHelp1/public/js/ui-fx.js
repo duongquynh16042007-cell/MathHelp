@@ -295,7 +295,10 @@
 
   /* -------------------- 7. Toast Notifications -------------------- */
   let toastContainer = null;
-  /** action (tùy chọn): { label, onClick } — ví dụ nút "Thử lại". */
+  /**
+   * action (tùy chọn): { label, onClick } — ví dụ nút "Thử lại".
+   * type 'login' hiện ở góc phải; bấm nhiều lần thì thông báo mới thay thông báo cũ chứ không chồng lên.
+   */
   function toast(message, type, action) {
     if (!toastContainer) {
       toastContainer = document.createElement('div');
@@ -303,6 +306,8 @@
       toastContainer.setAttribute('aria-live', 'polite');
       document.body.appendChild(toastContainer);
     }
+    toastContainer.classList.toggle('is-corner', type === 'login');
+    toastContainer.querySelectorAll('.mh-toast-login').forEach((old) => old.remove());
     const el = document.createElement('div');
     el.className = 'mh-toast mh-toast-' + (type || 'info');
     const icon = type === 'success' ? '✓' : type === 'error' ? '!' : '✦';
@@ -336,6 +341,14 @@
       return;
     }
     toast('Chưa lưu được. ' + res.error, 'error', retry ? { label: 'Thử lại', onClick: retry } : undefined);
+  }
+
+  /** Khách bấm vào phần cần tài khoản: chỉ báo ở góc, đăng nhập xong sẽ mở đúng phần vừa bấm. */
+  function toastNeedLogin(route) {
+    const what = route.startsWith('/lesson') ? 'học bài này.' : 'dùng phần này.';
+    toast('Bạn phải đăng nhập để ' + what, 'login', {
+      label: 'Đăng nhập', onClick: () => { global.location.href = Store.loginUrlFor(route); }
+    });
   }
 
   function goLogin() {
@@ -502,6 +515,7 @@
     mountAmbientParticles,
     toast,
     toastSaveError,
+    toastNeedLogin,
     reportSettingsSave,
     switchMode,
     goLogin,

@@ -1128,6 +1128,14 @@ p {
 }
 
 /* Algo Lab Signature Dark Pill Toast */
+/* Thông báo "phải đăng nhập" của tài khoản khách: nằm ở góc phải. */
+.mh-toast-stack.is-corner {
+  left: auto;
+  right: 16px;
+  transform: none;
+  align-items: flex-end;
+}
+
 .mh-toast-stack {
   position: fixed;
   left: 50%;

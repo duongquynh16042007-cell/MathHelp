@@ -154,6 +154,26 @@
       return;
     }
 
+    if (user.isGuest) {
+      if (accBadge) {
+        accBadge.className = 'pill pill-amber';
+        accBadge.textContent = 'Tài khoản khách';
+      }
+      accBody.innerHTML =
+        '<div class="callout callout-info" style="margin-top:0;">' +
+        '<div class="callout-title">Bạn đang dùng tài khoản khách</div>' +
+        'Tài khoản này dùng chung nên không có hồ sơ, mật khẩu hay ảnh riêng, và chỉ đọc được Bài 1 của Giải tích một biến. ' +
+        'Đăng ký miễn phí để học đủ các bài và lưu tiến độ.' +
+        '</div>' +
+        '<div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:0.85rem;">' +
+        '<a class="btn btn-primary btn-sm" href="register.html">Đăng ký miễn phí</a>' +
+        '<a class="btn btn-secondary btn-sm" href="login.html">Đăng nhập</a>' +
+        '<button type="button" id="btn-settings-logout" class="btn btn-danger-outline btn-sm">Thoát tài khoản khách</button>' +
+        '</div>';
+      bindLogout();
+      return;
+    }
+
     const av = Store.getAvatar(user);
     if (accBadge) {
       accBadge.className = 'pill pill-emerald';
@@ -279,7 +299,11 @@
       if (FX) FX.toast('Đã lưu cập nhật hồ sơ học tập!', 'success');
     });
 
-    document.getElementById('btn-settings-logout')?.addEventListener('click', async (e) => {
+    bindLogout();
+  }
+
+  function bindLogout() {
+    document.getElementById('btn-settings-logout').addEventListener('click', async (e) => {
       e.target.disabled = true;
       const res = await Store.logoutAccount();
       if (!res.ok) {
@@ -361,7 +385,7 @@
 
   function renderPasswordSection() {
     const user = Store.getCurrentUser();
-    pwSection.hidden = !user;
+    pwSection.hidden = !user || user.isGuest;
     if ((user ? user.id : null) !== pwUserId) { // đăng xuất hoặc đổi người: bỏ hết những gì đang gõ
       pwUserId = user ? user.id : null;
       if (pwConfirm.open) pwConfirm.close('no');
@@ -430,13 +454,16 @@
       return;
     }
     const signedIn = Store.canSave();
+    const isGuest = Store.isGuestAccount(); // tài khoản dùng chung: không có dữ liệu riêng để sao lưu hay xóa
     ['btn-export-json', 'input-import-json', 'btn-reset-progress-all'].forEach((id) => {
-      document.getElementById(id).disabled = !signedIn;
+      const el = document.getElementById(id);
+      el.disabled = !signedIn;
+      (el.closest('label') || el).hidden = isGuest;
     });
     document.getElementById('input-import-json').closest('label').classList.toggle('is-busy', !signedIn);
     if (!signedIn) {
       dataSummaryEl.innerHTML =
-        '<div class="callout-title">Bạn chưa đăng nhập</div>' +
+        '<div class="callout-title">' + (isGuest ? 'Tài khoản khách không lưu dữ liệu' : 'Bạn chưa đăng nhập') + '</div>' +
         'Tùy chọn giao diện được nhớ riêng trên trình duyệt này. ' +
         '<a href="login.html?next=settings.html">Đăng nhập</a> để sao lưu, khôi phục hoặc đặt lại dữ liệu học tập.';
       return;

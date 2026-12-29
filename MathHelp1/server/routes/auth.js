@@ -42,6 +42,11 @@ module.exports = function authRoutes({ pool, limiters, config }) {
     res.json(await startSession(req, user, input.remember));
   });
 
+  // Vào bằng tài khoản khách dùng chung, không cần mật khẩu. Không ghi nhớ: đóng trình duyệt là hết phiên.
+  router.post('/guest', limiters.guest, async (req, res) => {
+    res.json(await startSession(req, await users.findGuest(pool), false));
+  });
+
   // Hai đường dẫn Google là trang mở trực tiếp chứ không phải gọi bằng fetch, nên lỗi cũng trả về bằng chuyển trang.
   const loginError = (res, code) => res.redirect('/login.html?error=' + code);
 

@@ -66,6 +66,11 @@
     }
   }
 
+  /** Đăng nhập xong: khách tới bài được phép đọc, người khác tới trang đang muốn vào. */
+  function enterStudy(user) {
+    window.location.href = user.isGuest ? Store.GUEST_URL : Store.getNextUrl();
+  }
+
   function callout(kind, html) {
     return '<div class="callout callout-' + kind + '" style="margin:0;">' + html + '</div>';
   }
@@ -165,7 +170,7 @@
         '<div><strong>Đang đăng nhập: ' + esc(curUser.fullName) + '</strong><div style="font-size:0.8rem; color:var(--text-muted);">' + esc(Store.maskEmail(curUser.email)) + '</div></div>' +
         '</div>' +
         '<div style="display:flex; gap:0.4rem;">' +
-        '<a class="btn btn-primary btn-sm" href="app.html#/overview">Vào học</a>' +
+        '<a class="btn btn-primary btn-sm" href="' + (curUser.isGuest ? Store.GUEST_URL : 'app.html#/overview') + '">Vào học</a>' +
         '<button type="button" id="btn-login-logout" class="btn btn-secondary btn-sm">Đăng xuất</button>' +
         '</div>' +
         '</div>';
@@ -185,6 +190,19 @@
     const googleError = GOOGLE_ERRORS[params.get('error')];
     if (googleError) fb.innerHTML = callout('err', esc(googleError));
     else if (params.has('next')) fb.innerHTML = callout('info', 'Bạn cần đăng nhập để vào học.');
+    const guestBtn = document.getElementById('btn-guest-login');
+    guestBtn.addEventListener('click', async () => {
+      clearErrors(form);
+      fb.innerHTML = '';
+      const res = await withBusyButton(guestBtn, 'Đang vào...', () => Store.loginGuest());
+      if (!res.ok) {
+        fb.innerHTML = callout('err', esc(res.error));
+        return;
+      }
+      guestBtn.disabled = true; // đang chuyển trang
+      enterStudy(res.user);
+    });
+
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const idEl = document.getElementById('login-id');
@@ -209,7 +227,7 @@
       btn.disabled = true; // đang chuyển trang
       fb.innerHTML = callout('ok', 'Đăng nhập thành công! Chào mừng <strong>' + esc(res.user.fullName) + '</strong>, đang chuyển vào không gian học...');
       FX.burst();
-      setTimeout(() => { window.location.href = Store.getNextUrl(); }, 650);
+      setTimeout(() => { enterStudy(res.user); }, 650);
     });
   }
 
@@ -261,7 +279,7 @@
       btn.disabled = true;
       fb.innerHTML = callout('ok', 'Đăng ký thành công! Tên đăng nhập của bạn là <strong>' + esc(res.user.username) + '</strong>. Đang chuyển đến không gian học...');
       FX.burst();
-      setTimeout(() => { window.location.href = Store.getNextUrl(); }, 1400);
+      setTimeout(() => { enterStudy(res.user); }, 1400);
     });
   }
 })();

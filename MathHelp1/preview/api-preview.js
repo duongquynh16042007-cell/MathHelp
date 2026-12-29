@@ -41,6 +41,11 @@
       link.setAttribute('aria-disabled', 'true');
       link.style.cssText += ';opacity:0.5;cursor:not-allowed';
     });
+    const guestBtn = document.getElementById('btn-guest-login');
+    if (guestBtn) {
+      guestBtn.disabled = true;
+      guestBtn.style.cssText += ';opacity:0.5;cursor:not-allowed';
+    }
     Object.keys(NOTES).forEach((id) => {
       const form = document.getElementById(id);
       if (!form) return;

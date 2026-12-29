@@ -529,6 +529,7 @@
     gridEl.innerHTML = filtered
       .map((les) => {
         const st = Store.getLessonStatus(les.id);
+        const lockedForGuest = Store.isGuestAccount() && les.id !== Store.GUEST_LESSON_ID;
         const primaryTool = les.relatedTools && les.relatedTools[0];
         const tagsHTML = les.keywords
           .slice(0, 4)
@@ -547,8 +548,10 @@
           '<p class="chapter-summary">' + MR.escapeHTML(les.summary) + '</p>' +
           '<div class="topic-tags">' + tagsHTML + '</div>' +
           '<div class="chapter-actions">' +
-          '<a class="btn btn-primary btn-sm" href="app.html#/lesson/' + les.id + '">Vào học ' + MR.escapeHTML(les.code) + '</a>' +
-          (primaryTool
+          (lockedForGuest
+            ? '<a class="btn btn-secondary btn-sm" href="' + Store.loginUrlFor('/lesson/' + les.id) + '">🔒 Đăng nhập để học</a>'
+            : '<a class="btn btn-primary btn-sm" href="app.html#/lesson/' + les.id + '">Vào học ' + MR.escapeHTML(les.code) + '</a>') +
+          (primaryTool && !lockedForGuest
             ? '<a class="btn btn-secondary btn-sm" href="app.html' + primaryTool.route + '">Mở công cụ</a>'
             : '') +
           '</div>' +
@@ -588,7 +591,7 @@
       continueBtn.href = 'app.html#/lesson/' + sum.lastLessonId;
       continueBtn.textContent = 'Tiếp tục học ' + LESSONS.find((l) => l.id === sum.lastLessonId).code + ' →';
     }
-    if (heroBtn && Object.keys(Store.getState().lessonStatus).length) { // đã học dở một bài: đưa về đúng bài đó
+    if (heroBtn && (Store.isGuestAccount() || Object.keys(Store.getState().lessonStatus).length)) { // đã học dở một bài: đưa về đúng bài đó
       heroBtn.href = continueBtn.href;
       heroBtn.textContent = continueBtn.textContent;
     }

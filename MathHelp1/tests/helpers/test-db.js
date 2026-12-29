@@ -24,7 +24,7 @@ async function resetDatabase(pool) {
   await seed(pool, silent);
 }
 
-const RELAXED_LIMITS = { loginPerAccount: 1000, loginPerIp: 1000, passwordPerUser: 1000, registerPerIp: 1000, feedbackPerIp: 1000 };
+const RELAXED_LIMITS = { loginPerAccount: 1000, loginPerIp: 1000, passwordPerUser: 1000, guestPerIp: 1000, registerPerIp: 1000, feedbackPerIp: 1000 };
 
 /** variable: TEST_DATABASE_URL (API) hoặc E2E_DATABASE_URL (trình duyệt). */
 async function createTestContext({ variable = 'TEST_DATABASE_URL', limits = {}, port, google = null } = {}) {

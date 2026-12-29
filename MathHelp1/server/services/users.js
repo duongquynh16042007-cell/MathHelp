@@ -3,6 +3,7 @@ const argon2 = require('argon2');
 const crypto = require('node:crypto');
 const { withTransaction } = require('../db');
 const { AppError } = require('../errors');
+const { GUEST_LESSON_ID, DEFAULT_LAST_LESSON_ID } = require('../constants');
 
 // Argon2id với tham số theo khuyến nghị OWASP (19 MiB, 2 vòng, 1 luồng).
 const HASH_OPTIONS = { type: argon2.argon2id, memoryCost: 19456, timeCost: 2, parallelism: 1 };
@@ -15,6 +16,7 @@ function toPublicUser(row) {
     email: row.email,
     username: row.username,
     role: row.role,
+    isGuest: row.is_guest, // tài khoản khách dùng chung: chỉ đọc một bài
     viewMode: row.view_mode,
     avatar: row.avatar,
     // null = đang dùng avatar có sẵn. v đổi mỗi lần tải ảnh mới nên trình duyệt không hiện nhầm ảnh cũ.
@@ -37,27 +39,27 @@ function usernameFromEmail(email) {
   return base.length >= 3 ? base : ('hocvien' + base);
 }
 
-async function insertUser(client, input, { passwordHash = null, googleSub = null }) {
+async function insertUser(client, input, { passwordHash = null, googleSub = null, isGuest = false }) {
   const base = usernameFromEmail(input.email);
   for (let attempt = 0; attempt < 8; attempt++) {
     const username = attempt === 0 ? base : base + '-' + crypto.randomInt(1000, 1000000);
     // Trùng username: DO NOTHING trả 0 dòng, thử hậu tố khác. Trùng email: PostgreSQL ném lỗi 23505.
     const { rows } = await client.query(
-      `INSERT INTO users (email, username, password_hash, full_name, view_mode, avatar, goal, focus_chapters, google_sub)
+      `INSERT INTO users (email, username, password_hash, full_name, view_mode, avatar, goal, focus_chapters, google_sub, is_guest)
        VALUES ($1, $2, $3, $4, COALESCE($5, 'student'), COALESCE($6, 'cyan-prism'),
                COALESCE($7, 'Nắm vững trọng tâm Bài 9, 10, 11, 13'),
-               COALESCE($8::smallint[], '{9,10,11,13}'), $9)
+               COALESCE($8::smallint[], '{9,10,11,13}'), $9, $10)
        ON CONFLICT (username) DO NOTHING
        RETURNING *`,
       [input.email, username, passwordHash, input.fullName, input.viewMode ?? null, input.avatar ?? null,
-        input.goal || null, input.focusChapters ?? null, googleSub]
+        input.goal || null, input.focusChapters ?? null, googleSub, isGuest]
     );
     if (rows[0]) return rows[0];
   }
   throw new Error('Không sinh được username duy nhất.');
 }
 
-/** Tạo tài khoản kèm cài đặt và trạng thái học. login = { passwordHash } hoặc { googleSub }. */
+/** Tạo tài khoản kèm cài đặt và trạng thái học. login = { passwordHash } hoặc { googleSub }, thêm isGuest nếu là tài khoản khách. */
 async function createAccount(pool, input, login) {
   try {
     return await withTransaction(pool, async (client) => {
@@ -67,7 +69,8 @@ async function createAccount(pool, input, login) {
          VALUES ($1, COALESCE($2, 'light'), COALESCE($3, 'coral'))`,
         [row.id, input.preferredTheme ?? null, input.preferredAccent ?? null]
       );
-      await client.query('INSERT INTO learning_state (user_id) VALUES ($1)', [row.id]);
+      await client.query('INSERT INTO learning_state (user_id, last_lesson_id) VALUES ($1, $2)',
+        [row.id, login.isGuest ? GUEST_LESSON_ID : DEFAULT_LAST_LESSON_ID]);
       return toPublicUser(row);
     });
   } catch (err) {
@@ -83,6 +86,32 @@ async function createAccount(pool, input, login) {
 /** Từ form đăng ký; avatar, mục tiêu, bài ưu tiên là tùy chọn. */
 async function registerUser(pool, input) {
   return createAccount(pool, input, { passwordHash: await argon2.hash(input.password, HASH_OPTIONS) });
+}
+
+// Mật khẩu này được công khai trong README: ai cũng dùng được, và máy chủ không cho khách ghi gì.
+const GUEST = { email: 'khach@mathhelp.local', fullName: 'Khách tham quan', password: 'khach123' };
+
+async function guestRow(db) {
+  return (await db.query('SELECT * FROM users WHERE is_guest')).rows[0];
+}
+
+/** Tạo tài khoản khách nếu chưa có. Email đã thuộc về một tài khoản thường thì giữ nguyên tài khoản đó. */
+async function ensureGuest(pool, log) {
+  if (await guestRow(pool)) return;
+  try {
+    await createAccount(pool, GUEST, { passwordHash: await argon2.hash(GUEST.password, HASH_OPTIONS), isGuest: true });
+    log('Đã tạo tài khoản khách ' + GUEST.email + '.');
+  } catch (err) {
+    if (err.code !== 'EMAIL_TAKEN' && err.code !== '23505') throw err;
+    if (await guestRow(pool)) return; // tiến trình khác vừa tạo xong
+    log('CẢNH BÁO: chưa tạo được tài khoản khách vì ' + GUEST.email + ' đã là tài khoản thường.');
+  }
+}
+
+async function findGuest(pool) {
+  const row = await guestRow(pool);
+  if (!row) throw new AppError(503, 'GUEST_OFF', 'Máy chủ này chưa có tài khoản khách. Hãy đăng ký miễn phí để vào học.');
+  return toPublicUser(row);
 }
 
 /** Tên Google có thể trống hoặc quá dài so với quy định 2–80 ký tự của ta. */
@@ -182,5 +211,5 @@ async function updateProfile(pool, userId, patch) {
   });
 }
 
-module.exports = { findById, registerUser, signInWithGoogle, authenticate, updateProfile, changePassword,
+module.exports = { findById, ensureGuest, findGuest, registerUser, signInWithGoogle, authenticate, updateProfile, changePassword,
   saveAvatarPhoto, getAvatarPhoto, usernameFromEmail };

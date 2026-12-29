@@ -17,6 +17,8 @@
   const PLACE_KEY = 'mathhelp_reading_place_v1';
   const SETTINGS_DELAY_MS = 350;
   const TOTAL_QUIZZES = 107;
+  const GUEST_LESSON_ID = 28;                      // bài duy nhất tài khoản khách được đọc (khớp server/constants.js và app.css)
+  const GUEST_URL = 'app.html#/lesson/' + GUEST_LESSON_ID;
 
   const DEFAULT_SETTINGS = {
     theme: 'light',            // 'light' | 'dark' | 'system'
@@ -100,17 +102,20 @@
     if (channel) channel.postMessage('changed');
   }
 
+  /** Tùy chọn hiển thị giữ trên trình duyệt này: dùng khi chưa đăng nhập hoặc đang ở tài khoản khách. */
+  const localSettings = () => normalizeSettings((readLocal(GUEST_KEY) || {}).settings);
+
   function clearPersonalData() {
     dropPendingSettings();
     state.user = null;
     state.progress = emptyProgress();
     state.feedbackNotes = [];
     writeLocal(THEME_HINT_KEY, null);
-    state.settings = normalizeSettings((readLocal(GUEST_KEY) || {}).settings);
+    state.settings = localSettings();
   }
 
   function rememberThemeHint() {
-    if (state.user) writeLocal(THEME_HINT_KEY, { theme: state.settings.theme, accent: state.settings.accent });
+    if (canSave()) writeLocal(THEME_HINT_KEY, { theme: state.settings.theme, accent: state.settings.accent });
   }
 
   /* -------------------- Tải phiên và dữ liệu ban đầu -------------------- */
@@ -146,7 +151,7 @@
     }
     if (!state.user || state.user.id !== user.id) clearPersonalData();
     state.user = user;
-    state.settings = Object.assign(normalizeSettings(settings.data.settings), pendingPatch);
+    state.settings = isGuestAccount() ? localSettings() : Object.assign(normalizeSettings(settings.data.settings), pendingPatch);
     state.progress = progress.data;
     state.status = 'ready';
     rememberThemeHint();
@@ -194,7 +199,7 @@
 
   /* -------------------- Vai trò hiển thị -------------------- */
   function getRole() {
-    return state.user ? state.user.viewMode : 'guest';
+    return canSave() ? state.user.viewMode : 'guest';
   }
 
   function getRoleLabel(role) {
@@ -203,13 +208,23 @@
     return 'Sinh viên';
   }
 
-  function canSave() {
+  /** Đang dùng tài khoản khách chung: vào học được nhưng chỉ đọc một bài và không lưu gì. */
+  function isGuestAccount() {
+    return Boolean(state.user && state.user.isGuest);
+  }
+
+  /** Đã đăng nhập, kể cả bằng tài khoản khách. */
+  function canStudy() {
     return Boolean(state.user);
+  }
+
+  function canSave() {
+    return canStudy() && !isGuestAccount();
   }
 
   /** Đổi chế độ HIỂN THỊ. Không cấp quyền; quyền thật do máy chủ giữ. */
   async function setViewMode(mode) {
-    if (state.user) return updateProfile({ viewMode: mode });
+    if (canSave()) return updateProfile({ viewMode: mode });
     return mode === 'guest' ? { ok: true } : needAccount();
   }
 
@@ -368,7 +383,7 @@
   function updateSettings(patch) {
     state.settings = normalizeSettings(Object.assign({}, state.settings, patch));
     emitChange('settings');
-    if (!state.user) {
+    if (!canSave()) {
       const saved = saveGuestPrefs();
       return Promise.resolve(saved ? { ok: true } : { ok: false, code: 'BLOCKED', error: 'Trình duyệt chặn lưu tùy chọn.', fields: {} });
     }
@@ -379,7 +394,7 @@
   }
 
   async function resetSettings() {
-    if (state.user) {
+    if (canSave()) {
       dropPendingSettings();
       const res = await write('DELETE', '/me/settings');
       if (!res.ok) return res;
@@ -431,6 +446,11 @@
     return enterSession(await write('POST', '/auth/login', {
       identifier: payload.identifier, password: payload.password, remember: Boolean(payload.remember)
     }));
+  }
+
+  /** Vào bằng tài khoản khách dùng chung, không cần mật khẩu. */
+  async function loginGuest() {
+    return enterSession(await write('POST', '/auth/guest'));
   }
 
   /* Chỗ đang xem trên trang chính trước khi vào học. Chỉ giữ trong tab này, đóng tab là hết. */
@@ -527,7 +547,7 @@
   /* -------------------- Chỗ đang đọc dở: { lessonId, section, offset } -------------------- */
   // Kèm mã người dùng để người khác dùng chung máy không bị đưa tới chỗ đọc của người trước.
   function saveReadingPlace(place) {
-    if (canSave()) writeLocal(PLACE_KEY, Object.assign({ userId: state.user.id }, place));
+    if (canStudy()) writeLocal(PLACE_KEY, Object.assign({ userId: state.user.id }, place));
   }
 
   function getReadingPlace() {
@@ -548,6 +568,12 @@
     return 'login.html' + (SAFE_NEXT.test(page) ? '?next=' + encodeURIComponent(page) : '');
   }
 
+  /** Trang đăng nhập, đăng nhập xong thì mở đúng phần này của không gian học. route dạng "/lesson/5". */
+  function loginUrlFor(route) {
+    const page = 'app.html#' + route;
+    return 'login.html' + (SAFE_NEXT.test(page) ? '?next=' + encodeURIComponent(page) : '');
+  }
+
   /** Nơi đưa người chưa đăng nhập tới khi rời khu vực học: tự đăng xuất thì về trang chính, còn lại thì đăng nhập. */
   const exitUrl = () => (signedOutHere ? 'index.html' : loginUrl());
 
@@ -557,10 +583,14 @@
     AVATAR_PRESETS,
     DEFAULT_SETTINGS,
     TOTAL_QUIZZES,
+    GUEST_LESSON_ID,
+    GUEST_URL,
     ready: load(),
     reload,
     getState,
     canSave,
+    canStudy,
+    isGuestAccount,
     setViewMode,
     getRoleLabel,
     getLessonStatus,
@@ -583,6 +613,7 @@
     getCurrentUser: () => state.user,
     registerAccount,
     loginAccount,
+    loginGuest,
     logoutAccount,
     updateProfile,
     uploadAvatar,
@@ -594,6 +625,7 @@
     getReadingPlace,
     getNextUrl,
     loginUrl,
+    loginUrlFor,
     exitUrl
   };
 })(window);

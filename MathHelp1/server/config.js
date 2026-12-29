@@ -47,6 +47,7 @@ function readConfig(env = process.env) {
       loginPerAccount: 10,   // số lần đăng nhập SAI / 15 phút cho mỗi cặp IP + tài khoản
       loginPerIp: 100,       // số lần đăng nhập SAI / 15 phút cho mỗi IP
       passwordPerUser: 10,   // số lần đổi mật khẩu SAI / 15 phút cho mỗi tài khoản
+      guestPerIp: 100,       // số lượt vào bằng tài khoản khách / 15 phút cho mỗi IP (cả lớp có thể chung một IP)
       registerPerIp: 30,     // số lần đăng ký / giờ cho mỗi IP
       feedbackPerIp: 10      // số góp ý / 10 phút cho mỗi IP
     }
