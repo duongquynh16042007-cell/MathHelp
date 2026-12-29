@@ -23,9 +23,6 @@
       </a>
 
       <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-        <button type="button" class="icon-circle-btn" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">
-          <span class="theme-icon">☾</span>
-        </button>
         <div class="nav-auth-slot" data-nav-auth-slot></div>
         <a class="btn btn-secondary btn-sm" href="index.html">Trang chủ</a>
         <a class="btn btn-primary btn-sm" href="app.html#/overview">Vào không gian học →</a>
@@ -48,16 +45,59 @@
   <main id="settings-main" class="container settings-layout">
     <!-- Left Settings Navigation -->
     <aside class="card settings-menu" aria-label="Danh mục cài đặt">
-      <button type="button" class="settings-menu-btn active" data-sec-jump="sec-appearance">🎨 Giao diện &amp; Chủ đề</button>
+      <button type="button" class="settings-menu-btn active" data-sec-jump="sec-account">👤 Tài khoản &amp; Hồ sơ</button>
+      <button type="button" class="settings-menu-btn" data-sec-jump="sec-appearance">🎨 Giao diện &amp; Chủ đề</button>
       <button type="button" class="settings-menu-btn" data-sec-jump="sec-motion">✦ Hiệu ứng &amp; Mô hình 3D</button>
       <button type="button" class="settings-menu-btn" data-sec-jump="sec-reading">📐 Đọc bài &amp; Công thức toán</button>
-      <button type="button" class="settings-menu-btn" data-sec-jump="sec-account">👤 Tài khoản &amp; Hồ sơ</button>
       <button type="button" class="settings-menu-btn" data-sec-jump="sec-data">💾 Dữ liệu &amp; Tiến độ</button>
     </aside>
 
     <!-- Right Settings Cards Stack -->
     <div class="settings-panel-stack">
-      <!-- 1. Appearance & Theme -->
+
+      <!-- 1. Account & Profile -->
+      <section id="sec-account" class="card">
+        <div class="settings-card-head">
+          <div>
+            <h2>Tài khoản &amp; Hồ sơ học tập</h2>
+            <p>Quản lý tài khoản đang đăng nhập: tên hiển thị, ảnh đại diện, mục tiêu, chế độ hiển thị và mật khẩu.</p>
+          </div>
+          <span id="account-status-badge" class="pill pill-amber">Chưa đăng nhập</span>
+        </div>
+
+        <div id="settings-account-body"></div>
+
+        <div id="password-section" class="password-section" hidden>
+          <div class="password-section-head">
+            <div>
+              <strong>Mật khẩu</strong>
+              <span id="password-note"></span>
+            </div>
+            <button type="button" id="btn-password-open" class="btn btn-secondary btn-sm" aria-expanded="false" aria-controls="password-form">Đổi mật khẩu</button>
+          </div>
+
+          <form id="password-form" novalidate hidden>
+            <div class="field-group">
+              <label for="pw-current">Mật khẩu cũ</label>
+              <input id="pw-current" class="input" type="password" autocomplete="current-password" maxlength="128">
+            </div>
+            <div class="field-group">
+              <label for="pw-new">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+              <input id="pw-new" class="input" type="password" autocomplete="new-password" maxlength="128">
+            </div>
+            <div class="field-group">
+              <label for="pw-new2">Nhập lại mật khẩu mới</label>
+              <input id="pw-new2" class="input" type="password" autocomplete="new-password" maxlength="128">
+            </div>
+            <div id="password-feedback" role="status" aria-live="polite"></div>
+            <div class="password-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Xác nhận</button>
+              <button type="button" id="btn-password-cancel" class="btn btn-secondary btn-sm">Huỷ bỏ</button>
+            </div>
+          </form>
+        </div>
+      </section>
+      <!-- 2. Appearance & Theme -->
       <section id="sec-appearance" class="card">
         <div class="settings-card-head">
           <div>
@@ -67,7 +107,7 @@
           <span class="pill pill-primary">Cập nhật trực tiếp</span>
         </div>
 
-        <label style="display:block; font-size:0.86rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.55rem;">Chế độ hiển thị</label>
+        <label style="display:block; font-size:0.86rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.55rem;">Sáng / Tối</label>
         <div class="theme-cards-grid" role="group" aria-label="Chọn chủ đề Sáng hoặc Tối">
           <button type="button" class="theme-choice" data-set-theme="light">
             <div class="theme-preview-box theme-preview-light">
@@ -107,7 +147,7 @@
         </div>
       </section>
 
-      <!-- 2. Motion, Animations & 3D Models -->
+      <!-- 3. Motion, Animations & 3D Models -->
       <section id="sec-motion" class="card">
         <div class="settings-card-head">
           <div>
@@ -177,7 +217,7 @@
         </div>
       </section>
 
-      <!-- 3. Reading & Math Typography -->
+      <!-- 4. Reading & Math Typography -->
       <section id="sec-reading" class="card">
         <div class="settings-card-head">
           <div>
@@ -229,19 +269,6 @@
         </div>
       </section>
 
-      <!-- 4. Account & Profile -->
-      <section id="sec-account" class="card">
-        <div class="settings-card-head">
-          <div>
-            <h2>Tài khoản &amp; Hồ sơ học tập</h2>
-            <p>Quản lý tài khoản đang đăng nhập: tên hiển thị, avatar 3D, mục tiêu và chế độ hiển thị.</p>
-          </div>
-          <span id="account-status-badge" class="pill pill-amber">Chưa đăng nhập</span>
-        </div>
-
-        <div id="settings-account-body"></div>
-      </section>
-
       <!-- 5. Local Data & Progress Backup -->
       <section id="sec-data" class="card">
         <div class="settings-card-head">
@@ -267,6 +294,16 @@
       </section>
     </div>
   </main>
+
+  <dialog id="password-confirm" class="confirm-dialog" aria-labelledby="password-confirm-title">
+    <form method="dialog">
+      <h2 id="password-confirm-title">Bạn có muốn đổi mật khẩu không?</h2>
+      <div class="password-actions">
+        <button type="submit" value="yes" class="btn btn-primary btn-sm">Có</button>
+        <button type="submit" value="no" class="btn btn-secondary btn-sm" autofocus>Không</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="js/math-render.js"></script>
   <script src="js/api.js"></script>

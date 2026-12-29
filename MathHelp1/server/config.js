@@ -19,8 +19,13 @@ function readConfig(env = process.env) {
   }
   const port = Number(env.PORT || 8780);
   if (!Number.isInteger(port) || port < 1 || port > 65535) problems.push('PORT không hợp lệ.');
+  if (Boolean(env.GOOGLE_CLIENT_ID) !== Boolean(env.GOOGLE_CLIENT_SECRET)) {
+    problems.push('GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET phải điền cả hai hoặc để trống cả hai.');
+  }
+  const publicUrl = (env.PUBLIC_URL || `http://127.0.0.1:${port}`).replace(/\/+$/, '');
+  if (!/^https?:\/\/[^/]+$/.test(publicUrl)) problems.push('PUBLIC_URL phải có dạng https://ten-mien, không kèm đường dẫn.');
   if (problems.length) {
-    throw new Error(problems.join(' ') + ' Hãy chạy "npm run setup" để tạo tệp .env.');
+    throw new Error(problems.join(' ') + ' Kiểm tra tệp .env (chưa có thì chạy "npm run setup" để tạo).');
   }
   return {
     isProduction: env.NODE_ENV === 'production',
@@ -29,10 +34,19 @@ function readConfig(env = process.env) {
     databaseUrl: env.DATABASE_URL,
     databaseSsl: env.DATABASE_SSL === 'true',
     sessionSecret: env.SESSION_SECRET,
+    publicUrl,
+    // null = chưa cấu hình; nút Google khi đó báo rõ là chưa bật.
+    google: env.GOOGLE_CLIENT_ID ? {
+      clientId: env.GOOGLE_CLIENT_ID,
+      clientSecret: env.GOOGLE_CLIENT_SECRET,
+      authUrl: 'https://accounts.google.com/o/oauth2/v2/auth',
+      tokenUrl: 'https://oauth2.googleapis.com/token'
+    } : null,
     trustProxy: Number(env.TRUST_PROXY || 0),
     limits: {
       loginPerAccount: 10,   // số lần đăng nhập SAI / 15 phút cho mỗi cặp IP + tài khoản
       loginPerIp: 100,       // số lần đăng nhập SAI / 15 phút cho mỗi IP
+      passwordPerUser: 10,   // số lần đổi mật khẩu SAI / 15 phút cho mỗi tài khoản
       registerPerIp: 30,     // số lần đăng ký / giờ cho mỗi IP
       feedbackPerIp: 10      // số góp ý / 10 phút cho mỗi IP
     }

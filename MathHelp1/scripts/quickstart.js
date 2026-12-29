@@ -7,6 +7,7 @@ const { migrate, seed } = require('./lib-db');
 const { loadEnv, readConfig } = require('../server/config');
 const { createPool } = require('../server/db');
 const { startServer } = require('../server/index');
+const { codeVersion } = require('../server/version');
 
 function openBrowser(url) {
   if (process.env.NO_OPEN) return;
@@ -15,12 +16,14 @@ function openBrowser(url) {
   spawn(command, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
 }
 
-async function isAlreadyRunning(url) {
+/** Trả về thông tin máy chủ MathHelp đang chạy sẵn, hoặc null. */
+async function runningServer(url) {
   try {
     const res = await fetch(url + 'api/v1/health', { signal: AbortSignal.timeout(1500) });
-    return (await res.json()).database === 'ok';
+    const health = await res.json();
+    return health.database === 'ok' ? health : null;
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -42,7 +45,13 @@ async function main() {
   loadEnv();
   const config = readConfig();
   const url = `http://127.0.0.1:${config.port}/`;
-  if (await isAlreadyRunning(url)) {
+  const running = await runningServer(url);
+  if (running) {
+    if (running.version !== codeVersion()) {
+      throw new Error('MathHelp BẢN CŨ vẫn đang chạy nên các thay đổi mới chưa có tác dụng.\n'
+        + 'Hãy vào cửa sổ đen MathHelp đang mở từ trước, nhấn Ctrl+C, rồi mở lại tệp này.\n'
+        + 'Nếu không thấy cửa sổ đó, hãy khởi động lại máy tính rồi mở lại tệp này.');
+    }
     console.log('MathHelp đang chạy sẵn tại ' + url);
     openBrowser(url);
     return;

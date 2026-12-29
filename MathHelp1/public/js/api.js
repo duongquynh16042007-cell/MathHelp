@@ -15,20 +15,24 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
     const headers = { Accept: 'application/json' };
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const isFile = body instanceof Blob; // ảnh gửi nguyên dạng, còn lại là JSON
+    if (body !== undefined) headers['Content-Type'] = isFile ? body.type : 'application/json';
     if (method !== 'GET') headers['X-CSRF-Token'] = csrfToken;
     try {
       const response = await fetch(BASE + path, {
         method,
         headers,
         credentials: 'same-origin', // chỉ gửi cookie phiên tới chính máy chủ này
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: body === undefined || isFile ? body : JSON.stringify(body),
         signal: controller.signal,
         keepalive: Boolean(options && options.keepalive)
       });
       const data = await response.json();
       if (response.ok) return { ok: true, data };
       const err = data.error || {};
+      if (err.code === 'NOT_FOUND') { // giao diện đã là bản mới mà máy chủ còn chạy bản cũ
+        err.message = 'Máy chủ đang chạy bản cũ. Hãy tắt cửa sổ đen MathHelp rồi mở lại MO-MATHHELP.bat.';
+      }
       return {
         ok: false,
         status: response.status,

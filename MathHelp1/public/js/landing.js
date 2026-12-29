@@ -513,7 +513,7 @@
   }
 
   /* -------------------- 3. Curriculum Roadmap Cards -------------------- */
-  let currentFilter = 'dstt';
+  let currentFilter = 'gt1';
   const gridEl = document.getElementById('curriculum-grid');
 
   function statusBadgeHTML(st) {
@@ -575,6 +575,7 @@
   const roleChip = document.getElementById('btn-open-role-modal');
   const progressPill = document.getElementById('landing-progress-pill');
   const continueBtn = document.getElementById('btn-landing-continue');
+  const heroBtn = document.getElementById('btn-hero-learn');
 
   function syncRoleAndProgressUI() {
     const sum = Store.getSummary(LESSONS.length, [9, 10, 11, 13], Store.TOTAL_QUIZZES);
@@ -586,6 +587,10 @@
     if (continueBtn) {
       continueBtn.href = 'app.html#/lesson/' + sum.lastLessonId;
       continueBtn.textContent = 'Tiếp tục học ' + LESSONS.find((l) => l.id === sum.lastLessonId).code + ' →';
+    }
+    if (heroBtn && Object.keys(Store.getState().lessonStatus).length) { // đã học dở một bài: đưa về đúng bài đó
+      heroBtn.href = continueBtn.href;
+      heroBtn.textContent = continueBtn.textContent;
     }
     document.querySelectorAll('[data-modal-role]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.modalRole === sum.role);
@@ -620,7 +625,7 @@
 
   document.querySelectorAll('[data-select-role]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      if (await FX.switchMode(btn.dataset.selectRole)) window.location.href = 'app.html#/overview';
+      if (await FX.switchMode(btn.dataset.selectRole) && Store.canSave()) window.location.href = 'app.html#/overview';
     });
   });
 
@@ -711,4 +716,37 @@
   renderRoadmap();
   renderSavedNotes();
   renderHeroCanvas();
+
+  /* -------------------- Quay lại đúng chỗ vừa bấm vào học -------------------- */
+  const blocks = [...document.querySelectorAll('section[id], .site-footer')];
+  const pageTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+  const pressActive = (attr, value) => { // chọn lại môn hoặc mô hình đang mở lúc rời trang
+    const btn = [...document.querySelectorAll('[' + attr + ']')].find((el) => el.getAttribute(attr) === value);
+    if (btn && !btn.classList.contains('active')) btn.click();
+  };
+
+  window.addEventListener('pagehide', () => {
+    const index = blocks.findLastIndex((el) => el.getBoundingClientRect().top <= 90); // 90: mép dưới thanh trên cùng
+    Store.saveHomePlace({
+      block: index,
+      offset: index < 0 ? 0 : Math.round(blocks[index].getBoundingClientRect().top),
+      filter: currentFilter,
+      scene: document.querySelector('[data-studio-scene].active')?.dataset.studioScene
+    });
+  });
+
+  const place = Store.getHomePlace();
+  if (place) {
+    pressActive('data-filter', place.filter);
+    pressActive('data-studio-scene', place.scene);
+  }
+  if (place && blocks[place.block] && !window.location.hash) {
+    const apply = () => window.scrollTo({ top: pageTop(blocks[place.block]) - place.offset, behavior: 'instant' });
+    apply();
+    const y = window.scrollY;
+    // Phông chữ và ảnh tải xong có thể đẩy nội dung; chỉ chỉnh lại nếu người dùng chưa cuộn đi.
+    const settle = () => { if (Math.abs(window.scrollY - y) < 2) apply(); };
+    document.fonts.ready.then(settle);
+    window.addEventListener('load', settle, { once: true });
+  }
 })();

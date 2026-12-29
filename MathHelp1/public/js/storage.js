@@ -4,7 +4,8 @@
      - Hàm ĐỌC (get...) đồng bộ, lấy từ cache trong bộ nhớ.
      - Hàm GHI trả Promise {ok, ...}; cache chỉ đổi sau khi máy chủ xác nhận đã lưu.
      - Riêng cài đặt giao diện được áp dụng ngay lên màn hình rồi mới lưu.
-   localStorage chỉ còn giữ tùy chọn hiển thị của KHÁCH và gợi ý chủ đề để trang không bị nháy màu.
+   localStorage chỉ còn giữ tùy chọn hiển thị của KHÁCH, gợi ý chủ đề để trang không bị nháy màu,
+   và chỗ đang đọc dở trong bài học gần nhất.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -13,6 +14,7 @@
   const LEGACY_KEY = 'mathhelp_demo_state_v1';     // bản demo cũ: chỉ đọc khi người dùng yêu cầu, không tự xóa
   const GUEST_KEY = 'mathhelp_guest_prefs_v2';
   const THEME_HINT_KEY = 'mathhelp_theme_hint_v2';
+  const PLACE_KEY = 'mathhelp_reading_place_v1';
   const SETTINGS_DELAY_MS = 350;
   const TOTAL_QUIZZES = 107;
 
@@ -82,7 +84,6 @@
   const state = {
     status: 'loading',         // 'loading' | 'ready' | 'offline'
     user: null,
-    guestView: guest.viewMode === 'instructor' ? 'instructor' : 'guest',
     progress: emptyProgress(),
     feedbackNotes: [],
     settings: normalizeSettings(readLocal(THEME_HINT_KEY) || guest.settings)
@@ -182,7 +183,7 @@
 
   function needAccount() {
     return Promise.resolve({
-      ok: false, code: 'GUEST', error: 'Bạn đang ở chế độ Khách. Hãy đăng nhập để lưu tiến độ.', fields: {}
+      ok: false, code: 'GUEST', error: 'Bạn chưa đăng nhập. Hãy đăng nhập để tiếp tục.', fields: {}
     });
   }
 
@@ -193,7 +194,7 @@
 
   /* -------------------- Vai trò hiển thị -------------------- */
   function getRole() {
-    return state.user ? state.user.viewMode : state.guestView;
+    return state.user ? state.user.viewMode : 'guest';
   }
 
   function getRoleLabel(role) {
@@ -209,14 +210,11 @@
   /** Đổi chế độ HIỂN THỊ. Không cấp quyền; quyền thật do máy chủ giữ. */
   async function setViewMode(mode) {
     if (state.user) return updateProfile({ viewMode: mode });
-    state.guestView = mode === 'instructor' ? 'instructor' : 'guest';
-    saveGuestPrefs();
-    emitChange('role');
-    return { ok: true };
+    return mode === 'guest' ? { ok: true } : needAccount();
   }
 
   function saveGuestPrefs() {
-    return writeLocal(GUEST_KEY, { viewMode: state.guestView, settings: state.settings });
+    return writeLocal(GUEST_KEY, { settings: state.settings });
   }
 
   /* -------------------- Tiến độ -------------------- */
@@ -380,12 +378,6 @@
     return new Promise((resolve) => pendingWaiters.push(resolve));
   }
 
-  /** Chỉ xem thử (trình tạo tài khoản), không lưu ở đâu cả. */
-  function previewSettings(patch) {
-    state.settings = normalizeSettings(Object.assign({}, state.settings, patch));
-    emitChange('settings');
-  }
-
   async function resetSettings() {
     if (state.user) {
       dropPendingSettings();
@@ -409,6 +401,19 @@
     return AVATAR_PRESETS.find((p) => p.id === avatarId) || AVATAR_PRESETS[0];
   }
 
+  /** Avatar đang dùng, ở dạng { bg, icon } để gán vào style background: ảnh đã tải lên hoặc mẫu có sẵn. */
+  function getAvatar(user) {
+    return user.avatarUrl
+      ? { bg: "url('" + user.avatarUrl + "') center / cover no-repeat", icon: '' }
+      : getAvatarPreset(user.avatar);
+  }
+
+  /** "nguyenvana@gmail.com" → "ng******@gmail.com". Luôn 6 dấu sao để không lộ độ dài. */
+  function maskEmail(email) {
+    const at = email.lastIndexOf('@');
+    return email.slice(0, Math.min(2, at - 1)) + '******' + email.slice(at);
+  }
+
   async function enterSession(res) {
     if (!res.ok) return res;
     Api.setCsrfToken(res.data.csrfToken);
@@ -428,10 +433,32 @@
     }));
   }
 
+  /* Chỗ đang xem trên trang chính trước khi vào học. Chỉ giữ trong tab này, đóng tab là hết. */
+  const HOME_PLACE_KEY = 'mathhelp_home_place';
+
+  function saveHomePlace(place) {
+    try {
+      if (place) global.sessionStorage.setItem(HOME_PLACE_KEY, JSON.stringify(place));
+      else global.sessionStorage.removeItem(HOME_PLACE_KEY);
+    } catch (err) { /* trình duyệt chặn lưu: trang chính mở từ đầu như thường */ }
+  }
+
+  function getHomePlace() {
+    try {
+      return JSON.parse(global.sessionStorage.getItem(HOME_PLACE_KEY));
+    } catch (err) {
+      return null;
+    }
+  }
+
+  let signedOutHere = false;
+
   async function logoutAccount() {
     await flushSettings();
     const res = await write('POST', '/auth/logout');
     if (!res.ok && res.code !== 'SESSION_EXPIRED') return res;
+    signedOutHere = true;
+    saveHomePlace(null); // người dùng sau mở trang chính từ đầu
     loadCounter++; // hủy mọi lần tải đang dở của tài khoản vừa thoát
     clearPersonalData();
     announceSessionChange();
@@ -446,6 +473,20 @@
     state.user = res.data.user;
     emitChange('account');
     return { ok: true, user: state.user };
+  }
+
+  async function uploadAvatar(blob) {
+    if (!canSave()) return needAccount();
+    const res = await write('PUT', '/me/avatar', blob);
+    if (!res.ok) return res;
+    state.user = res.data.user;
+    emitChange('account');
+    return { ok: true, user: state.user };
+  }
+
+  async function changePassword(currentPassword, newPassword) {
+    if (!canSave()) return needAccount();
+    return write('POST', '/me/password', { currentPassword, newPassword });
   }
 
   /* -------------------- Nhập / xuất -------------------- */
@@ -483,6 +524,17 @@
     };
   }
 
+  /* -------------------- Chỗ đang đọc dở: { lessonId, section, offset } -------------------- */
+  // Kèm mã người dùng để người khác dùng chung máy không bị đưa tới chỗ đọc của người trước.
+  function saveReadingPlace(place) {
+    if (canSave()) writeLocal(PLACE_KEY, Object.assign({ userId: state.user.id }, place));
+  }
+
+  function getReadingPlace() {
+    const place = readLocal(PLACE_KEY);
+    return place && state.user && place.userId === state.user.id ? place : null;
+  }
+
   /* -------------------- Đường dẫn quay lại sau đăng nhập -------------------- */
   const SAFE_NEXT = /^(index|app|settings)\.html(#[A-Za-z0-9/_?=&.-]*)?$/;
 
@@ -496,7 +548,12 @@
     return 'login.html' + (SAFE_NEXT.test(page) ? '?next=' + encodeURIComponent(page) : '');
   }
 
+  /** Nơi đưa người chưa đăng nhập tới khi rời khu vực học: tự đăng xuất thì về trang chính, còn lại thì đăng nhập. */
+  const exitUrl = () => (signedOutHere ? 'index.html' : loginUrl());
+
   global.MathHelpStorage = {
+    saveHomePlace,
+    getHomePlace,
     AVATAR_PRESETS,
     DEFAULT_SETTINGS,
     TOTAL_QUIZZES,
@@ -519,19 +576,24 @@
     addFeedback,
     getSettings: () => state.settings,
     updateSettings,
-    previewSettings,
     retrySettings: () => flushSettings(),
     resetSettings,
-    getAvatarPreset,
+    getAvatar,
+    maskEmail,
     getCurrentUser: () => state.user,
     registerAccount,
     loginAccount,
     logoutAccount,
     updateProfile,
+    uploadAvatar,
+    changePassword,
     exportAllData,
     importBackup,
     getLegacyDemoData,
+    saveReadingPlace,
+    getReadingPlace,
     getNextUrl,
-    loginUrl
+    loginUrl,
+    exitUrl
   };
 })(window);

@@ -6,6 +6,7 @@ module.exports = {
   DEFAULT_LAST_LESSON_ID: 9,
   LESSON_STATUSES: ['not_started', 'in_progress', 'completed'],
   AVATARS: ['coral-stack', 'cyan-prism', 'ink-matrix', 'emerald-vec', 'amber-sigma', 'violet-lambda'],
+  MAX_AVATAR_BYTES: 200 * 1024,
   VIEW_MODES: ['student', 'instructor'],
   THEMES: ['light', 'dark', 'system'],
   ACCENTS: ['coral', 'blue', 'cyan', 'violet', 'emerald'],

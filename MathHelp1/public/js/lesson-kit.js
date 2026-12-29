@@ -195,6 +195,39 @@
 
   const sample = (from, to, n, fn) => Array.from({ length: n + 1 }, (_, i) => fn(from + ((to - from) * i) / n));
 
+  /** Bước chia trục "đẹp": 1, 2 hoặc 5 nhân lũy thừa của 10. */
+  function niceStep(span, count) {
+    const raw = span / count;
+    const base = 10 ** Math.floor(Math.log10(raw));
+    return base * [1, 2, 5, 10].find((k) => k * base >= raw * 0.999);
+  }
+  const tickText = (v, step) =>
+    v.toFixed(Math.max(0, -Math.floor(Math.log10(step) + 1e-9))).replace('.', ',').replace('-', '−');
+
+  /** Đường mức f(x, y) = k: trả về các đoạn thẳng ngắn [[x, y], [x, y]] (thuật toán marching squares). */
+  function contour(f, k, [x0, x1], [y0, y1], nx, ny) {
+    const segs = [];
+    const dx = (x1 - x0) / nx;
+    const dy = (y1 - y0) / ny;
+    const v = sample(0, nx, nx, (i) => sample(0, ny, ny, (j) => f(x0 + i * dx, y0 + j * dy) - k));
+    for (let i = 0; i < nx; i++) {
+      for (let j = 0; j < ny; j++) {
+        const corners = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
+        const hits = [];
+        corners.forEach(([a, b], e) => {
+          const [c, d] = corners[(e + 1) % 4];
+          const p = v[a][b];
+          const q = v[c][d];
+          if ((p < 0) === (q < 0)) return;
+          const t = p / (p - q);
+          hits.push([x0 + (a + (c - a) * t) * dx, y0 + (b + (d - b) * t) * dy]);
+        });
+        for (let h = 0; h + 1 < hits.length; h += 2) segs.push([hits[h], hits[h + 1]]);
+      }
+    }
+    return segs;
+  }
+
   function plotSVG(o) {
     const [x0, x1] = o.x;
     const [y0, y1] = o.y;
@@ -206,6 +239,28 @@
     const P = (x, y) => [cx + (x - (x0 + x1) / 2) * sx, cy - (y - (y0 + y1) / 2) * sy];
     const clip = (p) => (p[1] < BOX.top - 40 || p[1] > BOX.bottom + 40 ? null : p);
     let out = '';
+    let frame = ''; // lưới và số trên trục, chỉ có ở đồ thị chỉnh được tham số
+    if (o.grid) {
+      const left = P(0, 0)[0] - BOX.left;
+      const from = [x0, y0].map((v, i) => (i ? (cy - (BOX.bottom + 14)) / sy + (y0 + y1) / 2 : -left / sx));
+      const to = [(BOX.right - P(0, 0)[0]) / sx, (cy - (BOX.top - 26)) / sy + (y0 + y1) / 2];
+      const stepX = Math.max(niceStep(to[0] - from[0], 11), o.xStep || 0);
+      const stepY = o.equal ? stepX : niceStep(to[1] - from[1], 6);
+      const zeroX = Math.min(Math.max(P(0, 0)[0], BOX.left), BOX.right);
+      const zeroY = Math.min(Math.max(P(0, 0)[1], BOX.top - 26), BOX.bottom + 14);
+      for (let i = Math.ceil(from[0] / stepX); i * stepX <= to[0] + 1e-9; i++) {
+        const x = P(i * stepX, 0)[0];
+        frame += line([x, BOX.top - 26], [x, BOX.bottom + 14], 'grid');
+        if (i && o.xTicks !== false) frame += label(x, zeroY + 15, tickText(i * stepX, stepX), 'tick mid');
+      }
+      for (let i = Math.ceil(from[1] / stepY); i * stepY <= to[1] + 1e-9; i++) {
+        const y = P(0, i * stepY)[1];
+        frame += line([BOX.left, y], [BOX.right, y], 'grid');
+        if (i && o.yTicks !== false) frame += label(zeroX - 6, y + 4, tickText(i * stepY, stepY), 'tick end');
+      }
+      frame += arrow([BOX.left, zeroY], [BOX.right + 8, zeroY], 'axis') + arrow([zeroX, BOX.bottom + 14], [zeroX, BOX.top - 34], 'axis');
+      frame += label(BOX.right + 12, zeroY + 5, o.xName || 'x', 'muted') + label(zeroX + 9, BOX.top - 30, o.yName === undefined ? 'y' : o.yName, 'muted');
+    }
 
     (o.areas || []).forEach((a) => {
       const top = sample(a.from, a.to, 80, (x) => P(x, a.f(x)));
@@ -216,11 +271,11 @@
       out += '<path class="fig-area ' + (a.c || 'a') + '" d="' + pathOf(sample(a.from, a.to, 90, (t) => P(...a.p(t)))) + 'Z"/>';
     });
     (o.bars || []).forEach(([x, h, c, w]) => {
-      const a = P(x - (w || 0.4), h);
-      const b = P(x + (w || 0.4), 0);
+      const a = P(x - (w || 0.4), Math.max(h, 0));
+      const b = P(x + (w || 0.4), Math.min(h, 0));
       out += '<rect class="fig-bar ' + (c || 'a') + '" x="' + px(a[0]) + '" y="' + px(a[1]) + '" width="' + px(b[0] - a[0]) + '" height="' + px(b[1] - a[1]) + '"/>';
     });
-    if (o.axes !== false) {
+    if (o.axes !== false && !o.grid) {
       const ax = Math.min(Math.max(0, x0), x1);
       const ay = Math.min(Math.max(0, y0), y1);
       out += arrow(P(x0, ay), P(x1, ay), 'axis') + arrow(P(ax, y0), P(ax, y1), 'axis');
@@ -241,6 +296,10 @@
         }
       }
     }
+    (o.levels || []).forEach((l) => {
+      const d = contour(l.f, l.k, [x0, x1], [y0, y1], 150, 70).map(([a, b]) => pathOf([P(...a), P(...b)])).join('');
+      out += '<path class="fig-line ' + (l.c || 'a') + '" d="' + d + '"/>';
+    });
     (o.curves || []).forEach((c) => {
       const pts = sample(c.from === undefined ? x0 : c.from, c.to === undefined ? x1 : c.to, 260, (x) => clip(P(x, c.f(x))));
       out += '<path class="fig-line ' + (c.c || 'a') + (c.dash ? ' dash' : '') + '" d="' + pathOf(pts) + '"/>';
@@ -250,13 +309,16 @@
     });
     (o.segs || []).forEach(([a, b, c, dash]) => { out += line(P(...a), P(...b), (c || 'ink') + (dash ? ' dash' : '')); });
     (o.arrows || []).forEach(([a, b, c]) => { out += arrow(P(...a), P(...b), c || 'c'); });
-    (o.points || []).forEach(([x, y, text, open]) => {
+    (o.points || []).forEach(([x, y, text, open, below]) => {
       const p = P(x, y);
-      out += '<circle class="fig-dot' + (open ? ' open' : '') + '" cx="' + px(p[0]) + '" cy="' + px(p[1]) + '" r="4.5"/>';
-      if (text) out += label(p[0] + 9, p[1] - 9, text);
+      out += '<circle class="fig-dot' + (open ? ' open' : '') + '" cx="' + px(p[0]) + '" cy="' + px(p[1]) + '" r="' + (o.dot || 4.5) + '"/>';
+      if (text) out += label(p[0] + 9, p[1] + (below ? 34 : -9), text);
     });
     (o.texts || []).forEach(([x, y, text, cls]) => { const p = P(x, y); out += label(p[0], p[1], text, cls); });
-    return out;
+    if (!o.grid) return out;
+    // Đồ thị chỉnh được có thể vượt khung nhìn: cắt phần thừa để không đè lên chữ xung quanh.
+    return '<clipPath id="fig-clip"><rect x="' + BOX.left + '" y="' + (BOX.top - 28) + '" width="' + (BOX.right - BOX.left) + '" height="' +
+      (BOX.bottom - BOX.top + 44) + '"/></clipPath>' + frame + '<g clip-path="url(#fig-clip)">' + out + '</g>';
   }
 
   function surfaceSVG(o, yaw) {
@@ -267,7 +329,7 @@
     const grid = sample(u0, u1, n, (u) => sample(v0, v1, n, (v) => shape(u, v)));
     const extra = (o.lines || []).map((l) => sample(l.from, l.to, 120, l.p));
     const all = grid.flat().concat(extra.flat(), (o.points || []).map((p) => p.slice(0, 3)));
-    const range = [0, 1, 2].map((k) => {
+    const range = o.box || [0, 1, 2].map((k) => {
       const vs = all.map((p) => p[k]);
       return [Math.min(...vs), Math.max(...vs)];
     });
@@ -275,7 +337,11 @@
     const spanXY = Math.max(range[0][1] - range[0][0], range[1][1] - range[1][0]) || 1;
     const spanZ = range[2][1] - range[2][0] || 1;
     const zScale = o.equal ? 1 : (0.75 * spanXY) / spanZ;
-    const scale = (o.zoom || 1) * 205 / spanXY;
+    // Có box (đồ thị chỉnh được): khung cố định, vừa hình ở mọi góc xoay, nên đổi tham số thấy rõ mặt to lên hay nhỏ đi.
+    const diagonal = Math.hypot(range[0][1] - range[0][0], range[1][1] - range[1][0]);
+    const scale = o.box
+      ? (o.zoom || 1) * Math.min(560 / diagonal, 285 / (spanZ * zScale * 0.86 + diagonal * 0.46))
+      : (o.zoom || 1) * 205 / spanXY;
     const cos = Math.cos(yaw);
     const sin = Math.sin(yaw);
     const T = ([x, y, z]) => {
@@ -291,13 +357,30 @@
       for (let j = 0; j < n; j++) {
         const corners = [grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]];
         const q = corners.map(T);
-        cells.push({ q, depth: (q[0][2] + q[2][2]) / 2, t: ((corners[0][2] + corners[2][2]) / 2 - range[2][0]) / spanZ });
+        cells.push({ q, depth: (q[0][2] + q[2][2]) / 2, t: Math.min(1, Math.max(0, ((corners[0][2] + corners[2][2]) / 2 - range[2][0]) / spanZ)) });
       }
     }
     cells.sort((a, b) => b.depth - a.depth);
-    let out = cells.map((c) =>
+    let frame = '';
+    if (o.box) {
+      const [[a, b], [c, d], [e, g]] = range;
+      [[[a, c, e], [b, c, e]], [[b, c, e], [b, d, e]], [[b, d, e], [a, d, e]], [[a, d, e], [a, c, e]], [[a, c, e], [a, c, g]]]
+        .forEach(([p, q]) => { frame += line(T(p), T(q), 'axis'); });
+      const at = (p, text, dx, dy) => { const q = T(p); frame += label(q[0] + dx, q[1] + dy, text, 'tick mid'); };
+      const num = (v) => tickText(v, Number.isInteger(v) ? 1 : 0.1);
+      at([(a + b) / 2, c, e], 'x', 0, 18);
+      at([a, (c + d) / 2, e], 'y', -10, 12);
+      at([a, c, e], num(e), -16, 4);
+      at([a, c, g], 'z = ' + num(g), -4, -8);
+      at([b, c, e], num(b), 4, 16);
+      at([a, d, e], num(d), -12, 0);
+    }
+    let out = frame + cells.map((c) =>
       '<path class="fig-cell" style="fill-opacity:' + (0.14 + 0.62 * c.t).toFixed(2) + '" d="' + pathOf(c.q) + 'Z"/>').join('');
     (o.lines || []).forEach((l, k) => { out += '<path class="fig-line bold ' + (l.c || 'b') + '" d="' + pathOf(extra[k].map(T)) + '"/>'; });
+    (o.segs || []).forEach((s) => {
+      out += '<path class="fig-line bold ' + (s.c || 'b') + '" d="' + s.list.map(([a, b]) => pathOf([T(a), T(b)])).join('') + '"/>';
+    });
     (o.arrows || []).forEach(([a, b, c, text]) => {
       const tip = T(b);
       out += arrow(T(a), tip, 'bold ' + (c || 'c')) + (text ? label(tip[0] + 7, tip[1] - 5, text) : '');
@@ -314,12 +397,13 @@
     return '<svg class="lesson-figure" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + MR.escapeHTML(figure.caption) + '">' + body + '</svg>';
   }
 
-  /** Đặt hình vào phần tử host. Mặt cong thì kéo ngang để xoay. */
+  /** Đặt hình vào phần tử host. Mặt cong thì kéo ngang để xoay. Trả về hàm vẽ hình mới, giữ nguyên góc xoay. */
   function mountFigure(host, figure) {
     let yaw = 0.6;
     const draw = () => { host.innerHTML = figureSVG(figure, yaw); };
+    const update = (next) => { figure = next; draw(); };
     draw();
-    if (!figure.surface) return;
+    if (!figure.surface) return update;
     let lastX = null;
     host.style.cursor = 'grab';
     host.style.touchAction = 'pan-y';
@@ -333,8 +417,9 @@
     const stop = () => { lastX = null; };
     host.addEventListener('pointerup', stop);
     host.addEventListener('pointercancel', stop);
+    return update;
   }
 
-  global.MathHelpLessonKit = { inline, html, define, rotateOptions, figureSVG, mountFigure };
+  global.MathHelpLessonKit = { inline, html, define, rotateOptions, contour, figureSVG, mountFigure };
   if (typeof module !== 'undefined' && module.exports) module.exports = global.MathHelpLessonKit;
 })(typeof window !== 'undefined' ? window : { MathRender: require('./math-render.js') });

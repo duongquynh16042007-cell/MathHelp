@@ -66,7 +66,6 @@ async function submitAttempt(pool, userId, quizId, input) {
     result: null,
     progress: null
   };
-  if (!userId) return response; // khách: chấm để luyện tập, không ghi DB
 
   const inserted = await pool.query(
     `INSERT INTO quiz_attempts (user_id, quiz_id, submission_id, answer_option_id, answer_value, is_correct)

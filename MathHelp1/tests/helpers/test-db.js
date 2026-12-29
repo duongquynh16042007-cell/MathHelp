@@ -24,10 +24,10 @@ async function resetDatabase(pool) {
   await seed(pool, silent);
 }
 
-const RELAXED_LIMITS = { loginPerAccount: 1000, loginPerIp: 1000, registerPerIp: 1000, feedbackPerIp: 1000 };
+const RELAXED_LIMITS = { loginPerAccount: 1000, loginPerIp: 1000, passwordPerUser: 1000, registerPerIp: 1000, feedbackPerIp: 1000 };
 
 /** variable: TEST_DATABASE_URL (API) hoặc E2E_DATABASE_URL (trình duyệt). */
-async function createTestContext({ variable = 'TEST_DATABASE_URL', limits = {}, port } = {}) {
+async function createTestContext({ variable = 'TEST_DATABASE_URL', limits = {}, port, google = null } = {}) {
   loadEnv();
   const url = assertSafeTestUrl(process.env[variable], process.env.DATABASE_URL);
   const config = readConfig({
@@ -36,6 +36,7 @@ async function createTestContext({ variable = 'TEST_DATABASE_URL', limits = {}, 
     SESSION_SECRET: 'chi-dung-cho-test-chi-dung-cho-test-0123456789',
     ...(port ? { PORT: String(port) } : {})
   });
+  config.google = google; // không bao giờ gọi Google thật khi chạy test
   config.limits = { ...RELAXED_LIMITS, ...limits };
   const pool = createPool(url);
   await resetDatabase(pool);

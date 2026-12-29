@@ -2,6 +2,7 @@
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
 const request = require('supertest');
+const { codeVersion } = require('../../server/version');
 const { createTestContext } = require('../helpers/test-db');
 const { createApp } = require('../../server/app');
 const { migrate, seed } = require('../../scripts/lib-db');
@@ -39,7 +40,7 @@ test('đăng ký tạo phiên, trả hồ sơ đã lọc, mật khẩu được 
   assert.equal((await c.session()).username, 'minh.anh');
 });
 
-test('trình tạo tài khoản lưu đủ avatar, mục tiêu, bài ưu tiên, theme, accent', async () => {
+test('đăng ký kèm tùy chọn lưu đủ avatar, mục tiêu, bài ưu tiên, theme, accent', async () => {
   const c = new Client(ctx.app);
   const res = await c.register({
     viewMode: 'instructor', avatar: 'violet-lambda', goal: 'Đạt điểm A', focusChapters: [9, 13],
@@ -148,8 +149,51 @@ test('cập nhật hồ sơ chỉ nhận trường cho phép', async () => {
   }
 });
 
+test('đổi mật khẩu: cần đúng mật khẩu cũ, giữ phiên hiện tại, đăng xuất thiết bị khác', async () => {
+  const c = new Client(ctx.app);
+  const { sent } = await c.register();
+  const other = new Client(ctx.app);
+  await other.login(sent.email, sent.password);
+  const stranger = new Client(ctx.app);
+  await stranger.register();
+  const change = (currentPassword, newPassword) => c.send('post', '/me/password', { currentPassword, newPassword });
+  assert.ok((await change('saimatkhau', 'matkhaumoi').expect(400)).body.error.fields.currentPassword);
+  assert.ok((await change(sent.password, '12345').expect(400)).body.error.fields.newPassword);
+  assert.ok((await change(sent.password, sent.password).expect(400)).body.error.fields.newPassword);
+  await other.get('/me').expect(200); // chưa đổi được thì không ai bị đăng xuất
+  await change(sent.password, 'matkhaumoi').expect(200);
+  await c.get('/me').expect(200);
+  await other.get('/me').expect(401);
+  await stranger.get('/me').expect(200);
+  assert.equal((await new Client(ctx.app).login(sent.email, sent.password)).status, 401);
+  assert.equal((await new Client(ctx.app).login(sent.email, 'matkhaumoi')).status, 200);
+  const guest = new Client(ctx.app);
+  await guest.session();
+  await guest.send('post', '/me/password', { currentPassword: 'a', newPassword: 'matkhaumoi' }).expect(401);
+});
+
+test('ảnh đại diện: chỉ nhận JPEG nhỏ, mỗi người chỉ thấy ảnh của mình, chọn mẫu thì xóa ảnh', async () => {
+  const [a, b] = [new Client(ctx.app), new Client(ctx.app)];
+  await a.register();
+  await b.register();
+  const jpeg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(100, 7)]);
+  const put = (body, type = 'image/jpeg') => a.send('put', '/me/avatar').set('Content-Type', type).send(body);
+  await a.get('/me/avatar').expect(404);
+  await put(Buffer.from('<svg onload=alert(1)>')).expect(400);
+  await put(jpeg, 'image/svg+xml').expect(400);
+  await put(Buffer.concat([jpeg, Buffer.alloc(200 * 1024)])).expect(413);
+  const { user } = (await put(jpeg).expect(200)).body;
+  assert.match(user.avatarUrl, /^api\/v1\/me\/avatar\?v=\d+$/);
+  const res = await a.get('/me/avatar').expect(200).expect('Content-Type', 'image/jpeg').expect('X-Content-Type-Options', 'nosniff');
+  assert.deepEqual(res.body, jpeg);
+  await b.get('/me/avatar').expect(404);
+  assert.ok((await a.send('patch', '/me', { fullName: 'Tên Mới' })).body.user.avatarUrl);
+  assert.equal((await a.send('patch', '/me', { avatar: 'ink-matrix' })).body.user.avatarUrl, null);
+  await a.get('/me/avatar').expect(404);
+});
+
 test('health, 404 API và JSON hỏng trả lỗi nhất quán', async () => {
-  assert.deepEqual((await request(ctx.app).get('/api/v1/health')).body, { status: 'ok', database: 'ok' });
+  assert.deepEqual((await request(ctx.app).get('/api/v1/health')).body, { status: 'ok', database: 'ok', version: codeVersion() });
   assert.equal((await request(ctx.app).get('/api/v1/khong-co')).body.error.code, 'NOT_FOUND');
   const c = new Client(ctx.app);
   await c.session();
@@ -198,7 +242,7 @@ test('chạy sau proxy HTTPS thì cookie phiên có cờ Secure, HTTP thì khôn
 });
 
 test('giới hạn tần suất đăng nhập sai và góp ý', async () => {
-  const strict = await createTestContext({ limits: { loginPerAccount: 3, feedbackPerIp: 2 } });
+  const strict = await createTestContext({ limits: { loginPerAccount: 3, passwordPerUser: 2, feedbackPerIp: 2 } });
   try {
     const c = new Client(strict.app);
     await c.session();
@@ -209,6 +253,10 @@ test('giới hạn tần suất đăng nhập sai và góp ý', async () => {
     const sent = [];
     for (let i = 0; i < 3; i++) sent.push((await c.send('post', '/feedback', note)).status);
     assert.deepEqual(sent, [201, 201, 429]);
+    await c.register();
+    const guesses = [];
+    for (let i = 0; i < 3; i++) guesses.push((await c.send('post', '/me/password', { currentPassword: 'sai' + i, newPassword: 'matkhaumoi' })).status);
+    assert.deepEqual(guesses, [400, 400, 429]);
   } finally {
     await strict.close();
   }

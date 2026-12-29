@@ -23,6 +23,10 @@ function createLimiters(limits) {
           ipKeyGenerator(req.ip) + '|' + String(req.body?.identifier ?? '').trim().toLowerCase().slice(0, 254)
       })
     ],
+    password: make(15 * MINUTE, limits.passwordPerUser, 'Bạn đã nhập sai mật khẩu cũ quá nhiều lần. Vui lòng đợi khoảng 15 phút.', {
+      skipSuccessfulRequests: true,
+      keyGenerator: (req) => req.user.id // chạy sau requireUser
+    }),
     register: make(60 * MINUTE, limits.registerPerIp, 'Có quá nhiều lượt đăng ký từ mạng này. Vui lòng thử lại sau.'),
     feedback: make(10 * MINUTE, limits.feedbackPerIp, 'Bạn gửi góp ý hơi nhanh. Vui lòng thử lại sau ít phút.')
   };

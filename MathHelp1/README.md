@@ -2,23 +2,25 @@
 
 ## 👉 [Bấm vào đây để mở trang web](https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/Tiqi/MathHelp1/index.html)
 
-Không cần cài đặt hay đăng nhập. Trang mở sau vài giây.
+Xem trang chính không cần cài đặt hay đăng nhập. Trang mở sau vài giây.
 Link trên không mở được thì dùng [link dự phòng](https://raw.githack.com/duongquynh16042007-cell/MathHelp/Tiqi/MathHelp1/index.html); nếu hiện trang "One more step", bấm **Open the page** để vào.
 
 ## Trong web có gì
 
 | Môn | Số bài |
 |---|---|
-| Đại số tuyến tính | 13 |
-| Xác suất thống kê | 14 |
 | Giải tích một biến | 13 |
 | Giải tích nhiều biến | 14 |
+| Đại số tuyến tính | 13 |
+| Xác suất thống kê | 14 |
 
 - Mỗi bài mở đầu bằng khung **Hiểu nhanh**, rồi tới lý thuyết ngắn, ví dụ giải từng bước, lỗi thường gặp và câu tự kiểm tra.
 - 107 câu luyện tập có gợi ý, lọc theo môn và theo bài.
 - Mô hình 3D xoay được và ba công cụ tính: phép chiếu, SVD, ma trận đối xứng.
+- 41 đồ thị chỉnh được tham số bằng thanh kéo hoặc ô nhập số, cho hai môn Giải tích và Xác suất thống kê.
 
-> Link trên là **bản xem trước ở chế độ khách**: đọc bài, xem câu luyện tập và dùng công cụ được, nhưng **không có đăng ký, đăng nhập, chấm bài, lưu tiến độ và gửi góp ý**, vì các phần đó cần máy chủ và cơ sở dữ liệu.
+> Link trên là **bản xem trước, chỉ có trang chính**. Muốn đọc bài, dùng công cụ và làm bài tập thì phải đăng nhập.
+> **Không đăng ký hay đăng nhập được ở đây**, vì link tĩnh chỉ gửi được HTML/CSS/JS, còn các phần đó cần Node.js và PostgreSQL.
 > Muốn dùng đầy đủ, hãy chạy trên máy theo mục 1.
 
 ## Công nghệ
@@ -35,6 +37,7 @@ Link trên không mở được thì dùng [link dự phòng](https://raw.githac
 
 Lần đầu cần mạng để tải thư viện. Sau đó trình duyệt tự mở <http://127.0.0.1:8780/>.
 Giữ cửa sổ đen mở khi đang dùng; nhấn `Ctrl+C` để tắt. Lần sau bấm đúp lại tệp đó, dữ liệu vẫn còn.
+**Sau khi cập nhật mã nguồn**, phải tắt cửa sổ đen đang mở rồi bấm đúp lại tệp đó thì bản mới mới chạy.
 
 Tệp này chạy `npm run quickstart`: tạo `.env`, bật PostgreSQL trong thư mục `.pgdata`, tạo bảng, nạp 54 bài và 107 câu, mở web.
 
@@ -82,7 +85,29 @@ Mở <http://127.0.0.1:8780/>. Kiểm tra máy chủ: <http://127.0.0.1:8780/api
 **Dừng:** `Ctrl+C` ở cửa sổ web. Cách A: `Ctrl+C` ở cửa sổ DB. Cách B: `docker compose stop`.
 Đừng dùng `docker compose down -v` trừ khi muốn xóa hết dữ liệu.
 
-## 3. Chạy kiểm thử
+## 3. Bật đăng nhập bằng Google
+
+Nút "Tiếp tục với Google" chỉ chạy sau khi có hai khóa miễn phí do chính bạn tạo:
+
+1. Chạy `MO-MATHHELP.bat` một lần để có tệp `.env`, rồi tắt.
+2. Mở <https://console.cloud.google.com/auth/clients>, tạo dự án và điền thông tin ứng dụng nếu được hỏi (chọn đối tượng **External**).
+3. Bấm **Create client**, chọn loại **Web application**.
+4. Ở **Authorized redirect URIs**, thêm đúng dòng này: `http://127.0.0.1:8780/api/v1/auth/google/callback`
+5. Bấm **Create**, chép ngay **Client ID** và **Client secret** (secret chỉ hiện một lần) vào `.env`:
+
+   ```
+   GOOGLE_CLIENT_ID=...apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=...
+   ```
+
+6. Mở lại `MO-MATHHELP.bat`.
+
+Khi ứng dụng trên Google còn ở trạng thái **Testing**, có thể chỉ email trong danh sách **Test users** (mục Audience) đăng nhập được; bấm **Publish app** để mở cho mọi người.
+Lỗi `redirect_uri_mismatch`: địa chỉ ở bước 4 chưa khớp từng ký tự, hoặc Google chưa cập nhật xong (có thể mất từ vài phút đến vài giờ).
+Email đã đăng ký bằng mật khẩu thì vẫn đăng nhập bằng mật khẩu; hệ thống không tự gộp để tránh bị chiếm tài khoản.
+Client secret là mật khẩu: không gửi cho ai và không commit `.env`.
+
+## 4. Chạy kiểm thử
 
 PostgreSQL phải đang chạy. Test chỉ dùng DB có tên kết thúc bằng `_test` và **xóa sạch** các DB đó, không đụng DB thật.
 
@@ -94,7 +119,7 @@ npm run test:e2e                  # test trên trình duyệt thật
 
 Sau khi sửa tệp trong `public/`, chạy `npm run build:preview` để cập nhật `index.html` của bản xem trước. Lệnh `npm test` sẽ báo nếu bạn quên.
 
-## 4. Lỗi thường gặp
+## 5. Lỗi thường gặp
 
 | Hiện tượng | Cách xử lý |
 |---|---|
@@ -106,7 +131,7 @@ Sau khi sửa tệp trong `public/`, chạy `npm run build:preview` để cập 
 | PostgreSQL cục bộ không tạo được | Chuyển dự án sang đường dẫn không dấu; không chạy bằng quyền Administrator |
 | Trang báo "Không kết nối được máy chủ" | Bạn đang mở tệp tĩnh, hoặc `npm start` đã tắt |
 
-## 5. Cấu trúc thư mục
+## 6. Cấu trúc thư mục
 
 ```
 public/        Phần DUY NHẤT trình duyệt tải được: 6 trang HTML, css, js, ảnh
@@ -128,14 +153,14 @@ tests/         unit, api, e2e
 docs/          tài liệu để học và bảo vệ
 ```
 
-## 6. Tài liệu
+## 7. Tài liệu
 
 - [docs/giai-thich.md](docs/giai-thich.md): giải thích từng giai đoạn, sơ đồ ERD, đường đi của cú nhấp "Kiểm tra đáp án"
 - [docs/api.md](docs/api.md): toàn bộ API kèm ví dụ
 - [docs/integration.md](docs/integration.md): bảng nối giao diện với API và ca kiểm thử
 - [docs/kich-ban-demo.md](docs/kich-ban-demo.md): kịch bản trình bày 5 phút
 
-## 7. Đưa lên mạng với HTTPS (khi cần)
+## 8. Đưa lên mạng với HTTPS (khi cần)
 
 Chưa triển khai sẵn. Các bước chung cho mọi nhà cung cấp:
 
@@ -150,6 +175,8 @@ Chưa triển khai sẵn. Các bước chung cho mọi nhà cung cấp:
    | `DATABASE_URL` | chuỗi kết nối được cấp |
    | `DATABASE_SSL` | `true` nếu DB ở máy khác và hỗ trợ SSL với chứng chỉ hợp lệ |
    | `SESSION_SECRET` | khóa ngẫu nhiên mới, không dùng lại khóa ở máy cá nhân |
+   | `PUBLIC_URL` | `https://ten-mien-cua-ban`; thêm `https://ten-mien-cua-ban/api/v1/auth/google/callback` vào Google |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | hai khóa ở mục 3 |
    | `TRUST_PROXY` | số lớp proxy, thường là `1`. Sai giá trị thì cookie không có cờ Secure và giới hạn tần suất tính nhầm IP |
 
 3. Cài và cập nhật DB **trước** khi chạy bản mới: `npm ci --omit=dev --omit=optional`, `npm run db:migrate`, `npm run db:seed`, rồi `npm start`.
@@ -163,9 +190,10 @@ Chưa triển khai sẵn. Các bước chung cho mọi nhà cung cấp:
 
 5. Đăng nhập thử và kiểm tra cookie `mathhelp.sid` có cờ `Secure`. Bật sao lưu DB định kỳ (`pg_dump`).
 
-## 8. Giới hạn hiện tại
+## 9. Giới hạn hiện tại
 
-- Chưa có đổi mật khẩu, quên mật khẩu, xác minh email hay xóa tài khoản.
+- Chưa có quên mật khẩu, xác minh email hay xóa tài khoản.
+- Khách bị chặn ở trang học, còn câu hỏi, chấm bài và tiến độ do máy chủ chặn. Riêng nội dung bài học nằm trong tệp tĩnh `public/js/data-lessons*.js`, người rành kỹ thuật vẫn mở trực tiếp được.
 - Chế độ Giảng viên chỉ đổi cách hiển thị, không có quyền quản trị.
 - Bộ đếm giới hạn tần suất nằm trong RAM: mất khi khởi động lại và chỉ đúng khi chạy một tiến trình.
 - Trong ngân hàng câu hỏi gốc, cả 9 câu trắc nghiệm đều có đáp án đúng là phương án đầu tiên. Dữ liệu được giữ nguyên theo yêu cầu; nút "Trộn câu hỏi & phương án" đổi thứ tự hiển thị.

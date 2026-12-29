@@ -9,25 +9,8 @@
     id, num: String(number).padStart(2, '0'), label: 'Chương ' + number, title: 'Chương ' + number + '. ' + title, ids
   });
 
+  // Thứ tự ở đây là lộ trình học: sidebar, tổng quan, luyện tập và nút bài trước/bài tiếp đều đi theo.
   const SUBJECTS = [
-    {
-      id: 'dstt', name: 'Đại số tuyến tính',
-      chapters: [
-        chapter('ch1', 1, 'Ma trận & Định thức', [1, 2, 3]),
-        chapter('ch2', 2, 'Không gian véc tơ', [4, 5, 6]),
-        chapter('ch3', 3, 'Trị riêng & Phép chiếu', [7, 8, 9]),
-        chapter('ch4', 4, 'Đối xứng, SVD & A⁺', [10, 11, 12, 13])
-      ]
-    },
-    {
-      id: 'xstk', name: 'Xác suất thống kê',
-      chapters: [
-        chapter('xs1', 1, 'Xác suất', [14, 15]),
-        chapter('xs2', 2, 'Biến ngẫu nhiên', range(16, 20)),
-        chapter('xs3', 3, 'Mẫu & Ước lượng', [21, 22, 23]),
-        chapter('xs4', 4, 'Kiểm định & Hồi quy', range(24, 27))
-      ]
-    },
     {
       id: 'gt1', name: 'Giải tích một biến',
       chapters: [
@@ -45,9 +28,31 @@
         chapter('g2c', 3, 'Tích phân bội', range(47, 50)),
         chapter('g2d', 4, 'Giải tích véc tơ', range(51, 54))
       ]
+    },
+    {
+      id: 'dstt', name: 'Đại số tuyến tính',
+      chapters: [
+        chapter('ch1', 1, 'Ma trận & Định thức', [1, 2, 3]),
+        chapter('ch2', 2, 'Không gian véc tơ', [4, 5, 6]),
+        chapter('ch3', 3, 'Trị riêng & Phép chiếu', [7, 8, 9]),
+        chapter('ch4', 4, 'Đối xứng, SVD & A⁺', [10, 11, 12, 13])
+      ]
+    },
+    {
+      id: 'xstk', name: 'Xác suất thống kê',
+      chapters: [
+        chapter('xs1', 1, 'Xác suất', [14, 15]),
+        chapter('xs2', 2, 'Biến ngẫu nhiên', range(16, 20)),
+        chapter('xs3', 3, 'Mẫu & Ước lượng', [21, 22, 23]),
+        chapter('xs4', 4, 'Kiểm định & Hồi quy', range(24, 27))
+      ]
     }
   ];
   SUBJECTS.forEach((subject) => { subject.ids = subject.chapters.flatMap((ch) => ch.ids); });
+
+  // Các tệp data-lessons*.js nạp theo số bài (id); xếp lại theo lộ trình. id giữ nguyên nên tiến độ đã lưu không đổi.
+  const path = SUBJECTS.flatMap((subject) => subject.ids);
+  (global.MATHHELP_LESSONS || []).sort((a, b) => path.indexOf(a.id) - path.indexOf(b.id));
 
   const subjectOf = (lessonId) => SUBJECTS.find((s) => s.ids.includes(Number(lessonId))) || SUBJECTS[0];
   const chapterOf = (lessonId) => {

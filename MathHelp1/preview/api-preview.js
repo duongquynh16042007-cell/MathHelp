@@ -2,12 +2,7 @@
    Người xem luôn là khách. Việc nào cần máy chủ thì trả lỗi PREVIEW, không giả vờ thành công. */
 (function (global) {
   'use strict';
-  const data = global.MATHHELP_PREVIEW_QUIZZES || { quizzes: [], hints: {} };
-
-  async function request(method, path) {
-    if (method === 'GET' && path === '/quizzes') return { ok: true, data: { quizzes: data.quizzes } };
-    const hint = method === 'GET' && /^\/quizzes\/([^/]+)\/hint$/.exec(path);
-    if (hint) return { ok: true, data: { hint: data.hints[decodeURIComponent(hint[1])] } };
+  async function request() {
     return {
       ok: false, status: 0, code: 'PREVIEW', fields: {},
       error: 'Bản xem trước không có máy chủ nên không làm được việc này. Hãy dùng bản đầy đủ.'
@@ -35,19 +30,24 @@
 
   // Ghi rõ ngay tại biểu mẫu và khóa nút gửi.
   const NOTES = {
-    'login-form': 'Bản xem trước chưa đăng nhập được vì không có máy chủ. Bạn có thể vào với tư cách khách ở bên dưới.',
-    'register-form': 'Bản xem trước chưa đăng ký được vì không có máy chủ. Đừng nhập mật khẩu thật ở đây.',
-    'wizard-form': 'Bạn có thể xem thử 3 bước, nhưng bản xem trước không tạo tài khoản. Đừng nhập mật khẩu thật ở đây.',
+    'login-form': 'Bản xem trước không có máy chủ nên chưa đăng nhập được.',
+    'register-form': 'Bản xem trước không có máy chủ nên chưa đăng ký được. Đừng nhập mật khẩu thật ở đây.',
     'feedback-form': 'Bản xem trước chưa gửi được góp ý vì không có máy chủ.'
   };
+  const HOW_TO = ' Hãy mở tệp MO-MATHHELP.bat trong thư mục MathHelp1 để chạy bản đầy đủ, rồi vào http://127.0.0.1:8780/';
   document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-google-login]').forEach((link) => {
+      link.removeAttribute('href');
+      link.setAttribute('aria-disabled', 'true');
+      link.style.cssText += ';opacity:0.5;cursor:not-allowed';
+    });
     Object.keys(NOTES).forEach((id) => {
       const form = document.getElementById(id);
       if (!form) return;
       const note = document.createElement('div');
       note.className = 'callout callout-info';
       note.style.margin = '0 0 1rem';
-      note.textContent = NOTES[id];
+      note.textContent = NOTES[id] + (id === 'feedback-form' ? '' : HOW_TO);
       form.prepend(note);
       const submit = form.querySelector('button[type="submit"]');
       submit.disabled = true;

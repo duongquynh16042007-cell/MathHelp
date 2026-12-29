@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MathHelp — Auth Controller (login.html, register.html, create-account.html)
-   Registration, Sign-In, 3-Step Onboarding Wizard & 3D Preview.
+   MathHelp — Auth Controller (login.html, register.html)
+   Registration, Sign-In & 3D Visual.
    Mật khẩu chỉ được gửi tới máy chủ; trình duyệt không lưu lại.
    ========================================================================== */
 (function () {
@@ -75,12 +75,11 @@
   if (authCanvas && M3D) {
     const sceneMap = {
       login: 'crystal3d',
-      register: 'svd3d',
-      create: 'quadratic3d'
+      register: 'svd3d'
     };
     M3D.mount(authCanvas, {
       scene: sceneMap[pageType] || 'crystal3d',
-      preset: pageType === 'create' ? 'spd' : 'default',
+      preset: 'default',
       autoRotate: true,
       interactive: true
     });
@@ -126,6 +125,30 @@
     });
   }
 
+  /* -------------------- Đăng nhập nhanh bằng Google (cả hai trang) -------------------- */
+  const GOOGLE_ERRORS = {
+    google_off: 'Đăng nhập bằng Google chưa được bật trên máy chủ này. Hãy dùng email và mật khẩu.',
+    google_cancelled: 'Bạn đã hủy đăng nhập bằng Google.',
+    google_expired: 'Lượt đăng nhập Google đã hết hạn. Hãy bấm lại nút Google.',
+    google_email_taken: 'Email này đã đăng ký bằng mật khẩu. Hãy đăng nhập bằng email và mật khẩu.',
+    google_failed: 'Chưa đăng nhập được bằng Google. Hãy thử lại sau ít phút.'
+  };
+  // Chuyển qua lại giữa Đăng nhập và Đăng ký vẫn nhớ trang cần quay lại.
+  const nextParam = new URLSearchParams(window.location.search).get('next');
+  if (nextParam) {
+    document.querySelectorAll('.auth-card a[href="login.html"], .auth-card a[href="register.html"]').forEach((link) => {
+      link.search = new URLSearchParams({ next: nextParam });
+    });
+  }
+
+  document.querySelector('[data-google-login]').addEventListener('click', (e) => {
+    const remember = document.getElementById('login-remember');
+    e.currentTarget.search = new URLSearchParams({
+      next: Store.getNextUrl(),
+      remember: !remember || remember.checked ? '1' : '0'
+    });
+  });
+
   /* -------------------- 4. LOGIN PAGE -------------------- */
   if (pageType === 'login') {
     const signedBox = document.getElementById('already-signed-in-box');
@@ -134,12 +157,12 @@
       const curUser = Store.getCurrentUser();
       signedBox.hidden = !curUser;
       if (!curUser) return;
-      const av = Store.getAvatarPreset(curUser.avatar);
+      const av = Store.getAvatar(curUser);
       signedBox.innerHTML =
         '<div class="callout callout-ok" style="margin:0; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">' +
         '<div style="display:flex; align-items:center; gap:0.6rem;">' +
         '<span class="mini-avatar" style="background:' + av.bg + ';">' + av.icon + '</span>' +
-        '<div><strong>Đang đăng nhập: ' + esc(curUser.fullName) + '</strong><div style="font-size:0.8rem; color:var(--text-muted);">' + esc(curUser.email) + '</div></div>' +
+        '<div><strong>Đang đăng nhập: ' + esc(curUser.fullName) + '</strong><div style="font-size:0.8rem; color:var(--text-muted);">' + esc(Store.maskEmail(curUser.email)) + '</div></div>' +
         '</div>' +
         '<div style="display:flex; gap:0.4rem;">' +
         '<a class="btn btn-primary btn-sm" href="app.html#/overview">Vào học</a>' +
@@ -158,6 +181,10 @@
 
     const form = document.getElementById('login-form');
     const fb = document.getElementById('login-feedback');
+    const params = new URLSearchParams(window.location.search);
+    const googleError = GOOGLE_ERRORS[params.get('error')];
+    if (googleError) fb.innerHTML = callout('err', esc(googleError));
+    else if (params.has('next')) fb.innerHTML = callout('info', 'Bạn cần đăng nhập để vào học.');
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const idEl = document.getElementById('login-id');
@@ -183,19 +210,6 @@
       fb.innerHTML = callout('ok', 'Đăng nhập thành công! Chào mừng <strong>' + esc(res.user.fullName) + '</strong>, đang chuyển vào không gian học...');
       FX.burst();
       setTimeout(() => { window.location.href = Store.getNextUrl(); }, 650);
-    });
-
-    // Vào học với tư cách khách: không tạo tài khoản, không lưu tiến độ.
-    document.querySelectorAll('[data-guest-entry]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        await Store.ready;
-        if (Store.canSave()) {
-          FX.toast('Bạn đang đăng nhập. Hãy đăng xuất trước nếu muốn học ở chế độ Khách.', 'info');
-          return;
-        }
-        await Store.setViewMode(btn.dataset.guestEntry);
-        window.location.href = 'app.html#/overview';
-      });
     });
   }
 
@@ -247,176 +261,7 @@
       btn.disabled = true;
       fb.innerHTML = callout('ok', 'Đăng ký thành công! Tên đăng nhập của bạn là <strong>' + esc(res.user.username) + '</strong>. Đang chuyển đến không gian học...');
       FX.burst();
-      setTimeout(() => { window.location.href = 'app.html#/overview'; }, 1400);
+      setTimeout(() => { window.location.href = Store.getNextUrl(); }, 1400);
     });
-  }
-
-  /* -------------------- 6. 3-STEP CREATE ACCOUNT WIZARD -------------------- */
-  if (pageType === 'create') {
-    bindPasswordMeter('wiz-pw', 'wiz-pw-fill', 'wiz-pw-text');
-
-    let currentStep = 1;
-    let selectedAvatar = Store.AVATAR_PRESETS[0].id;
-    let selectedTheme = Store.getSettings().theme || 'light';
-    let selectedAccent = Store.getSettings().accent || 'coral';
-
-    const nameEl = document.getElementById('wiz-name');
-    const emailEl = document.getElementById('wiz-email');
-    const pwEl = document.getElementById('wiz-pw');
-    const roleEl = document.getElementById('wiz-role');
-    const goalEl = document.getElementById('wiz-goal');
-    const fbEl = document.getElementById('wizard-feedback');
-    const btnPrev = document.getElementById('btn-wiz-prev');
-    const btnNext = document.getElementById('btn-wiz-next');
-    const btnFinish = document.getElementById('btn-wiz-finish');
-
-    // Render avatar picker buttons
-    const avatarGrid = document.getElementById('wiz-avatar-grid');
-    if (avatarGrid) {
-      avatarGrid.innerHTML = Store.AVATAR_PRESETS.map(
-        (av, idx) =>
-          '<button type="button" class="avatar-pick-btn' + (idx === 0 ? ' active' : '') + '" ' +
-          'data-pick-avatar="' + av.id + '" title="' + esc(av.label) + '" style="background:' + av.bg + ';">' +
-          av.icon + '</button>'
-      ).join('');
-
-      avatarGrid.querySelectorAll('[data-pick-avatar]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          selectedAvatar = btn.dataset.pickAvatar;
-          avatarGrid.querySelectorAll('[data-pick-avatar]').forEach((b) => b.classList.toggle('active', b === btn));
-          updateCardPreview();
-        });
-      });
-    }
-
-    function updateCardPreview() {
-      const av = Store.getAvatarPreset(selectedAvatar);
-      const avEl = document.getElementById('card-preview-avatar');
-      if (avEl) {
-        avEl.style.background = av.bg;
-        avEl.textContent = av.icon;
-      }
-      const nEl = document.getElementById('card-preview-name');
-      const eEl = document.getElementById('card-preview-email');
-      const gEl = document.getElementById('card-preview-goal');
-      const rEl = document.getElementById('card-preview-role');
-      if (nEl) nEl.textContent = nameEl.value.trim() || 'Tên học viên của bạn';
-      if (eEl) eEl.textContent = emailEl.value.trim() || 'email@example.edu.vn';
-      if (gEl) gEl.textContent = 'Mục tiêu: ' + (goalEl.value.trim() || 'Ôn tập chuyên sâu Bài 9, 10, 11, 13');
-      if (rEl) rEl.textContent = roleEl.value === 'instructor' ? 'Giảng viên (Xem trước)' : 'Sinh viên tự học';
-    }
-
-    [nameEl, emailEl, goalEl, roleEl].forEach((el) => {
-      el?.addEventListener('input', updateCardPreview);
-      el?.addEventListener('change', updateCardPreview);
-    });
-
-    // Live theme & accent preview inside Step 3
-    document.querySelectorAll('[data-wiz-theme]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.wizTheme === selectedTheme);
-      btn.addEventListener('click', () => {
-        selectedTheme = btn.dataset.wizTheme;
-        document.querySelectorAll('[data-wiz-theme]').forEach((b) => b.classList.toggle('active', b === btn));
-        Store.previewSettings({ theme: selectedTheme });
-      });
-    });
-
-    document.querySelectorAll('[data-wiz-accent]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.wizAccent === selectedAccent);
-      btn.addEventListener('click', () => {
-        selectedAccent = btn.dataset.wizAccent;
-        document.querySelectorAll('[data-wiz-accent]').forEach((b) => b.classList.toggle('active', b === btn));
-        Store.previewSettings({ accent: selectedAccent });
-      });
-    });
-
-    function showStep(step) {
-      currentStep = step;
-      fbEl.innerHTML = '';
-      document.querySelectorAll('[data-wizard-step]').forEach((pane) => {
-        pane.hidden = Number(pane.dataset.wizardStep) !== step;
-      });
-      document.querySelectorAll('[data-step-ind]').forEach((ind) => {
-        const n = Number(ind.dataset.stepInd);
-        ind.classList.toggle('active', n === step);
-        ind.classList.toggle('done', n < step);
-      });
-      btnPrev.hidden = step === 1;
-      btnNext.hidden = step === 3;
-      btnFinish.hidden = step !== 3;
-      updateCardPreview();
-    }
-
-    /** Kiểm tra sơ bộ bước 1 để báo lỗi sớm; máy chủ vẫn kiểm tra lại toàn bộ. */
-    function validateStepOne() {
-      const form = document.getElementById('wizard-form');
-      clearErrors(form);
-      if (nameEl.value.trim().length < 2) {
-        showFieldError(nameEl, 'Vui lòng nhập họ và tên tối thiểu 2 ký tự.');
-      }
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailEl.value.trim())) {
-        showFieldError(emailEl, 'Vui lòng nhập địa chỉ email hợp lệ.');
-      }
-      if (pwEl.value.length < 6) {
-        showFieldError(pwEl, 'Mật khẩu cần tối thiểu 6 ký tự.');
-      }
-      const first = form.querySelector('.is-invalid');
-      if (first) first.focus();
-      return !first;
-    }
-
-    btnNext?.addEventListener('click', () => {
-      fbEl.innerHTML = '';
-      if (currentStep === 1 && !validateStepOne()) return;
-      showStep(Math.min(3, currentStep + 1));
-    });
-
-    btnPrev?.addEventListener('click', () => {
-      showStep(Math.max(1, currentStep - 1));
-    });
-
-    const wizardForm = document.getElementById('wizard-form');
-    wizardForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      // Nhấn Enter ở bước 1 hoặc 2 nghĩa là "Tiếp tục", chưa phải hoàn tất.
-      if (currentStep < 3) {
-        btnNext.click();
-        return;
-      }
-      clearErrors(wizardForm);
-      const checkedChapters = Array.from(document.querySelectorAll('input[name="wiz-ch"]:checked')).map((i) => Number(i.value));
-      const res = await withBusyButton(btnFinish, 'Đang tạo tài khoản...', () => Store.registerAccount({
-        fullName: nameEl.value,
-        email: emailEl.value,
-        password: pwEl.value,
-        viewMode: roleEl.value,
-        avatar: selectedAvatar,
-        goal: goalEl.value,
-        focusChapters: checkedChapters.length ? checkedChapters : [9, 10, 11, 13],
-        preferredTheme: selectedTheme,
-        preferredAccent: selectedAccent
-      }));
-
-      if (!res.ok) {
-        const fields = res.fields || {};
-        // Mở đúng bước chứa trường lỗi trước khi hiển thị lỗi tại trường đó.
-        if (fields.fullName || fields.email || fields.password) showStep(1);
-        else if (fields.goal) showStep(2);
-        const first = showFieldErrors(fields, { fullName: nameEl, email: emailEl, password: pwEl, goal: goalEl });
-        if (first) first.focus();
-        else fbEl.innerHTML = callout('err', esc(res.error));
-        return;
-      }
-
-      btnFinish.disabled = true;
-      fbEl.innerHTML = callout('ok', 'Tạo tài khoản hoàn tất! Tên đăng nhập của bạn là <strong>' + esc(res.user.username) + '</strong>. Đang mở không gian học...');
-      FX.burst();
-      setTimeout(() => { window.location.href = 'app.html#/overview'; }, 1400);
-    });
-
-    showStep(1);
-
-    // Tải phiên xong có thể đổi cài đặt trên màn hình: áp lại lựa chọn đang xem trước.
-    Store.ready.then(() => Store.previewSettings({ theme: selectedTheme, accent: selectedAccent }));
   }
 })();

@@ -30,10 +30,12 @@ Mọi lỗi có cùng dạng:
 
 | Đường dẫn | Cần đăng nhập | Ghi chú |
 |---|---|---|
-| `GET /health` | Không | 200 `{"status":"ok","database":"ok"}`, hoặc 503 khi mất DB |
+| `GET /health` | Không | 200 `{"status":"ok","database":"ok","version":"..."}` (`version` đổi khi mã máy chủ đổi), hoặc 503 khi mất DB |
 | `GET /auth/session` | Không | Trả `user` (hoặc `null`) và `csrfToken` |
 | `POST /auth/register` | Không | 201. Lỗi: 400, 409, 429 |
 | `POST /auth/login` | Không | 200. Lỗi: 400, 401, 429 |
+| `GET /auth/google` | Không | Chuyển sang trang chọn tài khoản Google. Nhận `next`, `remember=1` |
+| `GET /auth/google/callback` | Không | Google gọi về: tạo phiên rồi chuyển tới `next`; lỗi thì về `login.html?error=google_...` |
 | `POST /auth/logout` | Không bắt buộc | 200 `{"ok":true}`, hủy phiên trong DB |
 
 `POST /auth/register`. Bắt buộc: `fullName`, `email`, `password`. Các trường còn lại tùy chọn:
@@ -66,6 +68,9 @@ Mọi lỗi có cùng dạng:
 |---|---|---|
 | `GET /me` | | `{"user":{...}}` |
 | `PATCH /me` | Một hoặc nhiều: `fullName`, `viewMode`, `avatar`, `goal`, `focusChapters` | `{"user":{...}}` |
+| `POST /me/password` | `currentPassword`, `newPassword` | `{"ok":true}`; các phiên khác bị đăng xuất. Lỗi: 400 `WRONG_PASSWORD`, 409 `NO_PASSWORD` (tài khoản Google), 429 |
+| `PUT /me/avatar` | Ảnh JPEG, tối đa 200 KB | `{"user":{...}}` có `avatarUrl` |
+| `GET /me/avatar` | | Ảnh của chính mình, hoặc 404 |
 | `GET /me/settings` | | `{"settings":{...}}` |
 | `PATCH /me/settings` | Một phần cài đặt | `{"settings":{...}}` |
 | `DELETE /me/settings` | | Cài đặt mặc định |
@@ -107,9 +112,9 @@ Cả ba trả cùng một dạng:
 
 | Đường dẫn | Cần đăng nhập | Kết quả |
 |---|---|---|
-| `GET /quizzes` | Không | 107 câu, không có đáp án, sai số, gợi ý, lời giải |
-| `GET /quizzes/:id/hint` | Không | `{"hint":"..."}` |
-| `POST /quizzes/:id/attempts` | Không | Khách được chấm nhưng `saved: false` |
+| `GET /quizzes` | Có | 107 câu, không có đáp án, sai số, gợi ý, lời giải |
+| `GET /quizzes/:id/hint` | Có | `{"hint":"..."}` |
+| `POST /quizzes/:id/attempts` | Có | Chấm và lưu; khách nhận 401 |
 
 Yêu cầu nộp bài có đúng một trong hai `optionId` (trắc nghiệm) hoặc `value` (số, nhận cả `"6,0"`):
 

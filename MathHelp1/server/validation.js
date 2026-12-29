@@ -30,11 +30,13 @@ const focusChapters = z.array(z.int(), { error: 'Bài ưu tiên không hợp l�
     'Bài ưu tiên chỉ gồm 9, 10, 11, 13 và không trùng.');
 const lessonStatus = oneOf(C.LESSON_STATUSES, 'Trạng thái bài học không hợp lệ.');
 
+const newPassword = z.string({ error: 'Vui lòng nhập mật khẩu.' })
+  .min(6, 'Mật khẩu cần tối thiểu 6 ký tự.').max(128, 'Mật khẩu tối đa 128 ký tự.');
+
 const register = z.strictObject({
   fullName,
   email,
-  password: z.string({ error: 'Vui lòng nhập mật khẩu.' })
-    .min(6, 'Mật khẩu cần tối thiểu 6 ký tự.').max(128, 'Mật khẩu tối đa 128 ký tự.'),
+  password: newPassword,
   viewMode: viewMode.optional(),
   avatar: avatar.optional(),
   goal: goal.optional(),
@@ -50,6 +52,13 @@ const login = z.strictObject({
     .min(1, 'Vui lòng nhập mật khẩu.').max(128, 'Mật khẩu tối đa 128 ký tự.'),
   remember: z.boolean().default(false)
 });
+
+const passwordChange = z.strictObject({
+  currentPassword: z.string({ error: 'Vui lòng nhập mật khẩu cũ.' })
+    .min(1, 'Vui lòng nhập mật khẩu cũ.').max(128, 'Mật khẩu tối đa 128 ký tự.'),
+  newPassword
+}).refine((p) => p.currentPassword !== p.newPassword,
+  { path: ['newPassword'], message: 'Mật khẩu mới phải khác mật khẩu cũ.' });
 
 const notEmpty = (obj) => Object.keys(obj).length > 0;
 const profilePatch = z.strictObject({ fullName, viewMode, avatar, goal, focusChapters }).partial()
@@ -138,6 +147,6 @@ function parse(schema, data) {
 }
 
 module.exports = {
-  parse, register, login, profilePatch, settingsPatchRequest, lessonAction, lessonId, attempt,
+  parse, register, login, passwordChange, profilePatch, settingsPatchRequest, lessonAction, lessonId, attempt,
   feedback, backupV2, backupLegacy, importRequest
 };

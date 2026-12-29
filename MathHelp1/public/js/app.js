@@ -16,13 +16,23 @@
   const CORE_IDS = [9, 10, 11, 13];
   let activeOverview3D = null;
   let activeLesson3D = null;
-  let lessonReadMode = 'steps'; // 'steps' (Algo Lab 3-column) | 'full' (full-article)
+  let lessonReadMode = 'full'; // 'full' (đọc toàn bài, mặc định) | 'steps' (từng bước)
   let activeStepIndex = 0;
   let activeLessonRef = null;
-  const openFolders = new Set(['ch3', 'ch4', 'tools']);
 
   const { SUBJECTS, subjectOf, chapterOf } = window.MATHHELP_COURSE;
+  const openFolders = new Set(SUBJECTS.flatMap((s) => s.chapters.map((ch) => ch.id)));
+  let openSubjectId = null; // trang Tiến độ: môn đang mở trong sidebar; null = chỉ hiện tên các môn
+  let sidebarPath = null;
   const LessonKit = window.MathHelpLessonKit;
+  /** Công cụ tính riêng của từng môn. Môn không có công cụ thì phần Tiện ích hiện đồ thị của các bài trong môn. */
+  const SUBJECT_TOOLS = {
+    dstt: [
+      { route: '/tools/projection', label: 'Phép chiếu & Bình phương tối thiểu' },
+      { route: '/tools/svd', label: 'SVD & Giả nghịch đảo A⁺' },
+      { route: '/tools/symmetric', label: 'Đối xứng, Cholesky & Chuẩn' }
+    ]
+  };
   /** "XSTK Bài 3" → "Bài 3": dùng ở nơi đã ghi rõ tên môn. */
   const codeInSubject = (lesson) => lesson.code.slice(lesson.code.indexOf('Bài'));
 
@@ -33,7 +43,6 @@
   const menuBtn = document.getElementById('btn-menu-open');
   const searchInput = document.getElementById('global-search');
   const syncPill = document.getElementById('sync-status-pill');
-  const sideRoleName = document.getElementById('side-role-name');
   const sideProgressMini = document.getElementById('side-progress-mini');
 
   let overviewFilter = 'all';
@@ -100,9 +109,24 @@
   /* =====================================================================
      SIDEBAR (ALGO LAB COLLAPSIBLE FOLDER TREE) & TOPBAR CHROME
      ===================================================================== */
+  const graphLessonsOf = (subject) => subject.ids.map((id) => LESSONS.find((l) => l.id === id)).filter((l) => l && l.figure);
+
+  /** Tiện ích chỉ gồm công cụ hoặc đồ thị của môn đang học. */
+  function renderToolLinks(subject) {
+    const link = (item) => '<a href="#' + item.route + '">' + MR.escapeHTML(item.label) + '</a>';
+    const tools = SUBJECT_TOOLS[subject.id];
+    const graphs = graphLessonsOf(subject).map((l) => ({ route: '/tools/graphs/' + l.id, label: codeInSubject(l) + '. ' + l.shortTitle }));
+    document.getElementById('tools-menu').innerHTML =
+      '<div class="al-nav-pop-title">' + (tools ? 'Công cụ' : 'Đồ thị') + ' · ' + MR.escapeHTML(subject.name) + '</div>' +
+      (tools || graphs).map(link).join('');
+    document.getElementById('side-nav').innerHTML =
+      [{ route: '/practice', label: 'Luyện tập' }].concat(tools || { route: graphs[0].route, label: 'Đồ thị của môn' }).map(link).join('');
+  }
+
   function renderSidebar() {
     const treeRoot = document.getElementById('sidebar-tree-root');
     const route = parseRoute();
+    const sum = Store.getSummary(LESSONS.length, CORE_IDS, Store.TOTAL_QUIZZES);
 
     // Update top nav active tab
     const activeTab =
@@ -118,19 +142,27 @@
       a.classList.toggle('active', a.dataset.topTab === activeTab);
     });
 
+    // Môn đang học: theo bài hoặc đồ thị đang mở, theo môn của công cụ, còn lại theo bài học gần nhất.
+    const isGraph = activeTab === 'tools' && route.segments[1] === 'graphs';
+    const lessonId = activeTab === 'lesson' ? route.segments[1] : isGraph ? route.segments[2] : sum.lastLessonId;
+    const subject = activeTab === 'tools' && !isGraph ? SUBJECTS.find((s) => s.id === 'dstt') : subjectOf(lessonId);
+    renderToolLinks(subject);
+    document.querySelectorAll('#tools-menu a, #side-nav a').forEach((a) => {
+      if (a.getAttribute('href') === '#' + route.path) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+
     // Keep "Học bài" link pointing to last visited lesson
-    const sum = Store.getSummary(LESSONS.length, CORE_IDS, Store.TOTAL_QUIZZES);
     const learnTab = document.querySelector('[data-top-tab="lesson"]');
     if (learnTab) learnTab.href = '#/lesson/' + sum.lastLessonId;
 
     if (treeRoot) {
-      // Ensure active lesson's chapter folder stays open
-      if (route.segments[0] === 'lesson') {
-        const ch = chapterOf(Number(route.segments[1]));
-        if (ch) openFolders.add(ch.id);
-      } else if (route.segments[0] === 'tools' || route.segments[0] === 'practice') {
-        openFolders.add('tools');
-      }
+      // Đang học, luyện tập hay dùng tiện ích thì chỉ hiện môn đang học; trang Tiến độ hiện đủ các môn để chọn.
+      const current = activeTab === 'overview' ? null : subject;
+      // Vừa chuyển sang một bài: mở chương chứa bài đó. Vẽ lại tại chỗ thì giữ nguyên lựa chọn của người học.
+      const pathChanged = route.path !== sidebarPath;
+      sidebarPath = route.path;
+      if (activeTab === 'lesson' && pathChanged) openFolders.add(chapterOf(lessonId).id);
 
       const doneCount = (arr) => arr.filter((l) => Store.getLessonStatus(l.id) === 'completed').length;
 
@@ -174,54 +206,47 @@
       };
 
       const lessonsOf = (ids) => ids.map((id) => LESSONS.find((l) => l.id === id)).filter(Boolean);
-      const chaptersHTML = SUBJECTS.map((subject) => {
+      const subjectBodyHTML = (subject) => subject.chapters.map((ch) => {
+        const items = lessonsOf(ch.ids);
+        return makeFolder(ch.id, ch.title, doneCount(items) + '/' + items.length, makeLessonRows(items));
+      }).join('');
+      const subjectStat = (subject) => {
         const all = lessonsOf(subject.ids);
+        return '<span class="tree-folder-stat">' + doneCount(all) + '/' + all.length + '</span>';
+      };
+      const allSubjectsHTML = () => SUBJECTS.map((subject) => {
+        const isOpen = subject.id === openSubjectId;
         return (
-          '<div class="tree-subject"><span>' + MR.escapeHTML(subject.name) + '</span>' +
-          '<span class="tree-folder-stat">' + doneCount(all) + '/' + all.length + '</span></div>' +
-          subject.chapters.map((ch) => {
-            const items = lessonsOf(ch.ids);
-            return makeFolder(ch.id, ch.title, doneCount(items) + '/' + items.length, makeLessonRows(items));
-          }).join('')
+          '<button type="button" class="tree-subject tree-subject-btn" data-subject-id="' + subject.id + '"' +
+          ' aria-expanded="' + isOpen + '" aria-controls="tree-subject-' + subject.id + '">' +
+          '<span class="tree-folder-left"><span class="tree-chev" aria-hidden="true">▸</span>' +
+          '<span class="tree-folder-label">' + MR.escapeHTML(subject.name) + '</span></span>' +
+          subjectStat(subject) + '</button>' +
+          '<div id="tree-subject-' + subject.id + '" class="tree-subject-body"' + (isOpen ? '' : ' hidden') + '>' +
+          subjectBodyHTML(subject) +
+          '</div>'
         );
       }).join('');
 
-      const toolsHTML = [
-        { route: '/tools/projection', label: 'Phép chiếu & Bình phương TT' },
-        { route: '/tools/svd', label: 'SVD & Giả nghịch đảo A⁺' },
-        { route: '/tools/symmetric', label: 'Đối xứng, Cholesky & Chuẩn' },
-        { route: '/practice', label: 'Luyện tập (' + Store.TOTAL_QUIZZES + ' câu hỏi)' }
-      ]
-        .map((t) => {
-          const isActive = route.path === t.route;
-          return (
-            '<li><a class="tree-item' + (isActive ? ' active' : '') + '" href="#' + t.route + '">' +
-            '<span class="tree-item-main"><span class="tree-item-text">' + MR.escapeHTML(t.label) + '</span></span>' +
-            '</a></li>'
-          );
-        })
-        .join('');
+      treeRoot.innerHTML = current
+        ? '<div class="tree-subject tree-subject-current" data-subject-id="' + current.id + '">' +
+          '<span>' + MR.escapeHTML(current.name) + '</span>' + subjectStat(current) + '</div>' +
+          '<div class="tree-subject-body">' + subjectBodyHTML(current) + '</div>'
+        : allSubjectsHTML();
+      document.getElementById('side-lesson-count').textContent = (current ? current.ids.length : LESSONS.length) + ' bài';
 
-      const accountHTML = [
-        { href: 'settings.html', label: '⚙ Cài đặt trang web' },
-        { href: 'login.html', label: 'Đăng nhập' },
-        { href: 'register.html', label: 'Đăng ký nhanh' },
-        { href: 'create-account.html', label: 'Tạo tài khoản hồ sơ' },
-        { href: 'index.html', label: '← Trang giới thiệu' }
-      ]
-        .map(
-          (item) =>
-            '<li><a class="tree-item" href="' + item.href + '">' +
-            '<span class="tree-item-main"><span class="tree-item-text">' + MR.escapeHTML(item.label) + '</span></span>' +
-            '</a></li>'
-        )
-        .join('');
-
-      treeRoot.innerHTML =
-        chaptersHTML +
-        '<div class="tree-subject"><span>Tiện ích</span></div>' +
-        makeFolder('tools', 'Phòng thí nghiệm & Bài tập', '4', toolsHTML) +
-        makeFolder('account', 'Tài khoản & Cài đặt', '5', accountHTML);
+      const subjectBtns = treeRoot.querySelectorAll('.tree-subject-btn');
+      subjectBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          openSubjectId = openSubjectId === btn.dataset.subjectId ? null : btn.dataset.subjectId;
+          subjectBtns.forEach((other) => {
+            const isOpen = other.dataset.subjectId === openSubjectId;
+            other.setAttribute('aria-expanded', String(isOpen));
+            document.getElementById(other.getAttribute('aria-controls')).hidden = !isOpen;
+          });
+          btn.scrollIntoView({ block: 'nearest' }); // môn phía trên vừa đóng có thể đẩy nút ra ngoài khung
+        });
+      });
 
       treeRoot.querySelectorAll('.tree-folder-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -235,7 +260,6 @@
       });
     }
 
-    if (sideRoleName) sideRoleName.textContent = sum.roleLabel;
     if (sideProgressMini) sideProgressMini.textContent = sum.completed + ' / ' + sum.totalLessons;
     const progressBar = document.getElementById('side-progress-bar');
     if (progressBar) progressBar.style.width = sum.pct + '%';
@@ -393,7 +417,7 @@
       '<div class="callout callout-info" style="margin-bottom:1.2rem;">' +
       '<div class="callout-title">Minh bạch lưu trữ tiến độ</div>' +
       (!sum.canSave
-        ? 'Bạn đang ở <strong>Chế độ Khách</strong> nên tiến độ không được ghi lại. <a href="login.html">Đăng nhập</a> hoặc <a href="create-account.html">tạo tài khoản</a> để lưu và học tiếp trên thiết bị khác.'
+        ? 'Bạn đang ở <strong>Chế độ Khách</strong> nên tiến độ không được ghi lại. <a href="login.html">Đăng nhập</a> hoặc <a href="register.html">đăng ký</a> để lưu và học tiếp trên thiết bị khác.'
         : 'Tiến độ bài học và kết quả làm bài được lưu trong tài khoản của bạn trên máy chủ MathHelp, đăng nhập ở thiết bị khác vẫn thấy. ' +
            '<button type="button" id="btn-reset-progress" class="btn btn-danger-outline btn-sm" style="margin-left:0.5rem;">Đặt lại tiến độ</button>') +
       '</div>' +
@@ -645,7 +669,8 @@
     });
   }
 
-  function renderLessonDetail(lessonId, initialStep) {
+  /** startSection: id của mục muốn mở ở chế độ từng bước (dùng khi quay lại chỗ đang đọc dở). */
+  function renderLessonDetail(lessonId, initialStep, startSection) {
     const lesson = LESSONS.find((l) => l.id === Number(lessonId));
     if (!lesson) {
       appContent.innerHTML =
@@ -741,6 +766,7 @@
       : '';
 
     const steps = buildLessonSteps(lesson, examplesHTML, cautionsHTML, quickCheckInnerHTML);
+    if (startSection) initialStep = Math.max(0, steps.findIndex((st) => st.id === startSection));
     if (activeLessonRef !== lesson.id) {
       activeLessonRef = lesson.id;
       activeStepIndex = typeof initialStep === 'number' ? Math.max(0, Math.min(steps.length - 1, initialStep)) : 0;
@@ -811,8 +837,8 @@
       '<h1>' + MR.escapeHTML(lesson.title) + '</h1>' +
       '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">' +
       '<div class="al-mode-switch" role="tablist" aria-label="Chế độ xem bài học">' +
-      '<button type="button" class="al-mode-btn' + (lessonReadMode === 'steps' ? ' active' : '') + '" data-read-mode="steps">Từng bước (Algo Lab)</button>' +
       '<button type="button" class="al-mode-btn' + (lessonReadMode === 'full' ? ' active' : '') + '" data-read-mode="full">Đọc toàn bài</button>' +
+      '<button type="button" class="al-mode-btn' + (lessonReadMode === 'steps' ? ' active' : '') + '" data-read-mode="steps">Từng bước (Algo Lab)</button>' +
       '</div>' +
       '<span class="pill ' + stInfo.cls + '" id="lesson-status-badge">' + stInfo.text + '</span>' +
       '</div>' +
@@ -953,8 +979,12 @@
     // Bind Mode Toggle (Steps vs Full)
     appContent.querySelectorAll('[data-read-mode]').forEach((btn) => {
       btn.addEventListener('click', () => {
+        if (btn.dataset.readMode === lessonReadMode) return;
+        saveReadingPlace();
         lessonReadMode = btn.dataset.readMode;
-        renderLessonDetail(lesson.id, activeStepIndex);
+        const place = Store.getReadingPlace(); // đổi cách đọc nhưng vẫn ở đúng mục
+        renderLessonDetail(lesson.id, 0, place && place.section);
+        if (lessonReadMode === 'full') restoreReadingPlace(place);
       });
     });
 
@@ -1007,6 +1037,7 @@
     // Render Active Step in Right Rail & Horizontal Stepper (Algo Lab 4-way sync)
     function syncActiveStep(direction) {
       const st = steps[activeStepIndex];
+      if (direction) Store.saveReadingPlace({ lessonId: lesson.id, section: st.id, offset: 0 });
       const nextSt = activeStepIndex < steps.length - 1 ? steps[activeStepIndex + 1] : null;
       const stepCard = document.getElementById('al-step-card');
       const stepTrack = document.getElementById('al-step-track');
@@ -1128,6 +1159,33 @@
   /* =====================================================================
      COMMON TOOL HEADER
      ===================================================================== */
+  /** Trang đồ thị (#/tools/graphs/<mã bài>): đồ thị của từng bài trong môn, chỉnh được tham số. */
+  function renderGraph(lessonId) {
+    const lesson = LESSONS.find((l) => l.id === lessonId && l.figure);
+    if (!lesson) {
+      appContent.innerHTML =
+        '<div class="empty-state"><h2>Không tìm thấy đồ thị</h2><p>Bài này không có đồ thị riêng.</p><a class="btn btn-primary" href="#/overview">Về Tổng quan</a></div>';
+      return;
+    }
+    const subject = subjectOf(lesson.id);
+    breadcrumbEl.innerHTML = 'MathHelp / Đồ thị / <strong>' + MR.escapeHTML(lesson.code) + '</strong>';
+    appContent.innerHTML =
+      '<div class="tool-tabs" role="navigation" aria-label="Đồ thị của môn ' + MR.escapeHTML(subject.name) + '">' +
+      graphLessonsOf(subject).map((l) =>
+        '<a class="tool-tab-link' + (l === lesson ? ' active' : '') + '" href="#/tools/graphs/' + l.id + '" title="' + MR.escapeHTML(l.shortTitle) + '">' +
+        MR.escapeHTML(codeInSubject(l)) + '</a>').join('') +
+      '</div>' +
+      '<div class="card graph-card">' +
+      '<div class="graph-head">' +
+      '<div><span class="pill pill-primary">' + MR.escapeHTML(lesson.code + ' · ' + subject.name) + '</span>' +
+      '<h1>' + MR.escapeHTML(lesson.title) + '</h1></div>' +
+      '<a class="btn btn-secondary btn-sm" href="#/lesson/' + lesson.id + '">Mở ' + MR.escapeHTML(codeInSubject(lesson)) + ' →</a>' +
+      '</div>' +
+      '<div id="graph-lab"></div>' +
+      '</div>';
+    window.MathHelpGraphLab.mount(document.getElementById('graph-lab'), lesson.id);
+  }
+
   function toolTabsHTML(activeTool) {
     return (
       '<div class="tool-tabs" role="navigation" aria-label="Chuyển đổi công cụ tương tác">' +
@@ -2708,7 +2766,12 @@
 
   window.addEventListener('mathhelp:statechange', (e) => {
     const kind = e.detail.kind;
-    if (!started || kind === 'settings' || kind === 'feedback') return;
+    if (locked || !Store.canSave()) {
+      if (!locked) lockWorkspace(); // vừa mất phiên: giấu bài học và dữ liệu cá nhân ngay
+      if (kind === 'session') admit();
+      return;
+    }
+    if (kind === 'settings' || kind === 'feedback') return;
     if (kind === 'session' || kind === 'session-lost' || kind === 'role' || kind === 'account') {
       // Đổi người hoặc đổi chế độ: vẽ lại, trừ trang luyện tập/công cụ (giữ dữ liệu đang nhập).
       const page = parseRoute().segments[0];
@@ -2722,9 +2785,7 @@
     syncPracticeUI();
   });
 
-  function routeApp() {
-    closeMobileSidebar();
-    closeSearchModal();
+  function destroyModels() {
     if (activeOverview3D) {
       activeOverview3D.destroy();
       activeOverview3D = null;
@@ -2733,14 +2794,71 @@
       activeLesson3D.destroy();
       activeLesson3D = null;
     }
+  }
+
+  /* -------------------- Nhớ chỗ đang đọc dở trong bài -------------------- */
+  const READING_LINE = 90; // mép dưới thanh trên cùng: mục nào vừa đi qua mốc này là mục đang đọc
+  let shownLessonId = null;
+  /** Khoảng cách từ đầu trang. Không dùng getBoundingClientRect vì hiệu ứng lúc mở bài đang đẩy nội dung lệch vài px. */
+  const pageTop = (el) => (el ? el.offsetTop + pageTop(el.offsetParent) : 0);
+  let placeTimer = 0;
+
+  function saveReadingPlace() {
+    clearTimeout(placeTimer);
+    placeTimer = 0;
+    // Chế độ từng bước tự ghi mỗi khi chuyển bước.
+    if (locked || shownLessonId === null || lessonReadMode !== 'full') return;
+    const passed = [...appContent.querySelectorAll('.al-full-article > .lesson-section')]
+      .filter((el) => pageTop(el) - window.scrollY <= READING_LINE).pop();
+    Store.saveReadingPlace({
+      lessonId: shownLessonId,
+      section: passed ? passed.id : null, // null = còn ở đầu bài
+      offset: passed ? Math.round(pageTop(passed) - window.scrollY) : 0
+    });
+  }
+
+  /** Trả về true nếu đã đưa người học về chỗ đọc dở. Lưu theo mục chứ không theo số pixel, để đổi cỡ chữ vẫn đúng mục. */
+  function restoreReadingPlace(place) {
+    const target = place && place.section && document.getElementById(place.section);
+    if (!target) return false;
+    const apply = () => window.scrollTo({ top: pageTop(target) - place.offset, behavior: 'instant' });
+    apply();
+    const y = window.scrollY;
+    // Phông chữ tải xong có thể làm chữ dài ra; chỉ chỉnh lại nếu người học chưa cuộn đi.
+    document.fonts.ready.then(() => { if (target.isConnected && Math.abs(window.scrollY - y) < 2) apply(); });
+    return true;
+  }
+
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; // trang tự lo vị trí cuộn
+  window.addEventListener('scroll', () => {
+    if (!placeTimer) placeTimer = setTimeout(saveReadingPlace, 300);
+  }, { passive: true });
+  window.addEventListener('pagehide', saveReadingPlace);
+
+  function routeApp() {
+    if (locked) return;
+    saveReadingPlace(); // bài cũ vẫn còn trên màn hình
+    shownLessonId = null;
+    let resumed = false;
+    closeMobileSidebar();
+    closeToolsMenu();
+    closeSearchModal();
+    destroyModels();
     const { segments, params } = parseRoute();
 
     if (segments[0] === 'lesson' && segments[1]) {
-      renderLessonDetail(Number(segments[1]));
-      openLessonOnServer(Number(segments[1]));
+      const id = Number(segments[1]);
+      const saved = Store.getReadingPlace();
+      const place = saved && saved.lessonId === id ? saved : null; // chỉ nhớ bài học gần nhất
+      renderLessonDetail(id, undefined, place && place.section);
+      openLessonOnServer(id);
+      if (LESSONS.some((l) => l.id === id)) shownLessonId = id;
+      if (lessonReadMode === 'full') resumed = restoreReadingPlace(place);
+      if (!place) saveReadingPlace();
     } else if (segments[0] === 'tools') {
       const tool = segments[1] || 'projection';
-      if (tool === 'svd') renderSvdTool(params.get('preset'));
+      if (tool === 'graphs') renderGraph(Number(segments[2]));
+      else if (tool === 'svd') renderSvdTool(params.get('preset'));
       else if (tool === 'symmetric') renderSymmetricTool(params.get('preset'));
       else renderProjectionTool(params.get('preset'));
     } else if (segments[0] === 'practice') {
@@ -2750,7 +2868,7 @@
     }
 
     renderSidebar();
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!resumed) window.scrollTo({ top: 0, behavior: 'instant' });
   }
 
   // Mobile sidebar toggles
@@ -2767,13 +2885,14 @@
   window.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
+      if (locked) return;
       if (searchModal && !searchModal.hidden) closeSearchModal();
       else openSearchModal();
       return;
     }
     if (e.key === 'Escape') {
       closeMobileSidebar();
-      closeRoleModal();
+      closeToolsMenu();
       closeSearchModal();
       return;
     }
@@ -2795,33 +2914,54 @@
     renderSearchHits(currentSearchQuery);
   });
 
-  // Role modal
-  const roleModal = document.getElementById('app-role-modal');
-  function closeRoleModal() { roleModal.hidden = true; }
-  document.getElementById('btn-app-role-modal').addEventListener('click', () => {
-    roleModal.hidden = false;
+  // Menu Tiện ích trên thanh trên cùng
+  const toolsBtn = document.getElementById('btn-tools-menu');
+  const toolsMenu = document.getElementById('tools-menu');
+  function closeToolsMenu() {
+    toolsMenu.hidden = true;
+    toolsBtn.setAttribute('aria-expanded', 'false');
+  }
+  toolsBtn.addEventListener('click', () => {
+    toolsMenu.hidden = !toolsMenu.hidden;
+    toolsBtn.setAttribute('aria-expanded', String(!toolsMenu.hidden));
   });
-  document.getElementById('btn-app-role-close').addEventListener('click', closeRoleModal);
-  document.getElementById('btn-app-role-close-2').addEventListener('click', closeRoleModal);
-  roleModal.addEventListener('click', (e) => {
-    if (e.target === roleModal) closeRoleModal();
-  });
-
-  document.querySelectorAll('[data-app-role]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      if (await FX.switchMode(btn.dataset.appRole)) {
-        closeRoleModal();
-        FX.toast('Đã chuyển sang ' + Store.getRoleLabel(btn.dataset.appRole), 'info');
-      }
-    });
+  toolsMenu.addEventListener('click', closeToolsMenu);
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.al-nav-menu')) closeToolsMenu();
   });
 
-  // Chờ biết phiên là của ai rồi mới vẽ lần đầu, để không nháy từ "khách" sang tên người học.
-  let started = false;
-  appContent.innerHTML = '<div class="empty-state" role="status"><strong>Đang tải không gian học...</strong></div>';
-  Store.ready.then(() => {
-    started = true;
-    window.addEventListener('hashchange', routeApp);
-    routeApp();
-  });
+  /* -------------------- Chỉ người đã đăng nhập mới vào được không gian học -------------------- */
+  let locked = true;
+
+  function lockWorkspace() {
+    locked = true;
+    shownLessonId = null;
+    destroyModels();
+    closeToolsMenu();
+    closeSearchModal();
+    document.body.classList.add('is-locked');
+    appContent.innerHTML = '<div class="empty-state" role="status"><strong>Đang kiểm tra đăng nhập...</strong></div>';
+    renderSidebar();
+  }
+
+  function admit() {
+    if (Store.canSave()) {
+      if (!locked) return;
+      locked = false;
+      document.body.classList.remove('is-locked');
+      routeApp();
+    } else if (Store.getState().status === 'offline') {
+      appContent.innerHTML =
+        '<div class="empty-state" role="alert"><strong>Không kết nối được máy chủ MathHelp</strong>' +
+        '<p>Cần máy chủ để kiểm tra đăng nhập trước khi vào học.</p>' +
+        '<button type="button" id="btn-retry-session" class="btn btn-primary btn-sm">Thử lại</button></div>';
+      document.getElementById('btn-retry-session').addEventListener('click', () => Store.reload());
+    } else if (Store.getState().status === 'ready') {
+      window.location.replace(Store.exitUrl());
+    }
+  }
+
+  lockWorkspace();
+  window.addEventListener('hashchange', routeApp);
+  Store.ready.then(admit);
 })();

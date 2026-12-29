@@ -60,30 +60,20 @@
     });
     if (loading) return;
     const user = Store.getCurrentUser();
-    const avatar = user ? Store.getAvatarPreset(user.avatar) : null;
+    const avatar = user ? Store.getAvatar(user) : null;
 
     document.querySelectorAll('[data-nav-auth-slot]').forEach((slot) => {
       if (user) {
         const initials = user.fullName.split(/\s+/).slice(-1)[0].slice(0, 2).toUpperCase();
         slot.innerHTML =
-          '<a class="user-nav-pill" href="settings.html#account" title="Quản lý tài khoản &amp; cài đặt">' +
+          '<a class="user-nav-pill" href="settings.html" title="Cài đặt &amp; tài khoản">' +
           '<span class="mini-avatar" style="background:' + avatar.bg + ';">' + avatar.icon + '</span>' +
           '<span class="user-nav-name">' + escapeSimple(user.fullName) + '</span>' +
           '</a>';
       } else {
         slot.innerHTML =
           '<a class="btn btn-secondary btn-sm nav-auth-btn" href="login.html">Đăng nhập</a>' +
-          '<a class="btn btn-primary btn-sm nav-auth-btn" href="create-account.html">Tạo tài khoản</a>';
-      }
-    });
-
-    document.querySelectorAll('[data-sidebar-user-avatar]').forEach((el) => {
-      if (user && avatar) {
-        el.style.background = avatar.bg;
-        el.textContent = avatar.icon;
-      } else {
-        el.style.background = 'linear-gradient(135deg, #e2705a, #c9523c)';
-        el.textContent = '◈';
+          '<a class="btn btn-primary btn-sm nav-auth-btn" href="register.html">Đăng ký</a>';
       }
     });
   }
@@ -374,14 +364,14 @@
   async function switchMode(mode) {
     await Store.ready;
     if (Store.canSave() && mode === 'guest') {
-      if (!global.confirm('Chế độ Khách không gắn với tài khoản. Đăng xuất để tiếp tục?')) return false;
+      if (!global.confirm('Khách chỉ xem được trang chính. Đăng xuất để tiếp tục?')) return false;
       const out = await Store.logoutAccount();
       if (!out.ok) {
         toastSaveError(out);
         return false;
       }
-    } else if (!Store.canSave() && mode === 'student') {
-      global.location.href = 'login.html'; // lưu tiến độ cần có tài khoản
+    } else if (!Store.canSave() && mode !== 'guest') {
+      global.location.href = 'login.html'; // vào học cần có tài khoản
       return false;
     }
     const res = await Store.setViewMode(mode);
@@ -488,7 +478,7 @@
     if (e.detail.kind === 'session-lost') {
       toast('Phiên đăng nhập đã hết hạn hoặc được đổi ở tab khác.', 'error', { label: 'Đăng nhập lại', onClick: goLogin });
     } else if (e.detail.kind === 'session' && Store.getState().status === 'offline') {
-      toast('Không kết nối được máy chủ. Bạn vẫn đọc được bài nhưng chưa lưu được tiến độ.', 'error',
+      toast('Không kết nối được máy chủ MathHelp.', 'error',
         { label: 'Thử lại', onClick: () => Store.reload() });
     }
   });

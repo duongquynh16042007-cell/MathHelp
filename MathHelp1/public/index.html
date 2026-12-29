@@ -50,7 +50,7 @@
         <a class="icon-circle-btn" href="settings.html" title="Cài đặt trang web" aria-label="Cài đặt trang web">⚙</a>
         <div class="nav-auth-slot" data-nav-auth-slot>
           <a class="btn btn-secondary btn-sm nav-auth-btn" href="login.html">Đăng nhập</a>
-          <a class="btn btn-primary btn-sm nav-auth-btn" href="create-account.html">Tạo tài khoản</a>
+          <a class="btn btn-primary btn-sm nav-auth-btn" href="register.html">Đăng ký</a>
         </div>
       </div>
     </div>
@@ -67,15 +67,15 @@
         <div>
           <span class="hero-badge">
             <span class="hero-badge-dot" aria-hidden="true"></span>
-            Đại số tuyến tính · Xác suất thống kê · Giải tích
+            Giải tích · Đại số tuyến tính · Xác suất thống kê
           </span>
           <h1>Hiểu bản chất <span class="hl">Toán đại cương</span> qua mô phỏng và công cụ tính thật</h1>
           <p class="hero-lead">
-            54 bài giảng của bốn môn: Đại số tuyến tính, Xác suất thống kê, Giải tích một biến và Giải tích nhiều biến. Mỗi bài mở đầu bằng phần “Hiểu nhanh” dễ đọc, có hình minh họa, ví dụ từng bước và câu luyện tập.
+            54 bài giảng của bốn môn: Giải tích một biến, Giải tích nhiều biến, Đại số tuyến tính và Xác suất thống kê. Mỗi bài mở đầu bằng phần “Hiểu nhanh” dễ đọc, có hình minh họa, ví dụ từng bước và câu luyện tập.
           </p>
 
           <div class="hero-ctas">
-            <a class="btn btn-accent" href="app.html#/lesson/9">Khám phá bài học</a>
+            <a id="btn-hero-learn" class="btn btn-accent" href="app.html#/lesson/9">Khám phá bài học</a>
             <a class="btn btn-ghost-dark" href="app.html#/tools/projection">Thử công cụ tương tác</a>
             <a class="btn btn-ghost-dark" href="#mo-hinh-3d">Mô hình 3D động ↓</a>
           </div>
@@ -257,7 +257,7 @@
             </div>
             <div>
               <h3>Thư viện 54 bài học của bốn môn</h3>
-              <p>Đại số tuyến tính (13 bài), Xác suất thống kê (14 bài), Giải tích một biến (13 bài) và Giải tích nhiều biến (14 bài). Lời giải thích ngắn gọn, bảng tóm tắt công thức, ví dụ từng bước và các lỗi thường gặp.</p>
+              <p>Giải tích một biến (13 bài), Giải tích nhiều biến (14 bài), Đại số tuyến tính (13 bài) và Xác suất thống kê (14 bài). Lời giải thích ngắn gọn, bảng tóm tắt công thức, ví dụ từng bước và các lỗi thường gặp.</p>
             </div>
           </article>
 
@@ -314,11 +314,11 @@
 
         <div class="roadmap-toolbar reveal">
           <div class="filter-pills" role="group" aria-label="Lọc danh sách bài học">
-            <button type="button" class="filter-pill active" data-filter="dstt">Đại số tuyến tính</button>
-            <button type="button" class="filter-pill" data-filter="all">Tất cả 54 bài</button>
-            <button type="button" class="filter-pill" data-filter="xstk">Xác suất thống kê</button>
-            <button type="button" class="filter-pill" data-filter="gt1">Giải tích một biến</button>
+            <button type="button" class="filter-pill active" data-filter="gt1">Giải tích một biến</button>
             <button type="button" class="filter-pill" data-filter="gt2">Giải tích nhiều biến</button>
+            <button type="button" class="filter-pill" data-filter="dstt">Đại số tuyến tính</button>
+            <button type="button" class="filter-pill" data-filter="xstk">Xác suất thống kê</button>
+            <button type="button" class="filter-pill" data-filter="all">Tất cả 54 bài</button>
           </div>
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.55rem;">
             <button type="button" id="btn-open-role-modal" class="role-chip" aria-haspopup="dialog">
@@ -407,24 +407,24 @@
       <div class="container">
         <div class="section-head reveal">
           <span class="eyebrow">Minh bạch phạm vi &amp; quyền truy cập</span>
-          <h2>Ba chế độ trải nghiệm miễn phí</h2>
-          <p>Khách xem được toàn bộ nội dung mà không cần đăng ký. Đăng nhập miễn phí để lưu tiến độ; dữ liệu học tập của bạn chỉ mình bạn xem được.</p>
+          <h2>Đăng ký miễn phí để vào học</h2>
+          <p>Khách xem được trang chính. Muốn đọc bài, dùng công cụ và làm bài tập thì cần đăng nhập; dữ liệu học tập của bạn chỉ mình bạn xem được.</p>
         </div>
 
         <div class="roles-grid">
           <article class="card role-card tilt-3d reveal delay-1">
             <span class="role-header-tag">Khách tham quan</span>
-            <h3>Xem nhanh không lưu vết</h3>
+            <h3>Xem trang chính</h3>
             <p style="font-size:0.91rem; color:var(--text-muted); margin:0;">
-              Phù hợp khi bạn chỉ muốn tra cứu nhanh một công thức, xem ví dụ hoặc thử chạy công cụ trên máy dùng chung.
+              Phù hợp khi bạn muốn tìm hiểu MathHelp có những gì trước khi tạo tài khoản.
             </p>
             <ul class="role-checklist">
-              <li><span class="chk-yes">✓</span> Đọc toàn bộ 54 bài học &amp; ví dụ</li>
-              <li><span class="chk-yes">✓</span> Dùng đầy đủ 3 công cụ tính toán</li>
-              <li><span class="chk-yes">✓</span> Làm bài tập và xem lời giải chi tiết</li>
-              <li><span class="chk-no">✕</span> Không lưu tiến độ và kết quả</li>
+              <li><span class="chk-yes">✓</span> Xem lộ trình và danh mục 54 bài</li>
+              <li><span class="chk-yes">✓</span> Xoay thử mô hình 3D trên trang chính</li>
+              <li><span class="chk-no">✕</span> Chưa đọc được bài và dùng công cụ</li>
+              <li><span class="chk-no">✕</span> Chưa làm được bài tập</li>
             </ul>
-            <button type="button" class="btn btn-secondary" data-select-role="guest">Chọn chế độ Khách</button>
+            <a class="btn btn-secondary" href="#lo-trinh">Xem danh mục bài</a>
           </article>
 
           <article class="card role-card featured tilt-3d reveal delay-2">
@@ -536,7 +536,7 @@
         <div>
           <h3>MathHelp — Website học Toán đại cương</h3>
           <p>
-            Ứng dụng giúp sinh viên học Đại số tuyến tính, Xác suất thống kê và Giải tích bằng lời giải thích dễ hiểu, hình minh họa, công cụ tính toán và câu luyện tập có lời giải.
+            Ứng dụng giúp sinh viên học Giải tích, Đại số tuyến tính và Xác suất thống kê bằng lời giải thích dễ hiểu, hình minh họa, công cụ tính toán và câu luyện tập có lời giải.
           </p>
         </div>
 
@@ -557,7 +557,6 @@
           <ul class="footer-links">
             <li><a href="login.html">Đăng nhập</a></li>
             <li><a href="register.html">Đăng ký nhanh</a></li>
-            <li><a href="create-account.html">Tạo tài khoản &amp; Hồ sơ</a></li>
             <li><a href="settings.html">Cài đặt trang web</a></li>
           </ul>
         </div>
@@ -588,7 +587,7 @@
         <button type="button" id="btn-close-role-modal" class="modal-close" aria-label="Đóng hộp thoại">×</button>
       </div>
       <p style="font-size:0.91rem; color:var(--text-muted); margin-bottom:0.5rem;">
-        Đăng nhập để lưu tiến độ, hoặc học ngay với tư cách khách. Chế độ Giảng viên chỉ đổi cách hiển thị bài học:
+        Đăng nhập để vào học. Chế độ Giảng viên chỉ đổi cách hiển thị bài học:
       </p>
       <div class="role-modal-options">
         <button type="button" class="role-option-btn" data-modal-role="student">
@@ -597,7 +596,7 @@
         </button>
         <button type="button" class="role-option-btn" data-modal-role="guest">
           <strong>Khách tham quan</strong>
-          <span>Xem toàn bộ bài giảng, công cụ và làm thử bài tập mà không lưu tiến độ.</span>
+          <span>Chỉ xem trang chính, chưa vào học được.</span>
         </button>
         <button type="button" class="role-option-btn" data-modal-role="instructor">
           <strong>Giảng viên (Xem trước)</strong>
@@ -605,7 +604,7 @@
         </button>
       </div>
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.6rem;">
-        <a class="btn btn-secondary btn-sm" href="create-account.html">Tạo tài khoản hồ sơ →</a>
+        <a class="btn btn-secondary btn-sm" href="register.html">Đăng ký tài khoản →</a>
         <div style="display:flex; gap:0.5rem;">
           <button type="button" id="btn-close-role-modal-2" class="btn btn-secondary btn-sm">Đóng</button>
           <a class="btn btn-primary btn-sm" href="app.html#/overview">Vào khu vực học tập →</a>

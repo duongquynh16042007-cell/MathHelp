@@ -37,10 +37,16 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
           <span>Luyện tập</span>
         </a>
-        <a class="al-nav-link" data-top-tab="tools" href="#/tools/projection">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 17L17 7M7 17h5M17 7v5"/></svg>
-          <span>Công cụ</span>
-        </a>
+        <div class="al-nav-menu">
+          <button type="button" id="btn-tools-menu" class="al-nav-link" data-top-tab="tools" aria-expanded="false" aria-controls="tools-menu">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 17L17 7M7 17h5M17 7v5"/></svg>
+            <span>Tiện ích</span>
+            <span class="al-nav-caret" aria-hidden="true">▾</span>
+          </button>
+          <div id="tools-menu" class="al-nav-pop" hidden>
+            <!-- app.js điền công cụ và đồ thị của môn đang học -->
+          </div>
+        </div>
         <a class="al-nav-link" data-top-tab="overview" href="#/overview">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
           <span>Tiến độ</span>
@@ -71,16 +77,21 @@
   <div class="al-shell">
     <!-- Left Course Folder-Tree Sidebar -->
     <aside id="app-sidebar" class="al-sidebar" aria-label="Danh mục học phần">
+      <a class="al-back-link" href="index.html">← Quay lại trang chính</a>
       <div class="al-side-head">
         <div class="al-side-title">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8l-2-2z"/></svg>
           <span>Học phần</span>
         </div>
         <div style="display:flex; align-items:center; gap:0.45rem;">
-          <span class="al-side-count tabular">54 bài</span>
+          <span id="side-lesson-count" class="al-side-count tabular">54 bài</span>
           <button type="button" id="btn-sidebar-close" class="al-side-close" aria-label="Đóng danh mục">✕</button>
         </div>
       </div>
+
+      <!-- Chỉ hiện trên điện thoại, nơi thanh trên không đủ chỗ cho các mục này -->
+      <nav id="side-nav" class="al-side-nav" aria-label="Luyện tập và tiện ích">
+      </nav>
 
       <div class="al-side-scroll" id="sidebar-tree-root">
         <!-- Populated dynamically as Algo Lab collapsible folder tree -->
@@ -97,14 +108,6 @@
             <div id="side-progress-bar" class="al-progress-fill" style="width:0%;"></div>
           </div>
         </a>
-
-        <div class="al-side-role-row">
-          <div class="al-side-user">
-            <span class="mini-avatar" data-sidebar-user-avatar>◈</span>
-            <strong id="side-role-name">...</strong>
-          </div>
-          <button type="button" id="btn-app-role-modal" class="al-mini-text-btn">Đổi chế độ</button>
-        </div>
       </div>
     </aside>
 
@@ -127,37 +130,6 @@
     </div>
   </div>
 
-  <!-- Display Mode Switcher Modal -->
-  <div id="app-role-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="app-role-title" hidden>
-    <div class="modal-dialog">
-      <div class="modal-head">
-        <div>
-          <span class="pill pill-primary" style="margin-bottom:0.35rem;">Chế độ hiển thị · Không thay đổi quyền</span>
-          <h2 id="app-role-title" style="font-size:1.25rem; margin:0;">Chuyển chế độ trải nghiệm</h2>
-        </div>
-        <button type="button" id="btn-app-role-close" class="modal-close" aria-label="Đóng hộp thoại">×</button>
-      </div>
-      <p style="font-size:0.9rem; color:var(--text-muted);">
-        Đăng nhập để tiến độ được lưu vào tài khoản của bạn trên máy chủ. Khách vẫn đọc bài, dùng công cụ và làm thử bài tập, nhưng không được lưu.
-      </p>
-      <div style="display:grid; gap:0.6rem; margin:1rem 0;">
-        <button type="button" class="btn btn-secondary" style="justify-content:flex-start; text-align:left;" data-app-role="student">
-          <strong>Sinh viên (cần đăng nhập)</strong> — Lưu tiến độ bài học &amp; điểm luyện tập
-        </button>
-        <button type="button" class="btn btn-secondary" style="justify-content:flex-start; text-align:left;" data-app-role="guest">
-          <strong>Khách tham quan</strong> — Học thử, không lưu tiến độ
-        </button>
-        <button type="button" class="btn btn-secondary" style="justify-content:flex-start; text-align:left;" data-app-role="instructor">
-          <strong>Giảng viên (Xem trước)</strong> — Nổi bật ghi chú đối chiếu tài liệu trên đầu bài
-        </button>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-        <a class="btn btn-secondary btn-sm" href="login.html">Đăng nhập / Tạo tài khoản</a>
-        <button type="button" id="btn-app-role-close-2" class="btn btn-primary btn-sm">Xong</button>
-      </div>
-    </div>
-  </div>
-
   <script src="js/math-render.js"></script>
   <script src="js/math-engine.js"></script>
   <script src="js/api.js"></script>
@@ -165,6 +137,7 @@
   <script src="js/ui-fx.js"></script>
   <script src="js/models-3d.js"></script>
   <script src="js/lesson-kit.js"></script>
+  <script src="js/graph-lab.js"></script>
   <script src="js/data-lessons.js"></script>
   <script src="js/data-lessons-xstk.js"></script>
   <script src="js/data-lessons-gt1.js"></script>

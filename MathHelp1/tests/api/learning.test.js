@@ -125,18 +125,16 @@ test('luyện tập: từ chối câu trả lời sai kiểu và điểm tự kh
   assert.deepEqual((await progressOf(c)).quizResults, {});
 });
 
-test('khách làm thử: được chấm nhưng không ghi DB; danh sách không lộ đáp án; gợi ý có đường dẫn riêng', async () => {
+test('khách không luyện tập được; danh sách không lộ đáp án; gợi ý có đường dẫn riêng', async () => {
   const guest = new Client(ctx.app);
   await guest.session();
-  const count = async () => (await ctx.pool.query('SELECT count(*)::int AS n FROM quiz_attempts')).rows[0].n;
-  const before = await count();
-  const { body } = await submit(guest, 'q10-2', { value: 5 }).expect(200);
-  assert.deepEqual([body.correct, body.saved, body.progress], [true, false, null]);
-  assert.equal(await count(), before);
-  const list = await guest.get('/quizzes').expect(200);
+  for (const path of ['/quizzes', '/quizzes/q10-2/hint']) await guest.get(path).expect(401);
+  await submit(guest, 'q10-2', { value: 5 }).expect(401);
+  const c = await newUser();
+  const list = await c.get('/quizzes').expect(200);
   assert.equal(list.body.quizzes.length, 107);
   assert.doesNotMatch(list.text, /"(correct|answer|tolerance|solutionHTML|hint)"/);
-  assert.match((await guest.get('/quizzes/q10-2/hint')).body.hint, /ad − bc/);
+  assert.match((await c.get('/quizzes/q10-2/hint')).body.hint, /ad − bc/);
 });
 
 test('góp ý: khách gửi được, chỉ chủ nhân xem lại, tối đa 15 mục, giữ nguyên ký tự HTML', async () => {

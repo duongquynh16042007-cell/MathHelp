@@ -15,8 +15,18 @@ async function registerViaUi(page, name = 'Lan Anh') {
   await page.fill('#reg-pw2', PASSWORD);
   await page.click('#register-form button[type=submit]');
   await page.waitForURL('**/app.html#/overview');
-  await expect(page.locator('#side-role-name')).toHaveText(name);
+  await expect(page.locator('.user-nav-name')).toHaveText(name);
   return { email, name };
+}
+
+/** Đăng ký nhanh qua API, dùng khi bài test không nói về biểu mẫu đăng ký. */
+async function signIn(page) {
+  const session = await (await page.request.get('api/v1/auth/session')).json();
+  const res = await page.request.post('api/v1/auth/register', {
+    headers: { 'X-CSRF-Token': session.csrfToken },
+    data: { fullName: 'Lan Anh', email: newEmail(), password: PASSWORD }
+  });
+  expect(res.status()).toBe(201);
 }
 
 async function loginViaUi(page, email, { remember = true, next = '' } = {}) {
@@ -43,4 +53,4 @@ function watchProblems(page) {
 
 const card = (page, quizId) => page.locator(`[data-qcard="${quizId}"]`);
 
-module.exports = { PASSWORD, newEmail, registerViaUi, loginViaUi, watchProblems, card };
+module.exports = { PASSWORD, newEmail, signIn, registerViaUi, loginViaUi, watchProblems, card };

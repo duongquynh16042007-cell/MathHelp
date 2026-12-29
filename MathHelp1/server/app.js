@@ -42,8 +42,8 @@ function createApp({ pool, config }) {
   api.use(requireCsrf);
   api.use('/me/import', express.json({ limit: '1mb' }));
   api.use(express.json({ limit: '32kb' }));
-  api.use('/auth', require('./routes/auth')({ pool, limiters }));
-  api.use('/me', require('./routes/me')({ pool }));
+  api.use('/auth', require('./routes/auth')({ pool, limiters, config }));
+  api.use('/me', require('./routes/me')({ pool, limiters }));
   api.use(require('./routes/public')({ pool, limiters }));
   api.use(notFound);
   app.use('/api/v1', api);

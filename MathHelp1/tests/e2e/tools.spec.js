@@ -1,5 +1,8 @@
 'use strict';
 const { test, expect } = require('@playwright/test');
+const { signIn } = require('./helpers');
+
+test.beforeEach(({ page }) => signIn(page));
 
 test('Ctrl+K tìm bài, mở kết quả, back/forward theo hash', async ({ page }) => {
   await page.goto('app.html#/overview');
@@ -18,10 +21,11 @@ test('Ctrl+K tìm bài, mở kết quả, back/forward theo hash', async ({ page
   await expect(page.locator('#search-modal')).toBeHidden();
 });
 
-test('đổi theme của khách giữ sau tải lại', async ({ page }) => {
+test('đổi theme giữ sau tải lại', async ({ page }) => {
   await page.goto('app.html#/overview');
   await page.click('[data-theme-toggle]');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.waitForResponse((r) => r.request().method() === 'PATCH' && r.ok());
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
