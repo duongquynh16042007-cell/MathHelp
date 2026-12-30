@@ -1,8 +1,8 @@
 # MathHelp · Đại số tuyến tính
 
-**[Mở giao diện MathHelp trực tuyến →](https://html-preview.github.io/?url=https://raw.githubusercontent.com/duongquynh16042007-cell/MathHelp/d62a1c70eb598ee10a1b9116629a706201265e68/frontend_v2/MathHelp1/index.html)**
+**[Mở giao diện MathHelp trực tuyến →](https://html-preview.github.io/?url=https://raw.githubusercontent.com/duongquynh16042007-cell/MathHelp/DuongQuynh/frontend_v2/MathHelp1/index.html)**
 
-Liên kết mở thẳng trang giới thiệu MathHelp trên điện thoại và máy tính. Bạn không cần cài đặt hay đăng nhập GitHub.
+Liên kết mở thẳng MathHelp trên điện thoại và máy tính, không cần cài đặt hay đăng nhập GitHub. Bản xem tự cập nhật theo nhánh `DuongQuynh`. Nếu vừa đẩy mã mới mà vẫn thấy bản cũ, hãy đợi bộ nhớ đệm cập nhật rồi tải lại trang.
 
 Để thử 13 bài học và các mô hình tương tác, chọn **Bắt đầu học** → **Sinh viên** hoặc **Giảng viên** trong phần hồ sơ mẫu → **Lộ trình học tập**.
 
