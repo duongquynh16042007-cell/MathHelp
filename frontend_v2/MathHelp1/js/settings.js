@@ -1,49 +1,41 @@
-/* ==========================================================================
-   MathHelp — Website Settings Page Controller (settings.html)
-   Live Theme/Accent/3D/Typography Controls, Profile Management & JSON Backup
-   ========================================================================== */
+// MathHelp — Tài khoản và tùy chọn hiển thị.
 (function () {
   'use strict';
 
   const Store = window.MathHelpStorage;
   const FX = window.MathHelpFX;
-  const M3D = window.MathHelp3D;
   const MR = window.MathRender;
-  const LESSONS = window.MATHHELP_LESSONS || [];
-  const QUIZZES = window.MATHHELP_QUIZZES || [];
 
-  function esc(s) {
-    return String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+  // Sidebar Section Jump
+  const sections = [...document.querySelectorAll('[data-sec-jump]')];
+  function selectSection(scroll = true) {
+    const id = 'sec-' + location.hash.slice(1);
+    const current = sections.find(b => b.dataset.secJump === id) || sections[0];
+    for (const btn of sections) {
+      btn.classList.toggle('active', btn === current);
+      if (btn === current) btn.setAttribute('aria-current', 'location');
+      else btn.removeAttribute('aria-current');
+    }
+    if (scroll) {
+      const section = document.getElementById(current.dataset.secJump);
+      section.tabIndex = -1;
+      section.focus({preventScroll:true});
+      if (section.id === 'sec-account') window.scrollTo({top:0});
+      else section.scrollIntoView({block:'start'});
+    }
   }
-
-  /* -------------------- 1. Sidebar Section Jump -------------------- */
-  document.querySelectorAll('[data-sec-jump]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('[data-sec-jump]').forEach((b) => b.classList.toggle('active', b === btn));
-      const target = document.getElementById(btn.dataset.secJump);
-      if (target) {
-        target.tabIndex = -1;
-        target.focus({ preventScroll: true });
-        target.scrollIntoView({ block: 'start' });
-      }
-    });
+  sections.forEach(btn => btn.addEventListener('click', () => {
+    const target = '#' + btn.dataset.secJump.slice(4);
+    if (location.hash === target) selectSection();
+    else location.hash = target;
+  }));
+  window.addEventListener('hashchange', () => selectSection(location.hash !== '#settings-main'));
+  document.querySelector('[data-nav-auth-slot]').addEventListener('click', e => {
+    const link = e.target.closest('a');
+    if (link?.hash && link.hash === location.hash) selectSection();
   });
 
-  /* -------------------- 2. Mount Live 3D Speed Preview -------------------- */
-  const preview3dCanvas = document.getElementById('settings-3d-canvas');
-  if (preview3dCanvas && M3D) {
-    M3D.mount(preview3dCanvas, {
-      scene: 'crystal3d',
-      autoRotate: true,
-      interactive: true
-    });
-  }
-
-  /* -------------------- 3. Render Sample Math Formula Preview -------------------- */
+  // Render Sample Math Formula Preview
   const mathPreviewEl = document.getElementById('settings-math-preview');
   if (mathPreviewEl && MR) {
     mathPreviewEl.innerHTML =
@@ -55,13 +47,11 @@
       );
   }
 
-  /* -------------------- 4. Sync All Settings Controls -------------------- */
+  // Sync All Settings Controls
   const optAnim = document.getElementById('opt-animations');
   const optMotion3d = document.getElementById('opt-motion3d');
   const optTilt = document.getElementById('opt-tilt');
   const optParticles = document.getElementById('opt-particles');
-  const optRotSpeed = document.getElementById('opt-rot-speed');
-  const optRotSpeedVal = document.getElementById('opt-rot-speed-val');
   const optSlideNotes = document.getElementById('opt-slide-notes');
 
   function syncSettingsControls() {
@@ -89,8 +79,6 @@
     if (optTilt) optTilt.checked = s.tiltHover;
     if (optParticles) optParticles.checked = s.particles;
     if (optSlideNotes) optSlideNotes.checked = s.showSlideNotes;
-    if (optRotSpeed) optRotSpeed.value = String(s.rotationSpeed);
-    if (optRotSpeedVal) optRotSpeedVal.textContent = Number(s.rotationSpeed).toFixed(1) + '×';
   }
 
   document.querySelectorAll('[data-set-theme]').forEach((btn) => {
@@ -128,214 +116,142 @@
   optTilt?.addEventListener('change', () => Store.updateSettings({ tiltHover: optTilt.checked }));
   optParticles?.addEventListener('change', () => Store.updateSettings({ particles: optParticles.checked }));
   optSlideNotes?.addEventListener('change', () => Store.updateSettings({ showSlideNotes: optSlideNotes.checked }));
-  optRotSpeed?.addEventListener('input', () => {
-    const val = Number(optRotSpeed.value);
-    if (optRotSpeedVal) optRotSpeedVal.textContent = val.toFixed(1) + '×';
-    Store.updateSettings({ rotationSpeed: val });
-  });
 
-  /* -------------------- 5. Account & Profile Panel -------------------- */
-  const accBody = document.getElementById('settings-account-body');
-  const accBadge = document.getElementById('account-status-badge');
+  const byId = id => document.getElementById(id);
+  const profile = byId('profile-edit-form');
+  const password = byId('password-form');
+  const picker = byId('prof-photo');
+  const save = profile.querySelector('[type=submit]');
+  const feedback = byId('prof-feedback');
+  let displayedProfile;
+  let photo;
+  let selection = 0;
+
+  function message(el, text, error = false) {
+    el.classList.toggle('field-error', error);
+    el.textContent = text;
+  }
+
+  function previewPhoto() {
+    FX.renderPhoto(byId('photo-preview'), {fullName: byId('prof-name').value, photo});
+    byId('remove-photo').hidden = !photo;
+    byId('choose-photo').textContent = photo ? 'Đổi ảnh đại diện' : 'Thêm ảnh đại diện';
+  }
 
   function renderAccountPanel() {
-    if (!accBody) return;
     const user = Store.getCurrentUser();
-    const home = document.getElementById("settings-home");
-    home.href = user ? "app.html#/home" : "login.html";
-    home.textContent = user ? "Trang chủ →" : "Đăng nhập →";
-    if (!user) {
-      if (accBadge) {
-        accBadge.className = 'pill pill-amber';
-        accBadge.textContent = 'Chưa đăng nhập';
-      }
-      accBody.innerHTML =
-        '<div style="display:flex; flex-wrap:wrap; gap:0.6rem; margin-top:0.85rem;">' +
-        '<a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a>' +
-        '<a class="btn btn-secondary btn-sm" href="register.html">Đăng ký</a>' +
-        '</div>';
-      return;
-    }
-
-    const av = Store.getAvatarPreset(user.avatar);
-    if (accBadge) {
-      accBadge.className = 'pill pill-emerald';
-      accBadge.textContent = 'Đã đăng nhập';
-    }
-
-    accBody.innerHTML =
-      '<div class="id-card-3d" style="margin-bottom:1.15rem;">' +
-      '<div class="id-card-user">' +
-      '<div class="id-card-avatar-lg" style="background:' + av.bg + ';">' + av.icon + '</div>' +
-      '<div>' +
-      '<strong style="display:block; font-size:1.1rem; color:#fff;">' + esc(user.fullName) + '</strong>' +
-      '<span style="display:block; font-size:0.84rem; color:#cbd5e1;">' + esc(user.email) + ' · ' + esc(Store.getRoleLabel(user.role)) + '</span>' +
-      '<span style="display:block; font-size:0.78rem; color:#7dd3fc;">Mục tiêu: ' + esc(user.goal) + '</span>' +
-      '</div>' +
-      '</div>' +
-      '</div>' +
-
-      '<form id="profile-edit-form" style="display:grid; gap:0.85rem;">' +
-      '<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:0.85rem;">' +
-      '<div class="field-group" style="margin:0;">' +
-      '<label for="prof-name">Tên hiển thị</label>' +
-      '<input id="prof-name" class="input" type="text" value="' + esc(user.fullName) + '" required>' +
-      '</div>' +
-      '<div class="field-group" style="margin:0;">' +
-      '<label for="prof-role">Vai trò</label>' +
-      '<select id="prof-role" class="select">' +
-      '<option value="student"' + (user.role === 'student' ? ' selected' : '') + '>Sinh viên tự học</option>' +
-      '<option value="instructor"' + (user.role === 'instructor' ? ' selected' : '') + '>Giảng viên (Xem trước)</option>' +
-      '</select>' +
-      '</div>' +
-      '</div>' +
-
-      '<div class="field-group" style="margin:0;">' +
-      '<label for="prof-goal">Mục tiêu học tập</label>' +
-      '<input id="prof-goal" class="input" type="text" value="' + esc(user.goal) + '">' +
-      '</div>' +
-
-      '<div class="field-group" style="margin:0;">' +
-      '<label>Đổi Avatar 3D</label>' +
-      '<div class="avatar-picker-grid" id="prof-avatar-grid">' +
-      Store.AVATAR_PRESETS.map(
-        (p) =>
-          '<button type="button" class="avatar-pick-btn' + (p.id === user.avatar ? ' active' : '') + '" ' +
-          'data-prof-av="' + p.id + '" aria-label="' + esc(p.label) + '" style="background:' + p.bg + ';">' + p.icon + '</button>'
-      ).join('') +
-      '</div>' +
-      '</div>' +
-
-      '<div id="prof-feedback" role="status" aria-live="polite"></div>' +
-
-      '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.6rem;">' +
-      '<button type="submit" class="btn btn-primary btn-sm">Lưu thay đổi hồ sơ</button>' +
-      '<button type="button" id="btn-settings-logout" class="btn btn-danger-outline btn-sm">Đăng xuất tài khoản</button>' +
-      '</div>' +
-      '</form>' +
-      '<nav aria-label="Chuyển tài khoản" style="display:flex; flex-wrap:wrap; gap:.6rem; margin-top:1rem;">' +
-      '<a class="btn btn-secondary btn-sm" href="login.html">Đăng nhập tài khoản khác</a>' +
-      '<a class="btn btn-secondary btn-sm" href="register.html">Đăng ký</a></nav>';
-
-    let chosenAvatar = user.avatar;
-    accBody.querySelectorAll('[data-prof-av]').forEach((btn) => {
-      btn.setAttribute('aria-pressed', btn.dataset.profAv === chosenAvatar);
-      btn.addEventListener('click', () => {
-        chosenAvatar = btn.dataset.profAv;
-        accBody.querySelectorAll('[data-prof-av]').forEach(b => {
-          b.classList.toggle('active', b === btn);
-          b.setAttribute('aria-pressed', b === btn);
-        });
-      });
-    });
-
-    document.getElementById('profile-edit-form')?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const res = Store.updateProfile({
-        fullName: document.getElementById('prof-name').value,
-        role: document.getElementById('prof-role').value,
-        goal: document.getElementById('prof-goal').value,
-        avatar: chosenAvatar
-      });
-      const fb = document.getElementById('prof-feedback');
-      if (!res.ok) {
-        fb.innerHTML = '<div class="callout callout-err" style="margin:0;">' + esc(res.error) + '</div>';
-        return;
-      }
-      renderAccountPanel();
-      if (FX) FX.toast('Đã lưu cập nhật hồ sơ học tập!', 'success');
-    });
-
-    document.getElementById('btn-settings-logout')?.addEventListener('click', () => {
-      Store.logoutAccount();
-      location.replace("index.html");
-    });
+    displayedProfile = JSON.stringify(user);
+    const badge = byId('account-status-badge');
+    badge.className = user ? 'pill pill-emerald' : 'pill pill-amber';
+    badge.textContent = user ? 'Đã đăng nhập' : 'Chưa đăng nhập';
+    byId('account-access').hidden = !!user;
+    byId('settings-account-body').hidden = !user;
+    selection++;
+    save.disabled = false;
+    profile.reset();
+    password.reset();
+    password.closest('details').open = false;
+    message(feedback, '');
+    message(byId('password-feedback'), '');
+    byId('profile-display').textContent = user?.fullName || '';
+    byId('profile-email').textContent = user?.email || '';
+    byId('password-user').value = user?.username || '';
+    byId('prof-name').value = user?.fullName || '';
+    byId('prof-role').value = user?.role || 'student';
+    byId('prof-goal').value = user?.goal || '';
+    photo = user?.photo || '';
+    previewPhoto();
   }
 
-  /* -------------------- 6. Local Data & Backup Panel -------------------- */
-  const dataSummaryEl = document.getElementById('settings-data-summary');
-  const dataFbEl = document.getElementById('settings-data-feedback');
-
-  function renderDataSummary() {
-    if (!dataSummaryEl) return;
-    const sum = Store.getSummary(LESSONS.length || 13, [9, 10, 11, 13], QUIZZES.length || 16);
-    const notesLen = Store.getState().feedbackNotes.length;
-    dataSummaryEl.innerHTML =
-      '<div class="callout-title">Dữ liệu trên trình duyệt này</div>' +
-      'Tiến độ: <strong>' + sum.completed + '/' + sum.totalLessons + ' bài hoàn thành</strong> (' + sum.pct + '%), ' +
-      'Bài tập đúng: <strong>' + sum.quizSolved + '/' + sum.totalQuizzes + ' câu</strong>, ' +
-      'Ghi chú: <strong>' + notesLen + '</strong>, ' +
-      'Hồ sơ: <strong>' + Store.getAccountsCount() + '</strong>.';
+  async function cropPhoto(file) {
+    if (!['image/png','image/jpeg','image/webp'].includes(file.type)) {
+      throw new Error('Chọn ảnh JPG, PNG hoặc WebP.');
+    }
+    if (file.size > 5 * 1024 * 1024) throw new Error('Ảnh vượt quá 5 MB.');
+    const bitmap = await createImageBitmap(file).catch(() => null);
+    if (!bitmap) throw new Error('Không đọc được ảnh. Hãy thử tệp khác.');
+    try {
+      const size = Math.min(bitmap.width, bitmap.height);
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 192;
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, 192, 192);
+      context.drawImage(bitmap, (bitmap.width-size)/2, (bitmap.height-size)/2, size, size, 0, 0, 192, 192);
+      return canvas.toDataURL('image/jpeg', 0.87);
+    } finally {
+      bitmap.close();
+    }
   }
 
-  document.getElementById('btn-export-json')?.addEventListener('click', () => {
-    const json = Store.exportAllData();
-    const blob = new Blob([json], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'mathhelp-backup.json';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    if (FX) FX.toast('Đã tải xuống tệp sao lưu mathhelp-backup.json', 'success');
-  });
-
-  document.getElementById('input-import-json')?.addEventListener('change', (e) => {
-    const file = e.target.files && e.target.files[0];
+  byId('choose-photo').addEventListener('click', () => picker.click());
+  byId('prof-name').addEventListener('input', previewPhoto);
+  picker.addEventListener('change', async () => {
+    const file = picker.files[0];
     if (!file) return;
-    if (!window.confirm('Thay thế tiến độ và cài đặt hiện tại bằng dữ liệu từ tệp này?')) {
-      e.target.value = '';
+    const request = ++selection;
+    picker.value = '';
+    save.disabled = true;
+    try {
+      const result = await cropPhoto(file);
+      if (request !== selection) return;
+      photo = result;
+      previewPhoto();
+      message(feedback, 'Bấm Lưu thay đổi để dùng ảnh này.');
+    } catch (error) {
+      if (request === selection) message(feedback, error.message, true);
+    } finally {
+      if (request === selection) save.disabled = false;
+    }
+  });
+
+  byId('remove-photo').addEventListener('click', () => {
+    selection++;
+    save.disabled = false;
+    photo = '';
+    previewPhoto();
+    message(feedback, 'Bấm Lưu thay đổi để gỡ ảnh.');
+  });
+
+  profile.addEventListener('submit', e => {
+    e.preventDefault();
+    if (save.disabled) return;
+    const result = Store.updateProfile({
+      fullName: byId('prof-name').value,
+      role: byId('prof-role').value,
+      goal: byId('prof-goal').value,
+      photo
+    });
+    if (result.ok) renderAccountPanel();
+    message(feedback, result.ok ? 'Đã lưu hồ sơ.' : result.error, !result.ok);
+  });
+
+  password.addEventListener('submit', e => {
+    e.preventDefault();
+    const next = byId('new-password').value;
+    const notice = byId('password-feedback');
+    if (next !== byId('confirm-password').value) {
+      message(notice, 'Mật khẩu xác nhận không khớp.', true);
+      byId('confirm-password').focus();
       return;
     }
-    const reader = new FileReader();
-    reader.onerror = () => {
-      dataFbEl.textContent = 'Không đọc được tệp. Hãy thử chọn lại.';
-      e.target.value = '';
-    };
-    reader.onload = () => {
-      const res = Store.importProgressAndSettings(reader.result);
-      if (!res.ok) {
-        dataFbEl.innerHTML = '<div class="callout callout-err" style="margin:0;">' + esc(res.error) + '</div>';
-      } else {
-        dataFbEl.innerHTML = '<div class="callout callout-ok" style="margin:0;">Đã nhập thành công dữ liệu tiến độ và cài đặt!</div>';
-        syncSettingsControls();
-        renderDataSummary();
-        if (FX) FX.toast('Khôi phục dữ liệu thành công!', 'success');
-      }
-      e.target.value = '';
-    };
-    reader.readAsText(file);
+    const result = Store.changePassword(byId('current-password').value, next);
+    if (result.ok) password.reset();
+    message(notice, result.ok ? 'Đã đổi mật khẩu trên trình duyệt này.' : result.error, !result.ok);
   });
 
-  document.getElementById('btn-reset-settings')?.addEventListener('click', () => {
-    Store.resetSettings();
-    syncSettingsControls();
-    if (FX) FX.toast('Đã khôi phục cài đặt giao diện mặc định.', 'info');
-  });
-
-  document.getElementById('btn-reset-progress-all')?.addEventListener('click', () => {
-    if (window.confirm('Xóa toàn bộ trạng thái bài học và kết quả luyện tập đã lưu trên trình duyệt này?')) {
-      Store.resetProgress();
-      renderDataSummary();
-      if (FX) FX.toast('Đã đặt lại tiến độ học tập.', 'info');
-    }
-  });
-
-  window.addEventListener('mathhelp:statechange', () => {
-    syncSettingsControls();
-    renderDataSummary();
-  });
+  window.addEventListener('mathhelp:statechange', syncSettingsControls);
 
   // Init
   syncSettingsControls();
   renderAccountPanel();
-  renderDataSummary();
 
-  window.addEventListener("pageshow", e => { if (e.persisted) renderAccountPanel(); });
-  window.addEventListener("storage", renderAccountPanel);
-  if (window.location.hash === '#account') {
-    document.querySelector('[data-sec-jump="sec-account"]').click();
+  function syncOtherTab() {
+    // Navigation in another tab also saves progress. Preserve unfinished profile edits.
+    if (JSON.stringify(Store.getCurrentUser()) !== displayedProfile) renderAccountPanel();
+    syncSettingsControls();
   }
+  window.addEventListener('pageshow', e => { if (e.persisted) syncOtherTab(); });
+  window.addEventListener('storage', syncOtherTab);
+  selectSection(!!location.hash && location.hash !== '#settings-main');
 })();

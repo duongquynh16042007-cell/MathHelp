@@ -28,6 +28,7 @@
       if (e.key === 'Escape' && navLinks.classList.contains('open')) { dismiss(); navToggle.focus(); }
     });
     document.addEventListener('click', e => { if (!e.target.closest('.site-header')) dismiss(); });
+    window.addEventListener('pagehide', dismiss);
     navLinks.addEventListener('click', e => { if (e.target.closest('a')) dismiss(); });
   }
 
@@ -549,7 +550,7 @@
     const link = event.target.closest("a");
     if (link?.getAttribute("href")?.startsWith("app.html") && !Store.getCurrentUser()) {
       event.preventDefault();
-      location.assign("login.html");
+      location.assign(FX.loginURL(link.hash));
     }
   });
 

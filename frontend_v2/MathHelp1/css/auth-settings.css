@@ -267,30 +267,6 @@ body.auth-body {
 .demo-acc-btn strong { display: block; font-size: 0.85rem; }
 .demo-acc-btn span { display: block; font-size: 0.74rem; color: var(--ink-3); }
 
-.avatar-picker-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-
-.avatar-pick-btn {
-  aspect-ratio: 1;
-  border-radius: 10px;
-  border: 2px solid transparent;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 1.2rem;
-  font-weight: 800;
-}
-
-.avatar-pick-btn.active {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 3px var(--coral-100);
-}
-
 .chapter-check-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -312,42 +288,6 @@ body.auth-body {
 
 .chapter-pick-label input { accent-color: var(--coral); }
 
-/* Live 3D Pass Card Preview (Warm Charcoal + Coral) */
-.id-card-3d {
-  border-radius: var(--r-card);
-  padding: 1.15rem 1.25rem;
-  background: linear-gradient(135deg, #25262a 0%, #2f3036 60%, #3d2c28 100%);
-  color: #f7f4ee;
-  border: 1px solid rgba(247, 206, 192, 0.25);
-  box-shadow: var(--shadow-card);
-  margin-bottom: 1.05rem;
-}
-
-.id-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.85rem;
-}
-
-.id-card-user {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.id-card-avatar-lg {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: #fff;
-}
-
 /* -------------------- Website Settings Page (settings.html) -------------------- */
 .settings-header {
   position: sticky;
@@ -366,6 +306,10 @@ body.auth-body {
   min-height: 64px;
 }
 
+.settings-actions { display:flex; align-items:center; gap: .6rem; }
+@media (max-width: 720px) {
+  .settings-actions { gap:.35rem; }
+}
 .settings-hero { padding-top: 2rem; }
 .settings-hero h1 { font-size: 2rem; margin: 0; }
 
@@ -425,6 +369,48 @@ body.auth-body {
 
 .settings-card-head h2 { font-size: 1.15rem; margin-bottom: 0.2rem; }
 .settings-card-head p { font-size: 0.87rem; color: var(--ink-3); margin: 0; }
+
+.profile-form, .profile-grid { display:grid; gap:1rem; }
+.profile-grid { grid-template-columns:repeat(2, minmax(0,1fr)); }
+.profile-form .field-group { min-width:0; margin:0; color:var(--ink-2); font-weight:650; font-size:.93rem; }
+.profile-form :is(input,select) { font-size:1rem; font-weight:400; min-height:44px; width:100%; }
+.profile-identity {
+  display:grid;
+  align-items:center;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:1rem;
+  margin-bottom:.3rem;
+}
+.profile-photo {
+  display:grid;
+  place-items:center;
+  width:76px;
+  height:76px;
+  border-radius:50%;
+  font-size:1.8rem;
+  font-weight:750;
+  background:var(--coral-100);
+  color:var(--coral-ink);
+}
+.profile-contact { display:grid; gap:.14rem; font-size:.92rem; color:var(--ink-3); }
+.profile-contact strong { font-size:1.12rem; color:var(--ink); }
+.profile-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+.profile-identity .profile-actions { justify-content:end; max-width:19rem; gap:.38rem; }
+#photo-hint { flex-basis:100%; text-align:right; color:var(--ink-3); font-size:.8rem; }
+.profile-actions [role=status] { font-size:.92rem; color:var(--emerald); }
+.profile-actions .field-error[role=status] { color:var(--rose); }
+.password-panel { margin-top:1.25rem; border-top:1px solid var(--border); }
+.password-panel summary { padding:1rem 0 .1rem; cursor:pointer; font-weight:700; }
+.password-panel form { padding-top:1rem; }
+@media (max-width:740px), (min-width:981px) and (max-width:1100px) {
+  .profile-identity { grid-template-columns:auto minmax(0,1fr); gap:.85rem; }
+  .profile-identity .profile-actions { grid-column:1/-1; justify-content:start; }
+  #photo-hint { text-align:left; }
+}
+@media (max-width:600px) {
+  .profile-photo { width:56px; height:56px; font-size:1.3rem; }
+  .profile-grid { grid-template-columns:minmax(0,1fr); }
+}
 
 .theme-cards-grid {
   display: grid;
@@ -545,26 +531,6 @@ body.auth-body {
 .switch input:checked + .switch-track { background: var(--coral); }
 .switch input:checked + .switch-track::before { transform: translateX(20px); }
 
-.settings-3d-live {
-  margin-top: 1rem;
-  display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  gap: 1rem;
-  align-items: center;
-  padding: 0.9rem;
-  border-radius: 12px;
-  background: var(--paper);
-  border: 1px solid var(--border);
-}
-
-.settings-3d-live canvas {
-  width: 100%;
-  height: 155px;
-  border-radius: 9px;
-  border: 1px solid var(--border);
-  display: block;
-}
-
 .segmented-group {
   display: inline-flex;
   flex-wrap: wrap;
@@ -605,15 +571,13 @@ body.auth-body {
 @media (max-width: 640px) {
   .auth-form-pane { padding: 1rem; }
   .auth-card { padding: 1.25rem 1.1rem; }
-  .demo-login-grid,
+  .demo-login-grid { grid-template-columns: 1fr; }
   .theme-cards-grid,
-  .chapter-check-grid,
-  .settings-3d-live,
-  .avatar-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chapter-check-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
 }
 
-.auth-form-pane, .auth-card, .settings-panel-stack, .settings-panel-stack > section, .settings-menu, .settings-3d-live > div { min-width: 0; }
+.auth-form-pane, .auth-card, .settings-panel-stack, .settings-panel-stack > section, .settings-menu { min-width: 0; }
 .auth-card, .settings-panel-stack { overflow-wrap: anywhere; }
 .auth-card h1 { font-size: 1.75rem; }
 .auth-tab-link { min-height: 42px; display: flex; align-items: center; justify-content: center; }
@@ -639,6 +603,8 @@ body.auth-body {
   .theme-cards-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap:.35rem; }
   .theme-choice { padding:.4rem; }
   .theme-choice strong { font-size: .86rem; }
+  .settings-menu { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .settings-menu-btn { min-width:0; white-space:normal; text-align:center; }
   .settings-nav { gap:.25rem; }
   .settings-nav .btn { padding-inline:.5rem; }
   .settings-nav .al-wordmark { font-size: 1.05rem; }

@@ -31,55 +31,168 @@
     root.classList.toggle('no-tilt', !s.tiltHover || reduced);
     root.classList.toggle('hide-slide-notes', !s.showSlideNotes);
 
-    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-      const isDark = resolved === 'dark';
-      btn.setAttribute('aria-pressed', String(isDark));
-      btn.setAttribute('title', isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối');
-      const iconSpan = btn.querySelector('.theme-icon');
-      if (iconSpan) iconSpan.textContent = isDark ? '☀' : '☾';
-      else btn.textContent = isDark ? '☀ Sáng' : '☾ Tối';
-    });
     return { settings: s, resolvedTheme: resolved };
   }
 
-  function toggleThemeQuick() {
-    if (!Store) return;
-    const cur = resolveTheme(Store.getSettings().theme);
-    const next = cur === 'dark' ? 'light' : 'dark';
-    Store.updateSettings({ theme: next });
-    applySettings();
-    toast(next === 'dark' ? 'Đã bật chế độ Tối (Dark Charcoal)' : 'Đã chuyển sang giấy Sáng (Warm Paper)', 'info');
+  // The only supported return destinations are routes within this study app.
+  function studyTarget(hash) {
+    const route = /^#\/(?:home|roadmap|lesson\/(?:[1-9]|1[0-3])|practice(?:\?lesson=(?:9|10|11|13))?|tools\/(?:projection|svd|symmetric)(?:\?preset=[a-z0-9_]+)?)$/;
+    return route.test(hash) ? hash : '#/home';
   }
 
-  /* -------------------- 2. Hydrate Account Pills in Navbars -------------------- */
+  function loginURL(hash) {
+    const target = studyTarget(hash);
+    return target === '#/home' ? 'login.html' : 'login.html?next=' + encodeURIComponent(target);
+  }
+
+  const icons = {
+    stars: '<path d="m10 3 1.6 5.3a3 3 0 0 0 2.1 2.1L19 12l-5.3 1.6a3 3 0 0 0-2.1 2.1L10 21l-1.6-5.3a3 3 0 0 0-2.1-2.1L1 12l5.3-1.6a3 3 0 0 0 2.1-2.1L10 3Z"/><path d="M19 2v6m-3-3h6m-2 11v4m-2-2h4"/>',
+    menu: '<path d="M3 5.5h18M3 12h18M3 18.5h18"/>',
+    settings: '<path d="m9.5 2-.6 2.4-2 1.1-2.4-.6L2 9.1l1.8 1.8v2.2L2 15l2.5 4.2 2.4-.7 2 1.1.6 2.4h5l.6-2.4 2-1.1 2.4.7L22 15l-1.8-1.9v-2.2L22 9.1l-2.5-4.2-2.4.6-2-1.1-.6-2.4Z"/><circle cx="12" cy="12" r="3.3"/>',
+    guide: '<circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4.4 2.6c-.9.5-1.4.9-1.4 2.4m0 3h.01"/>',
+    logout: '<path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/>'
+  };
+
+  function icon(name) {
+    return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[name]}</svg>`;
+  }
+
+  const accountSlot = document.querySelector('[data-nav-auth-slot]');
+  const accountMenu = `
+    <div class="mh-account">
+      <button type="button" class="mh-ai" data-account-ai aria-label="Trợ lý AI" aria-haspopup="dialog">
+        ${icon('stars')}<span>Trợ lý AI</span>
+      </button>
+      <span class="mh-separator" aria-hidden="true"></span>
+      <button type="button" class="mh-trigger" aria-expanded="false" aria-controls="account-links">
+        <span class="mh-initial" aria-hidden="true"></span>
+        <span class="mh-name"></span>
+        <span class="mh-burger">${icon('menu')}</span>
+      </button>
+      <nav id="account-links" class="mh-dropdown" aria-label="Tùy chọn tài khoản" hidden>
+        <a class="mh-profile" href="settings.html#account">
+          <span class="mh-initial" aria-hidden="true"></span>
+          <span><strong class="mh-name"></strong><span class="mh-handle"></span></span>
+        </a>
+        <a class="mh-entry" href="settings.html#account">${icon('settings')}Cài đặt</a>
+        <button type="button" class="mh-entry" data-account-guide aria-haspopup="dialog">${icon('guide')}Hướng dẫn học</button>
+        <button type="button" class="mh-entry mh-logout" data-account-logout>${icon('logout')}Đăng xuất</button>
+      </nav>
+    </div>`;
+
+  function showAccountMenu(open, restoreFocus = false) {
+    const trigger = accountSlot?.querySelector('.mh-trigger');
+    if (!trigger) return;
+    const menu = accountSlot.querySelector('.mh-dropdown');
+    trigger.setAttribute('aria-expanded', String(open));
+    menu.hidden = !open;
+    if (restoreFocus) trigger.focus({preventScroll:true});
+  }
+
+  function renderPhoto(el, user) {
+    if (!user?.photo) {
+      el.textContent = Array.from(user?.fullName.trim() || 'M')[0].toLocaleUpperCase('vi');
+      return;
+    }
+    if (el.firstElementChild?.getAttribute('src') === user.photo) return;
+    const image = new Image();
+    image.alt = '';
+    image.src = user.photo;
+    el.replaceChildren(image);
+  }
+
   function hydrateAccountUI() {
     if (!Store) return;
     const user = Store.getCurrentUser();
-    const avatar = user ? Store.getAvatarPreset(user.avatar) : null;
-
-    document.querySelectorAll('[data-nav-auth-slot]').forEach((slot) => {
+    document.documentElement.classList.toggle('signed-in', !!user);
+    if (accountSlot) {
+      accountSlot.hidden = !user && accountSlot.hasAttribute('data-members-only');
       if (user) {
-        const initials = user.fullName.split(/\s+/).slice(-1)[0].slice(0, 2).toUpperCase();
-        slot.innerHTML =
-          '<a class="user-nav-pill" href="settings.html#account" title="Quản lý tài khoản &amp; cài đặt">' +
-          '<span class="mini-avatar" style="background:' + avatar.bg + ';">' + avatar.icon + '</span>' +
-          '<span class="user-nav-name">' + escapeSimple(user.fullName) + '</span>' +
-          '</a>';
+        if (!accountSlot.querySelector('.mh-trigger')) accountSlot.innerHTML = accountMenu;
+        const name = user.fullName.trim();
+        accountSlot.querySelectorAll('.mh-initial').forEach(el => renderPhoto(el, user));
+        accountSlot.querySelectorAll('.mh-name').forEach(el => el.textContent = name);
+        accountSlot.querySelector('.mh-handle').textContent = '@' + user.username;
+        accountSlot.querySelector('.mh-trigger').setAttribute('aria-label','Menu tài khoản của ' + name);
       } else {
-        slot.innerHTML =
-          '<a class="btn btn-secondary btn-sm nav-auth-btn" href="login.html">Đăng nhập</a>' +
-          '<a class="btn btn-primary btn-sm nav-auth-btn" href="register.html">Đăng ký</a>';
+        if (accountSlot.querySelector('.mh-trigger')) {
+          accountSlot.replaceChildren();
+          document.getElementById('account-dialog')?.close();
+        }
+        const links = document.querySelector('.mobile-account');
+        if (links && !accountSlot.childElementCount) accountSlot.innerHTML = links.innerHTML;
+      }
+    }
+    document.querySelectorAll('[data-sidebar-user-avatar]').forEach(el => renderPhoto(el, user));
+  }
+
+  function logout() {
+    if (Store.logoutAccount()) location.replace('index.html');
+    else toast('Đăng xuất chưa thành công. Hãy kiểm tra quyền lưu dữ liệu.', 'error');
+  }
+
+  function showGuide() {
+    if (document.getElementById('account-dialog')) return;
+    const dialog = document.createElement('dialog');
+    dialog.id = 'account-dialog';
+    dialog.className = 'modal-backdrop';
+    dialog.setAttribute('aria-labelledby','account-dialog-title');
+    const guide = `<div class="mh-guide">
+      <a href="app.html#/roadmap"><strong>1. Chọn bài trong lộ trình</strong>
+        <span>Chọn một trong bốn chương. Dùng bộ lọc “Đang học” để tìm bài đang đọc.</span></a>
+      <a href="app.html#/lesson/3"><strong>2. Thử mô hình ở Bài 3</strong>
+        <span>Kéo thanh hệ số k rồi bật “Đối chiếu bóng ma” để so sánh hai dự đoán về thể tích.</span></a>
+      <a href="app.html#/tools/projection"><strong>3. Kiểm tra phép chiếu</strong>
+        <span>Nhập ma trận A và véc tơ b rồi chọn “Tính hình chiếu” để xem hình và lời giải.</span></a>
+      <a href="app.html#/practice"><strong>4. Luyện tập</strong>
+        <span>Chọn bài, thử trả lời rồi xem gợi ý. Chọn “Ôn lại” để quay về bài liên quan.</span></a>
+    </div>`;
+    dialog.innerHTML = `<section class="modal-dialog">
+      <div class="modal-head"><h2 id="account-dialog-title">Hướng dẫn học</h2>
+      <button type="button" class="modal-close" aria-label="Đóng">×</button></div>
+      ${guide}
+    </section>`;
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog || e.target.closest('.modal-close, .mh-guide a')) dialog.close();
+    });
+    dialog.addEventListener('close', () => dialog.remove(), {once:true});
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  if (accountSlot) {
+    accountSlot.addEventListener('click', e => {
+      const button = e.target.closest('button');
+      const navToggle = document.getElementById('nav-toggle');
+      if (navToggle?.getAttribute('aria-expanded') === 'true') navToggle.click();
+      if (button?.matches('.mh-trigger')) {
+        showAccountMenu(button.getAttribute('aria-expanded') !== 'true');
+        return;
+      }
+      showAccountMenu(false, button?.hasAttribute('data-account-guide'));
+      if (button?.hasAttribute('data-account-guide')) showGuide();
+      if (button?.hasAttribute('data-account-ai')) global.MathTutor.open();
+      if (button?.hasAttribute('data-account-logout')) logout();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && accountSlot.querySelector('.mh-trigger[aria-expanded=true]')) {
+        e.preventDefault();
+        showAccountMenu(false,true);
       }
     });
-
-    document.querySelectorAll('[data-sidebar-user-avatar]').forEach((el) => {
-      if (user && avatar) {
-        el.style.background = avatar.bg;
-        el.textContent = avatar.icon;
-      } else {
-        el.style.background = 'linear-gradient(135deg, #e2705a, #c9523c)';
-        el.textContent = '◈';
-      }
+    function dismiss(e) {
+      if (!accountSlot.contains(e.target)) showAccountMenu(false);
+    }
+    document.addEventListener('click', dismiss);
+    document.addEventListener('focusin', dismiss);
+    global.addEventListener('hashchange', () => {
+      showAccountMenu(false);
+      document.getElementById('account-dialog')?.close();
+    });
+    global.addEventListener('pagehide', () => {
+      showAccountMenu(false);
+      document.getElementById('account-dialog')?.close();
     });
   }
 
@@ -397,12 +510,6 @@
     initTilt(document);
     initCounters(document);
 
-    document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
-      if (btn.dataset.themeBound === '1') return;
-      btn.dataset.themeBound = '1';
-      btn.addEventListener('click', toggleThemeQuick);
-    });
-
     document.querySelectorAll('canvas[data-ambient-particles]').forEach((c) => {
       if (c.dataset.ambientMounted === '1') return;
       c.dataset.ambientMounted = '1';
@@ -439,8 +546,11 @@
 
   global.MathHelpFX = {
     applySettings,
-    toggleThemeQuick,
+    renderPhoto,
     hydrateAccountUI,
+    studyTarget,
+    loginURL,
+    logout,
     initReveal,
     initTilt,
     initCounters,

@@ -639,8 +639,8 @@
   .hero-lead { margin-inline: auto; }
 }
 @media (max-width: 720px) {
-  .nav-actions .nav-auth-slot { display: none; }
-  .mobile-account { display: flex; gap: .5rem; }
+  html:not(.signed-in) .nav-actions .nav-auth-slot { display: none; }
+  html:not(.signed-in) .mobile-account { display: flex; gap: .5rem; }
   .mobile-account a { white-space: normal; }
   .nav-bar, .nav-actions { gap: .35rem; }
   .form-row-2, .tools-grid { grid-template-columns: minmax(0,1fr); }

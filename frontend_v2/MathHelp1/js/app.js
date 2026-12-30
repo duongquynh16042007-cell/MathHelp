@@ -9,15 +9,32 @@
   const ME = window.MathEngine;
   const MR = window.MathRender;
   const Store = window.MathHelpStorage;
+  const FX = window.MathHelpFX;
   function hasSession() {
     if (Store.getCurrentUser()) return true;
-    location.replace("login.html");
+    location.replace(FX.loginURL(location.hash));
     return false;
   }
   if (!hasSession()) return;
-  window.addEventListener("pageshow", e => { if (e.persisted && hasSession()) routeApp(); });
-  window.addEventListener("storage", hasSession);
-  const FX = window.MathHelpFX;
+  let sessionUser = Store.getCurrentUser();
+  window.addEventListener('pageshow', e => {
+    if (e.persisted && hasSession()) {
+      sessionUser = Store.getCurrentUser();
+      routeApp();
+    }
+  });
+  window.addEventListener('storage', () => {
+    const user = Store.getCurrentUser();
+    // A sign-out in another tab ends this session, including its return destination.
+    if (!user) {
+      location.replace('login.html');
+      return;
+    }
+    const switched = user.id !== sessionUser.id || user.role !== sessionUser.role;
+    sessionUser = user;
+    if (switched) routeApp();
+    else renderSidebar();
+  });
   const M3D = window.MathHelp3D;
   const LESSONS = window.MATHHELP_LESSONS || [];
   const QUIZZES = window.MATHHELP_QUIZZES || [];
@@ -252,15 +269,8 @@
         .join('');
 
       treeRoot.innerHTML =
-        '<nav class="course-links" aria-label="Trang học tập">' +
-        '<a href="#/home">Trang chủ</a><a href="#/roadmap">Lộ trình học tập</a></nav>' +
         chaptersHTML +
-        makeFolder("tools", "Phòng thí nghiệm & Bài tập", "4", toolsHTML) +
-        '<a href="settings.html" class="tree-item course-settings">⚙ Cài đặt trang web</a>';
-      treeRoot.querySelectorAll('.course-links a').forEach(a => {
-        if (a.hash === '#/' + page) a.setAttribute('aria-current','page');
-      });
-
+        makeFolder("tools", "Phòng thí nghiệm & Bài tập", "4", toolsHTML);
       treeRoot.querySelectorAll('.tree-folder-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const grp = btn.closest('.tree-group');
@@ -767,7 +777,7 @@
       '</div>' +
       '<div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border-soft);">' +
       toolButtonsHTML +
-      '<a class="btn btn-secondary btn-sm" href="' + (lesson.isCore ? '#/practice?lesson=' + lesson.id : '#/practice') + '">Bài tập ' + MR.escapeHTML(lesson.code) + '</a>' +
+      '<a class="btn btn-secondary btn-sm" href="' + (lesson.isCore ? '#/practice?lesson=' + lesson.id : '#/practice') + '">' + (lesson.isCore ? 'Bài tập ' + MR.escapeHTML(lesson.code) : 'Tất cả bài luyện tập') + '</a>' +
       '</div>' +
       '<details class="lesson-source"><summary>Nguồn tài liệu</summary>' + MR.escapeHTML(lesson.sourceNote) + '</details>' +
       '</section>' +
@@ -2333,9 +2343,8 @@
     appContent.querySelectorAll('[data-qz-filter]').forEach((btn) => {
       btn.setAttribute('aria-pressed', btn.classList.contains('btn-primary'));
       btn.addEventListener('click', () => {
-        quizFilterLesson = btn.dataset.qzFilter;
-        prepareQuizList(false);
-        paintPracticeView();
+        const filter = btn.dataset.qzFilter;
+        location.hash = filter === 'all' ? '#/practice' : '#/practice?lesson=' + filter;
       });
     });
 
@@ -2501,6 +2510,9 @@
       activeLesson3D.destroy();
       activeLesson3D = null;
     }
+    if (location.hash !== FX.studyTarget(location.hash)) {
+      history.replaceState(null, '', '#/home');
+    }
     const { segments, params } = parseRoute();
 
     if (segments[0] === 'lesson' && segments[1]) {
@@ -2541,7 +2553,8 @@
   });
 
   window.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || roleModal.open) return;
+    if (e.defaultPrevented || roleModal.open || document.querySelector('#account-dialog[open]')) return;
+    if (e.target.closest?.('.mh-account') && !e.ctrlKey && !e.metaKey) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       if (searchModal?.open) closeSearchModal();
@@ -2588,6 +2601,7 @@
   document.querySelectorAll('[data-app-role]').forEach((btn) => {
     btn.addEventListener('click', () => {
       Store.setRole(btn.dataset.appRole);
+      sessionUser = Store.getCurrentUser();
       closeRoleModal();
       routeApp();
     });

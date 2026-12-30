@@ -13,20 +13,10 @@
     motion3d: true,            // Auto-rotate 3D mathematical models
     tiltHover: true,           // 3D pointer tilt effect on cards
     particles: true,           // Ambient geometric lattice in hero/auth
-    rotationSpeed: 1.0,        // 0.4 .. 2.0
     fontScale: 'md',           // 'sm' | 'md' | 'lg'
     readingWidth: 'standard',  // 'compact' | 'standard' | 'wide'
     showSlideNotes: true       // Display slide verification callouts
   };
-
-  const AVATAR_PRESETS = [
-    { id: 'coral-stack', label: 'San hô Algo', bg: 'linear-gradient(135deg, #e2705a, #c9523c)', icon: '◈' },
-    { id: 'cyan-prism', label: 'Lăng kính Cyan', bg: 'linear-gradient(135deg, #0e7490, #2563eb)', icon: '✦' },
-    { id: 'ink-matrix', label: 'Mực than', bg: 'linear-gradient(135deg, #2a2b2f, #4b4d55)', icon: '⊞' },
-    { id: 'emerald-vec', label: 'Vector Lục bảo', bg: 'linear-gradient(135deg, #059669, #0d9488)', icon: '↗' },
-    { id: 'amber-sigma', label: 'Kỳ dị Hổ phách', bg: 'linear-gradient(135deg, #d97706, #b45309)', icon: 'Σ' },
-    { id: 'violet-lambda', label: 'Trị riêng Tím', bg: 'linear-gradient(135deg, #6d28d9, #9333ea)', icon: 'λ' }
-  ];
 
   function hashLocalSecret(input) {
     // Deterministic local-only digest for demo browser storage (not for server security)
@@ -66,8 +56,7 @@
     s.tiltHover = Boolean(s.tiltHover);
     s.particles = Boolean(s.particles);
     s.showSlideNotes = Boolean(s.showSlideNotes);
-    const spd = Number(s.rotationSpeed);
-    s.rotationSpeed = Number.isFinite(spd) ? Math.max(0.2, Math.min(2.4, spd)) : 1.0;
+    delete s.rotationSpeed;
     return s;
   }
 
@@ -214,8 +203,9 @@
   }
 
   /* -------------------- Local Account Management -------------------- */
-  function getAvatarPreset(avatarId) {
-    return AVATAR_PRESETS.find((p) => p.id === avatarId) || AVATAR_PRESETS[0];
+  function validPhoto(value) {
+    return typeof value === 'string' && value.length <= 100000 &&
+      /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(value);
   }
 
   function sanitizeUser(acc) {
@@ -226,7 +216,7 @@
       email: acc.email,
       username: acc.username || acc.email.split('@')[0],
       role: acc.role || 'student',
-      avatar: acc.avatar || 'cyan-prism',
+      photo: validPhoto(acc.photo) ? acc.photo : '',
       goal: acc.goal || 'Ôn tập chuyên sâu Bài 9, 10, 11, 13',
       focusChapters: Array.isArray(acc.focusChapters) ? acc.focusChapters : [9, 10, 11, 13],
       createdAt: acc.createdAt || ''
@@ -273,7 +263,6 @@
       username: String(payload.username || email.split('@')[0]).trim(),
       passwordHash: hashLocalSecret(password),
       role,
-      avatar: payload.avatar || AVATAR_PRESETS[data.accounts.length % AVATAR_PRESETS.length].id,
       goal: String(payload.goal || 'Nắm vững trọng tâm Bài 9, 10, 11, 13').trim(),
       focusChapters: Array.isArray(payload.focusChapters) && payload.focusChapters.length
         ? payload.focusChapters
@@ -335,7 +324,6 @@
         username: targetRole === 'instructor' ? 'giangvien_demo' : 'sinhvien_demo',
         passwordHash: hashLocalSecret('mathhelp123'),
         role: targetRole,
-        avatar: targetRole === 'instructor' ? 'violet-orb' : 'cyan-prism',
         goal: targetRole === 'instructor'
           ? 'Trình chiếu ví dụ & đối chiếu slide Đại số tuyến tính'
           : 'Ôn thi đạt điểm cao 4 chương trọng tâm (Bài 9, 10, 11, 13)',
@@ -343,6 +331,9 @@
         createdAt: new Date().toLocaleString('vi-VN')
       };
       data.accounts.push(acc);
+    }
+    if (acc.id !== 'demo_' + targetRole || acc.passwordHash !== hashLocalSecret('mathhelp123')) {
+      return { ok: false, error: 'Hãy đăng nhập bằng email và mật khẩu của tài khoản này.' };
     }
     acc.role = targetRole;
     data.currentUserId = acc.id;
@@ -354,8 +345,7 @@
   function logoutAccount() {
     const data = safeRead();
     data.currentUserId = null;
-    safeWrite(data, 'account');
-    return true;
+    return safeWrite(data, 'account');
   }
 
   function updateProfile(patch) {
@@ -372,7 +362,13 @@
       acc.role = patch.role;
       data.role = patch.role;
     }
-    if (patch.avatar) acc.avatar = patch.avatar;
+    if (patch.photo !== undefined) {
+      if (patch.photo !== '' && !validPhoto(patch.photo)) {
+        return { ok: false, error: 'Ảnh không hợp lệ. Hãy chọn ảnh khác.' };
+      }
+      acc.photo = patch.photo;
+      delete acc.avatar;
+    }
     if (patch.goal !== undefined) acc.goal = String(patch.goal).trim();
     if (Array.isArray(patch.focusChapters) && patch.focusChapters.length) {
       acc.focusChapters = patch.focusChapters;
@@ -392,8 +388,13 @@
     if (String(newPassword || '').length < 6) {
       return { ok: false, error: 'Mật khẩu mới cần tối thiểu 6 ký tự.' };
     }
+    if (currentPassword === newPassword) {
+      return { ok: false, error: 'Hãy chọn mật khẩu mới khác mật khẩu hiện tại.' };
+    }
     acc.passwordHash = hashLocalSecret(newPassword);
-    safeWrite(data, 'account');
+    if (!safeWrite(data, 'account')) {
+      return { ok: false, error: 'Không thể lưu mật khẩu. Hãy kiểm tra quyền lưu dữ liệu.' };
+    }
     return { ok: true };
   }
 
@@ -475,7 +476,6 @@
   }
 
   global.MathHelpStorage = {
-    AVATAR_PRESETS,
     DEFAULT_SETTINGS,
     getState,
     setRole,
@@ -491,7 +491,6 @@
     getSettings,
     updateSettings,
     resetSettings,
-    getAvatarPreset,
     getCurrentUser,
     getAccountsCount,
     registerAccount,

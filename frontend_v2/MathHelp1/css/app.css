@@ -1370,8 +1370,7 @@ body.app-body {
     gap: 8px;
   }
 
-  .al-nav,
-  .al-topbar .nav-auth-slot {
+  .al-nav {
     display: none;
   }
 
@@ -1422,8 +1421,13 @@ body.app-body {
 #app-role-modal [aria-pressed=true] { background: var(--primary-soft); border-color: var(--primary); }
 #app-content:focus { outline: none; }
 .al-stepper-row .al-step-arrow { flex-shrink: 0; }
+@media (max-width: 1340px) {
+  .al-search-trigger { width: 40px; padding: 0; justify-content: center; }
+  .al-search-placeholder { display: none; }
+}
 @media (max-width: 1150px) {
-  .al-topbar .nav-auth-slot { display: none; }
+  .al-nav-link { padding-inline: 9px; }
+  .al-nav-link svg { display: none; }
 }
 @media (max-width: 900px) {
   .al-nav { display:none; }

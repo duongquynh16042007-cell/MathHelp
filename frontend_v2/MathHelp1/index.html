@@ -36,15 +36,15 @@
           <li><a href="#mo-hinh-3d">Mô hình 3D</a></li>
           <li><a href="#cong-cu">Công cụ</a></li>
           <li><a href="#gop-y">Ghi chú</a></li>
-          <li class="mobile-account" data-nav-auth-slot></li>
+          <li class="mobile-account">
+            <a class="btn btn-secondary btn-sm nav-auth-btn" href="login.html">Đăng nhập</a>
+            <a class="btn btn-primary btn-sm nav-auth-btn" href="register.html">Đăng ký</a>
+          </li>
         </ul>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="icon-circle-btn" data-theme-toggle aria-label="Đổi giao diện Sáng/Tối">
-          <span class="theme-icon">☾</span>
-        </button>
-        <a class="icon-circle-btn" href="settings.html" title="Cài đặt trang web" aria-label="Cài đặt trang web">⚙</a>
+        <a class="icon-circle-btn" data-guest-settings href="settings.html" title="Cài đặt trang web" aria-label="Cài đặt trang web">⚙</a>
         <div class="nav-auth-slot" data-nav-auth-slot>
           <a class="btn btn-secondary btn-sm nav-auth-btn" href="login.html">Đăng nhập</a>
           <a class="btn btn-primary btn-sm nav-auth-btn" href="register.html">Đăng ký</a>
@@ -295,6 +295,7 @@
   <script src="js/math-render.js"></script>
   <script src="js/math-engine.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/tutor.js"></script>
   <script src="js/ui-fx.js"></script>
   <script src="js/models-3d.js"></script>
   <script src="js/landing.js"></script>

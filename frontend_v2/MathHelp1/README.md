@@ -7,3 +7,15 @@ Bạn có thể xem trực tiếp trên điện thoại hoặc máy tính mà kh
 Để thử 13 bài học và các mô hình tương tác, chọn **Bắt đầu học** → **Sinh viên** hoặc **Giảng viên** trong phần hồ sơ mẫu → **Lộ trình học tập**.
 
 Bản xem thử dùng dữ liệu lưu trên trình duyệt. Hãy dùng hồ sơ mẫu và tránh nhập mật khẩu thật.
+
+## Trợ lý học tập trên máy
+
+Bản trực tuyến hỗ trợ tra cứu ý chính, ví dụ và lỗi dễ nhầm từ học liệu. Để trò chuyện với Gemini, dùng Node.js 22.9 trở lên trong thư mục này.
+
+1. Tạo khóa trên [Google AI Studio](https://aistudio.google.com/apikey).
+2. Tạo tệp `.env.local` với một dòng `GEMINI_API_KEY=khóa_của_bạn`. Có thể đặt thêm `GEMINI_MODEL` theo mô hình được cấp cho dự án. Giữ tệp này trên máy.
+3. Chạy `node server.cjs`, mở [MathHelp](http://localhost:8781/), đăng nhập rồi chọn **Trợ lý AI** ở góc phải. Nếu máy chủ đã chạy, chỉ cần đóng và mở lại trợ lý sau khi thêm khóa.
+
+Các nút tra cứu học liệu hoạt động tại chỗ. Khi bạn gửi câu hỏi, máy chủ chuyển câu hỏi, nội dung học liên quan và tối đa hai lượt trao đổi gần nhất tới Gemini. Tránh nhập thông tin cá nhân vào câu hỏi. Đóng hộp thoại để kết thúc cuộc trò chuyện.
+
+Dùng `node --test tests/tutor.test.cjs` để chạy kiểm thử máy chủ với phản hồi mô phỏng.

@@ -1,7 +1,3 @@
-.course-links { display: grid; gap: 3px; border-bottom: 1px solid var(--border); margin: 0 0 .65rem; padding: 0 0 .65rem; }
-.course-links a { padding: .55rem .8rem; color: var(--text); font-weight: 700; font-size: .92rem; border-radius: 9px; text-decoration: none; }
-.course-links a:hover, .course-links a[aria-current], .course-settings:hover { color: var(--primary); background: var(--primary-soft); }
-.course-settings { margin-top: .8rem; font-weight: 650; }
 .roadmap-title { font-size: clamp(1.55rem, 4vw, 2rem); margin: 0 0 1rem; }
 .roadmap-chapter { grid-column: 1/-1; margin: .6rem 0 .15rem; font-size: 1.1rem; }
 .roadmap-chapter:first-child { margin-top: 0; }

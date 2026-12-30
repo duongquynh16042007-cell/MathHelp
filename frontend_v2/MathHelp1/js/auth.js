@@ -1,6 +1,6 @@
 /* ==========================================================================
    MathHelp — Auth Controller (login.html, register.html)
-   Local Account Registration, Sign-In, 3-Step Onboarding Wizard & 3D Preview
+   Local Account Registration, Sign-In & 3D Preview
    ========================================================================== */
 (function () {
   'use strict';
@@ -23,12 +23,11 @@
   if (authCanvas && M3D) {
     const sceneMap = {
       login: 'crystal3d',
-      register: 'svd3d',
-      create: 'quadratic3d'
+      register: 'svd3d'
     };
     M3D.mount(authCanvas, {
       scene: sceneMap[pageType] || 'crystal3d',
-      preset: pageType === 'create' ? 'spd' : 'default',
+      preset: 'default',
       autoRotate: true,
       interactive: true
     });
@@ -75,30 +74,32 @@
     });
   }
 
+  const next = FX.studyTarget(new URLSearchParams(location.search).get('next'));
+  if (next !== '#/home') {
+    document.querySelectorAll('a[href="login.html"], a[href="register.html"]').forEach(a => {
+      a.setAttribute('href', a.getAttribute('href') + '?next=' + encodeURIComponent(next));
+    });
+  }
+  function enterApp() {
+    if (Store.getCurrentUser()) location.replace('app.html' + next);
+  }
+
   /* -------------------- 4. LOGIN PAGE -------------------- */
   if (pageType === 'login') {
-    const curUser = Store.getCurrentUser();
     const signedBox = document.getElementById('already-signed-in-box');
-    if (curUser && signedBox) {
-      const av = Store.getAvatarPreset(curUser.avatar);
-      signedBox.hidden = false;
-      signedBox.innerHTML =
-        '<div class="callout callout-ok" style="margin:0; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; flex-wrap:wrap;">' +
-        '<div style="display:flex; align-items:center; gap:0.6rem;">' +
-        '<span class="mini-avatar" style="background:' + av.bg + ';">' + av.icon + '</span>' +
-        '<div><strong>Đang đăng nhập: ' + esc(curUser.fullName) + '</strong><div style="font-size:0.8rem; color:var(--text-muted);">' + esc(curUser.email) + '</div></div>' +
-        '</div>' +
-        '<div style="display:flex; gap:0.4rem;">' +
-        '<a class="btn btn-primary btn-sm" href="app.html#/home">Trang chủ</a>' +
-        '<button type="button" id="btn-login-logout" class="btn btn-secondary btn-sm">Đăng xuất</button>' +
-        '</div>' +
-        '</div>';
-      document.getElementById('btn-login-logout')?.addEventListener('click', () => {
-        Store.logoutAccount();
-        signedBox.hidden = true;
-        if (FX) FX.toast('Đã đăng xuất khỏi tài khoản cục bộ.', 'info');
-      });
+    function syncSignedIn() {
+      signedBox.hidden = !Store.getCurrentUser();
+      signedBox.replaceChildren();
+      if (signedBox.hidden) return;
+      const resume = document.createElement('a');
+      resume.className = 'btn btn-secondary btn-sm';
+      resume.href = 'app.html' + next;
+      resume.textContent = next === '#/home' ? 'Về trang chủ' : 'Tiếp tục học';
+      signedBox.append(resume);
     }
+    syncSignedIn();
+    window.addEventListener('pageshow',syncSignedIn);
+    window.addEventListener('storage',syncSignedIn);
 
     const form = document.getElementById('login-form');
     const fb = document.getElementById('login-feedback');
@@ -125,9 +126,7 @@
         FX.burst();
         FX.toast('Đăng nhập thành công!', 'success');
       }
-      setTimeout(() => {
-        window.location.href = 'app.html#/home';
-      }, 650);
+      setTimeout(enterApp, 650);
     });
 
     document.querySelectorAll('[data-quick-demo]').forEach((btn) => {
@@ -139,9 +138,7 @@
             FX.burst();
             FX.toast('Đã đăng nhập nhanh: ' + res.user.fullName, 'success');
           }
-          setTimeout(() => {
-            window.location.href = 'app.html#/home';
-          }, 520);
+          setTimeout(enterApp, 520);
         }
       });
     });
@@ -198,9 +195,7 @@
         FX.burst();
         FX.toast('Tạo tài khoản MathHelp thành công!', 'success');
       }
-      setTimeout(() => {
-        window.location.href = 'app.html#/home';
-      }, 750);
+      setTimeout(enterApp, 750);
     });
   }
 
