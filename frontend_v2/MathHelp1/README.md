@@ -1,12 +1,12 @@
 # MathHelp · Đại số tuyến tính
 
-**[Mở giao diện MathHelp trực tuyến →](https://raw.githack.com/duongquynh16042007-cell/MathHelp/09625bff02cb47438386e10784266406d7f8389b/frontend_v2/MathHelp1/index.html)**
+**[Mở giao diện MathHelp trực tuyến →](https://html-preview.github.io/?url=https://raw.githubusercontent.com/duongquynh16042007-cell/MathHelp/d62a1c70eb598ee10a1b9116629a706201265e68/frontend_v2/MathHelp1/index.html)**
 
-Nếu raw.githack.com hiện thông báo **One more step**, chọn **Open the page** để vào MathHelp. Bạn có thể xem trên điện thoại hoặc máy tính mà không cần cài đặt hay đăng nhập GitHub.
+Liên kết mở thẳng trang giới thiệu MathHelp trên điện thoại và máy tính. Bạn không cần cài đặt hay đăng nhập GitHub.
 
 Để thử 13 bài học và các mô hình tương tác, chọn **Bắt đầu học** → **Sinh viên** hoặc **Giảng viên** trong phần hồ sơ mẫu → **Lộ trình học tập**.
 
-Bản xem thử dùng dữ liệu lưu trên trình duyệt. Hãy dùng hồ sơ mẫu và tránh nhập mật khẩu thật.
+Bản xem thử lưu dữ liệu trong trình duyệt trên tên miền dùng chung. Hãy dùng hồ sơ mẫu và tránh nhập mật khẩu thật hoặc thông tin cá nhân.
 
 ## Trợ lý học tập trên máy
 
