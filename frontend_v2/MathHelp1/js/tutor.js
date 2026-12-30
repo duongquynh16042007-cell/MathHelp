@@ -7,7 +7,7 @@
       const script = document.createElement('script');
       script.onload = resolve;
       script.onerror = reject;
-      script.src = src;
+      script.src = window.MathHelpFX.scriptURL(src);
       document.head.append(script);
     });
   }

@@ -76,12 +76,14 @@
 
   const next = FX.studyTarget(new URLSearchParams(location.search).get('next'));
   if (next !== '#/home') {
-    document.querySelectorAll('a[href="login.html"], a[href="register.html"]').forEach(a => {
-      a.setAttribute('href', a.getAttribute('href') + '?next=' + encodeURIComponent(next));
-    });
+    for (const page of ['login.html', 'register.html']) {
+      document.querySelectorAll('a[href$="' + page + '"]').forEach(a => {
+        a.href = FX.pageURL(page + '?next=' + encodeURIComponent(next));
+      });
+    }
   }
   function enterApp() {
-    if (Store.getCurrentUser()) location.replace('app.html' + next);
+    if (Store.getCurrentUser()) location.replace(FX.pageURL('app.html' + next));
   }
 
   /* -------------------- 4. LOGIN PAGE -------------------- */

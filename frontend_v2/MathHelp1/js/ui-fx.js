@@ -34,6 +34,42 @@
     return { settings: s, resolvedTheme: resolved };
   }
 
+  // Git-Forge HTML Preview sets <base> to the raw source. Keep navigation
+  // inside the viewer, including links created after the initial render.
+  const preview = location.hostname === 'html-preview.github.io' &&
+    new URL(document.baseURI).hostname === 'raw.githubusercontent.com';
+
+  function pageURL(path) {
+    if (!preview) return path;
+    if (path.startsWith('#')) return new URL(path, location.href).href;
+    const page = new URL(path, document.baseURI);
+    const query = page.search ? '&' + page.search.slice(1) : '';
+    return location.origin + '/?url=' + page.origin + page.pathname + query + page.hash;
+  }
+
+  // GitHub serves raw JS as text. Use the same repository revision on
+  // jsDelivr for scripts requested after the preview has loaded.
+  function scriptURL(path) {
+    if (!preview) return path;
+    return new URL(path, document.baseURI).href.replace(
+      /^https:\/\/raw\.githubusercontent\.com\/([^/]+\/[^/]+)\/([^/]+)\//,
+      'https://cdn.jsdelivr.net/gh/$1@$2/'
+    );
+  }
+
+  if (preview) {
+    function resolveLink(event) {
+      const link = event.target.closest('a[href]');
+      const path = link?.getAttribute('href');
+      if (/^(?:#|(?:index|login|register|app|settings)\.html(?:[?#]|$))/.test(path)) {
+        link.href = pageURL(path);
+      }
+    }
+    for (const type of ['click', 'auxclick', 'contextmenu']) {
+      document.addEventListener(type, resolveLink, true);
+    }
+  }
+
   // The only supported return destinations are routes within this study app.
   function studyTarget(hash) {
     const route = /^#\/(?:home|roadmap|lesson\/(?:[1-9]|1[0-3])|practice(?:\?lesson=(?:9|10|11|13))?|tools\/(?:projection|svd|symmetric)(?:\?preset=[a-z0-9_]+)?)$/;
@@ -42,7 +78,7 @@
 
   function loginURL(hash) {
     const target = studyTarget(hash);
-    return target === '#/home' ? 'login.html' : 'login.html?next=' + encodeURIComponent(target);
+    return pageURL(target === '#/home' ? 'login.html' : 'login.html?next=' + encodeURIComponent(target));
   }
 
   const icons = {
@@ -128,7 +164,7 @@
   }
 
   function logout() {
-    if (Store.logoutAccount()) location.replace('index.html');
+    if (Store.logoutAccount()) location.replace(pageURL('index.html'));
     else toast('Đăng xuất chưa thành công. Hãy kiểm tra quyền lưu dữ liệu.', 'error');
   }
 
@@ -549,6 +585,8 @@
     renderPhoto,
     hydrateAccountUI,
     studyTarget,
+    pageURL,
+    scriptURL,
     loginURL,
     logout,
     initReveal,

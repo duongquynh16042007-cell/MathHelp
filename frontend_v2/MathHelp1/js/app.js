@@ -27,7 +27,7 @@
     const user = Store.getCurrentUser();
     // A sign-out in another tab ends this session, including its return destination.
     if (!user) {
-      location.replace('login.html');
+      location.replace(FX.loginURL('#/home'));
       return;
     }
     const switched = user.id !== sessionUser.id || user.role !== sessionUser.role;
@@ -2511,7 +2511,7 @@
       activeLesson3D = null;
     }
     if (location.hash !== FX.studyTarget(location.hash)) {
-      history.replaceState(null, '', '#/home');
+      history.replaceState(null, '', FX.pageURL('#/home'));
     }
     const { segments, params } = parseRoute();
 
