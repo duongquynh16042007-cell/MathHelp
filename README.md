@@ -1,5 +1,14 @@
 # MathHelp — Toán 3D
 
+## Giải tích hàm nhiều biến — nhatnew
+
+[Mã nguồn trong thư mục nhatnew](./nhatnew/) · [Mở website trên máy](http://localhost:8781/)
+
+Để mở website, vào thư mục `nhatnew` và chạy `node server.cjs`. Website dùng địa chỉ trên khi máy chủ đang chạy.
+
+## Dự án Toán 3D
+
+
 [Truy cập website MathHelp trên GitHub Pages](https://ducnhatnguyen18-svg.github.io/AICHALLENGE/)
 
 

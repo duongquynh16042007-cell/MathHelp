@@ -1,0 +1,6 @@
+{
+  "name": "MathHelp — Giải tích hàm nhiều biến",
+  "description": "Nền tảng học Giải tích hàm nhiều biến trực quan và tương tác theo bài giảng TS. Nguyễn Hữu Thọ (ĐH Thủy Lợi), gồm 13 bài học chuẩn hoá, 4 mô hình 3D xoay được, bài tập kiểm tra và trợ lý Gemini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
