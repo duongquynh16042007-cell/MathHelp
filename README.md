@@ -2,9 +2,9 @@
 
 ## Giải tích hàm nhiều biến — nhatnew
 
-[Mã nguồn trong thư mục nhatnew](./nhatnew/) · [Mở website trên máy](http://localhost:8781/)
+[Mã nguồn trong thư mục nhatnew](./nhatnew/) · [Mở website](https://ducnhatnguyen18-svg.github.io/AICHALLENGEnew/)
 
-Để mở website, vào thư mục `nhatnew` và chạy `node server.cjs`. Website dùng địa chỉ trên khi máy chủ đang chạy.
+Website công khai trên GitHub Pages hiển thị giao diện tĩnh. Để dùng trợ lý AI, chạy `node server.cjs` trong thư mục `nhatnew` rồi mở http://localhost:8781/.
 
 ## Dự án Toán 3D
 

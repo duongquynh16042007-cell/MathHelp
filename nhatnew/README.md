@@ -1,8 +1,8 @@
 # MathHelp · Giải tích hàm nhiều biến
 
-[Mở website trên máy](http://localhost:8781/)
+[Mở website trên GitHub Pages](https://ducnhatnguyen18-svg.github.io/AICHALLENGEnew/)
 
-Chạy `node server.cjs` trong thư mục này, sau đó mở liên kết trên. Liên kết hoạt động khi máy chủ đang chạy trên máy của bạn.
+GitHub Pages phục vụ giao diện tĩnh. Để dùng trợ lý AI, chạy `node server.cjs` trong thư mục này và mở http://localhost:8781/.
 
 
 Ứng dụng học tập tương tác môn **Giải tích hàm nhiều biến** giữ nguyên toàn bộ kiến trúc, bố cục, hệ màu/token, điều hướng, chế độ đọc kép, mô hình 3D và cơ chế trợ lý AI bảo mật của kho `MathHelp/frontend_MathDSTT` (nhánh `DuongQuynh`).
