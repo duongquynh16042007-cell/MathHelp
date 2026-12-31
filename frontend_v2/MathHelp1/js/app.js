@@ -779,7 +779,6 @@
       toolButtonsHTML +
       '<a class="btn btn-secondary btn-sm" href="' + (lesson.isCore ? '#/practice?lesson=' + lesson.id : '#/practice') + '">' + (lesson.isCore ? 'Bài tập ' + MR.escapeHTML(lesson.code) : 'Tất cả bài luyện tập') + '</a>' +
       '</div>' +
-      '<details class="lesson-source"><summary>Nguồn tài liệu</summary>' + MR.escapeHTML(lesson.sourceNote) + '</details>' +
       '</section>' +
       '</aside>' +
       '</div>';
