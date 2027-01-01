@@ -1,8 +1,8 @@
 # MathHelp · Đại số tuyến tính và Xác suất thống kê
 
-**[Mở giao diện MathHelp trực tuyến →](https://html-preview.github.io/?url=https://raw.githubusercontent.com/duongquynh16042007-cell/MathHelp/DuongQuynh/frontend_v2/MathHelp1/index.html)**
+**[Mở MathHelp trực tuyến →](https://raw.githack.com/duongquynh16042007-cell/MathHelp/Tiqi/MathHelp1_DSTT_XSTK/index.html)**
 
-Liên kết mở thẳng MathHelp trên điện thoại và máy tính, không cần cài đặt hay đăng nhập GitHub. Bản xem tự cập nhật theo nhánh `DuongQuynh`. Nếu vừa đẩy mã mới mà vẫn thấy bản cũ, hãy đợi bộ nhớ đệm cập nhật rồi tải lại trang.
+Liên kết chạy trên điện thoại và máy tính, không cần cài đặt hay đăng nhập GitHub. Nếu hiện trang “One more step”, bấm **Open the page**. Bản xem lấy từ nhánh `Tiqi`. Nếu vừa đẩy mã mới mà vẫn thấy bản cũ, hãy đợi vài phút rồi tải lại trang.
 
 Để thử bài học, chọn **Bắt đầu học**, chọn môn rồi chọn hồ sơ mẫu **Sinh viên** hoặc **Giảng viên**. Nếu bạn đăng nhập trước khi chọn môn, MathHelp sẽ hỏi môn khi bạn học lần đầu. Lần sau, chọn **Học tiếp** để trở lại vị trí đã lưu.
 
