@@ -322,8 +322,12 @@
     }
 
     appContent.querySelectorAll('.tool-tab-link.active').forEach(link => link.setAttribute('aria-current','page'));
-    if (sideRoleName) sideRoleName.textContent = trial ? 'Đang học thử' : sum.roleLabel;
-    if (sideProgressMini) sideProgressMini.textContent = sum.completed + ' / ' + sum.totalLessons;
+    if (sideRoleName) {
+      const name = trial ? 'Đang học thử' : sessionUser.fullName || sum.roleLabel;
+      sideRoleName.textContent = sideRoleName.title = name;
+      document.getElementById('side-role-kind').textContent = trial ? 'Lưu trên trình duyệt này' : sessionUser.role === 'instructor' ? 'Giảng viên' : 'Sinh viên';
+    }
+    if (sideProgressMini) sideProgressMini.textContent = sum.completed + '/' + sum.totalLessons;
     const progressBar = document.getElementById('side-progress-bar');
     if (progressBar) progressBar.style.width = sum.pct + '%';
     if (syncPill) {

@@ -23,3 +23,4 @@ Mở `http://127.0.0.1:8781`. MathHelpAI cần khóa Gemini riêng, cách cấu 
 
 - [MathHelp1_DSTT_XSTK](MathHelp1_DSTT_XSTK): mã nguồn và kiểm thử.
 - [MathHelp1_DSTT_XSTK/docs](MathHelp1_DSTT_XSTK/docs): báo cáo hoàn thiện và các masterprompt.
+- [docs](docs): 7 tài liệu nghiên cứu và hồ sơ TLU AI Challenge 2027 của giai đoạn trước.

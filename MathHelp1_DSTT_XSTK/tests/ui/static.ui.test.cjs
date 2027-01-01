@@ -30,6 +30,8 @@ test('Bản tĩnh dùng thử được cả hai môn, lưu trong trình duyệt 
     await page.click('[data-study=xstk]');
     await page.until(() => location.hash === '#/xstk/lesson/1' && document.querySelector('#lesson-lab')?.childElementCount > 0);
     await page.click('[data-set-status=completed]');
+    await page.until(() => document.querySelector('#side-progress-mini').textContent === '1/14');
+    assert.deepEqual(await page.eval(() => ['side-role-name', 'side-role-kind'].map(id => document.getElementById(id).textContent)), ['Minh Anh — K65 CNTT', 'Sinh viên']);
     await page.goto(base + '/settings.html');
     assert.equal(await page.eval(() => MathHelpStorage.getLessonStatus(1, 'xstk')), 'completed');
     assert.equal(await page.eval(() => typeof window.MathHelpSession), 'undefined');

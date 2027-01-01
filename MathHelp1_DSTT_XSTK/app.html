@@ -87,24 +87,27 @@
         <!-- Populated dynamically as Algo Lab collapsible folder tree -->
       </div>
 
-      <!-- Bottom Pinned Progress Pill (Algo Lab Signature) -->
+      <!-- Tiến độ và người đang học, gom trong một thẻ ở cuối danh mục -->
       <div class="al-side-foot">
-        <a class="al-progress-pill" data-course-path="/home" href="#/home" title="Xem bảng tiến độ chi tiết">
-          <div class="al-progress-row">
-            <span>Tiến độ</span>
-            <strong id="side-progress-mini" class="tabular">0 / 13</strong>
-          </div>
-          <div class="al-progress-track">
-            <div id="side-progress-bar" class="al-progress-fill" style="width:0%;"></div>
-          </div>
-        </a>
+        <div class="side-card">
+          <a class="side-progress" data-course-path="/home" href="#/home" title="Xem bảng tiến độ chi tiết">
+            <span class="side-progress-row">
+              <span>Tiến độ</span>
+              <span><strong id="side-progress-mini" class="tabular">0/13</strong> bài</span>
+            </span>
+            <span class="side-progress-track"><span id="side-progress-bar" style="width:0%;"></span></span>
+          </a>
 
-        <div class="al-side-role-row">
-          <div class="al-side-user">
+          <div class="side-person">
             <span class="mini-avatar" data-sidebar-user-avatar></span>
-            <strong id="side-role-name">Sinh viên</strong>
+            <span class="side-person-text">
+              <strong id="side-role-name">Sinh viên</strong>
+              <small id="side-role-kind"></small>
+            </span>
+            <button type="button" id="btn-app-role-modal" class="side-role-btn" aria-label="Đổi vai trò" title="Đổi vai trò">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg>
+            </button>
           </div>
-          <button type="button" id="btn-app-role-modal" class="al-mini-text-btn">Đổi vai trò</button>
         </div>
       </div>
     </aside>

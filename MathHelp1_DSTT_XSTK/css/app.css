@@ -392,101 +392,121 @@ body.app-body {
   background: var(--coral);
 }
 
-/* Bottom Progress Pill in Sidebar */
+/* Thẻ tiến độ và người học ở cuối danh mục */
 .al-side-foot {
   padding: 10px 12px 12px;
   border-top: 1px solid var(--border);
-  display: grid;
-  gap: 8px;
   background: var(--page);
 }
 
-.al-progress-pill {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 6px;
-  min-height: 46px;
-  padding: 8px 11px;
+.side-card {
+  border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--paper-raised);
-  border: 1px solid var(--border);
   box-shadow: var(--shadow-ctl);
-  text-decoration: none;
-  color: var(--ink);
+  overflow: hidden;
 }
 
-.al-progress-pill:hover {
-  border-color: var(--border-strong);
-  text-decoration: none;
-}
-
-.al-progress-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.8rem;
+.side-progress {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px 12px;
   color: var(--ink-3);
+  font-size: 0.8rem;
+  text-decoration: none;
 }
 
-.al-progress-row strong {
+.side-progress:hover {
+  background: var(--hover-tint);
+  text-decoration: none;
+}
+
+.side-progress-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.side-progress-row strong {
   color: var(--ink);
+  font-size: 0.92rem;
   font-weight: 750;
 }
 
-.al-progress-track {
+.side-progress-track {
+  display: block;
   height: 6px;
   border-radius: 999px;
   background: var(--paper-sunk-strong);
   overflow: hidden;
 }
 
-.al-progress-fill {
+.side-progress-track > span {
+  display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: inherit;
   background: var(--coral);
   transition: width 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-.al-side-role-row {
+.side-person {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 0 2px;
+  gap: 10px;
+  padding: 9px 8px 9px 12px;
+  border-top: 1px solid var(--border);
 }
 
-.al-side-user {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
+.side-person .mini-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 0.9rem;
+}
+
+.side-person-text {
   flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.35;
 }
 
-.al-side-user strong {
-  font-size: 0.8rem;
-  color: var(--ink-2);
+.side-person-text strong {
+  color: var(--ink);
+  font-size: 0.84rem;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
-.al-mini-text-btn {
-  border: none;
+.side-person-text small {
+  color: var(--ink-3);
+  font-size: 0.75rem;
+}
+
+.side-role-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
   background: transparent;
-  color: var(--coral-ink);
-  font: inherit;
-  font-size: 0.76rem;
-  font-weight: 700;
+  color: var(--ink-3);
   cursor: pointer;
-  padding: 2px 5px;
-  border-radius: 5px;
-  white-space: nowrap;
 }
 
-.al-mini-text-btn:hover {
-  background: var(--coral-100);
+.side-role-btn:hover {
+  background: var(--hover-tint);
+  color: var(--primary);
+}
+
+@media (pointer: coarse) {
+  .side-role-btn { width: 44px; height: 44px; }
 }
 
 .sidebar-overlay {
@@ -1524,8 +1544,6 @@ body.app-body {
 .al-rail .tree-item { white-space: normal; text-align: left; width:100%; background: transparent; border: 0; cursor: pointer; }
 .al-rail .tree-item:hover { background: var(--hover-tint); }
 .tree-folder-label, .tree-item-text { white-space: normal; line-height: 1.4; }
-.al-side-role-row { min-height: 40px; }
-.al-mini-text-btn { min-height: 32px; }
 .al-step-body { font-size: 1rem; line-height: 1.65; }
 .al-code-body { font-size: .88rem; }
 #app-role-modal [data-app-role] { flex-wrap: wrap; gap: .4rem; }
