@@ -18,12 +18,17 @@ Dự án sinh viên ngành Công nghệ thông tin — Trường Đại học Th
 - **[Bấm vào đây để mở trang web](https://htmlpreview.github.io/?https://github.com/duongquynh16042007-cell/MathHelp/blob/Tiqi/MathHelp1/index.html)** ([link dự phòng](https://raw.githack.com/duongquynh16042007-cell/MathHelp/Tiqi/MathHelp1/index.html))
 - **Mã nguồn (Node.js + Express + PostgreSQL) và cách chạy đầy đủ:** [MathHelp1/README.md](MathHelp1/README.md)
 
+### 4. MathHelp1 bản Đại số tuyến tính và Xác suất thống kê (27 bài, 162 câu luyện tập, 7 công cụ)
+- **Xem thử trực tuyến:** https://raw.githack.com/duongquynh16042007-cell/MathHelp/Tiqi/MathHelp1_DSTT_XSTK/index.html
+- **Dùng đầy đủ tài khoản, lớp học, thi thử và MathHelpAI:** tải về rồi chạy `node server.cjs`, xem [MathHelp1_DSTT_XSTK/README.md](MathHelp1_DSTT_XSTK/README.md)
+
 ## Cấu trúc kho lưu trữ (Nhánh làm việc: `Tiqi`)
 
 - `docs/` — Bộ 07 tài liệu nghiên cứu tiền khả thi, khảo sát AMAS, đề Pre/Post-test đồng cấu, đặc tả 04 Phòng thí nghiệm động đối chiếu trực tiếp bộ 13 tiết Toán 3 / Đại số tuyến tính CNTT (TS. Vũ Nam Phong), đặc tả AI Tutor Socratic + SymPy, kiến trúc UX/UI (`dilum.dev/vi` + Algo Lab + Designed to Scale + SportCoach), kiến trúc Backend FastAPI và bộ khung hồ sơ dự thi TLU AI Challenge 2027.
 - `frontend/` — Ứng dụng web giao diện **Architectural Lab Workbench** (Hỗ trợ Chế độ Sáng/Tối, 3-Pane Lab Workbench, 04 Phòng thí nghiệm tương tác 10 bước, AI Math Tutor Socratic đồng bộ `Lab-State JSON`, Không gian cá nhân & Quản trị Admin Lite, tối ưu di động với thanh điều hướng nổi đáy màn hình).
 - `MathHelpDQ/` — Phiên bản **MathHelp1 Full-Stack** (HTML/CSS/JS + FastAPI + SQLAlchemy 2.x + Alembic + PostgreSQL 16 + NumPy/SciPy/SymPy + CI/Docker/Render + tài liệu vận hành & kiểm thử).
 - `MathHelp1/` — Bản MathHelp1 mới 54 bài, 107 câu luyện tập (HTML/CSS/JS + Node.js/Express 5 + PostgreSQL 16).
+- `MathHelp1_DSTT_XSTK/` — Bản MathHelp1 cho Đại số tuyến tính và Xác suất thống kê (HTML/CSS/JS + Node.js, lưu bằng SQLite trên máy).
 
 ## Chạy nhanh Frontend cục bộ
 

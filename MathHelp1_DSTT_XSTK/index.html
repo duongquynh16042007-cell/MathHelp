@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MathHelp — Toán học mô phỏng</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="css/lesson-lab.css">
+  <link rel="stylesheet" href="css/xstk.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand" href="#gioi-thieu" aria-label="MathHelp — Trang giới thiệu">
+        <span class="brand-tile" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L21 8L12 13L3 8L12 3Z" fill="#f9f7f2" stroke="#2a2b2f" stroke-width="1.3"/>
+            <path d="M3 12.5L12 17.5L21 12.5" stroke="#e2705a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 16.5L12 21.5L21 16.5" stroke="#f7cec0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>
+          <span class="al-wordmark">Math<mark>Help</mark></span>
+        </span>
+      </a>
+
+      <button type="button" id="nav-toggle" class="nav-toggle" aria-expanded="false" aria-controls="nav-links">
+        Menu
+      </button>
+
+      <nav aria-label="Điều hướng chính">
+        <ul id="nav-links" class="nav-links">
+          <li><a href="#gioi-thieu">Giới thiệu</a></li>
+          <li><a href="#mo-hinh-3d">Mô hình 3D</a></li>
+          <li><a href="#xac-suat">Xác suất</a></li>
+          <li><a href="#cong-cu">Công cụ</a></li>
+          <li><a href="#gop-y">Ghi chú</a></li>
+          <li class="mobile-account">
+            <a class="btn btn-secondary btn-sm nav-auth-btn" href="login.html">Đăng nhập</a>
+            <a class="btn btn-primary btn-sm nav-auth-btn" href="register.html">Đăng ký</a>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a class="icon-circle-btn" data-guest-settings href="settings.html" title="Cài đặt trang web" aria-label="Cài đặt trang web">⚙</a>
+        <div class="nav-auth-slot" data-nav-auth-slot>
+          <a class="btn btn-secondary btn-sm nav-auth-btn" href="login.html">Đăng nhập</a>
+          <a class="btn btn-primary btn-sm nav-auth-btn" href="register.html">Đăng ký</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero + Live Interactive Preview -->
+    <section id="gioi-thieu" class="hero">
+      <canvas class="hero-ambient-canvas" data-ambient-particles aria-hidden="true"></canvas>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <h1>MathHelp <em>toán học mô phỏng</em></h1>
+          <p class="hero-lead">Khám phá Đại số tuyến tính và Xác suất thống kê qua mô hình tương tác và bài tập có lời giải từng bước.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" id="btn-landing-continue" href="login.html">Bắt đầu học →</a>
+            <a class="btn btn-secondary" id="btn-landing-register" href="register.html">Đăng ký</a>
+            <a id="try-course" class="btn btn-secondary" href="app.html#/home">Học thử</a>
+          </div>
+          <p class="course-size" id="course-size"></p>
+        </div>
+
+        <div class="preview-column">
+        <div id="trai-nghiem" class="preview-card" role="button" tabindex="0"
+             aria-label="Đổi đồ thị" aria-keyshortcuts="ArrowLeft ArrowRight">
+          <div id="preview-dstt">
+            <canvas id="hero-canvas" title="Bấm hoặc vuốt để đổi đồ thị"></canvas>
+            <span class="vector-handle" aria-hidden="true"></span>
+          </div>
+          <div id="binom-chart" hidden></div>
+        </div>
+        <p id="graph-tip" role="note">Kéo điểm b để đổi vectơ. Bấm, vuốt ngang hoặc dùng phím ← → để đổi đồ thị.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 3D Linear Algebra Studio Section -->
+    <section id="mo-hinh-3d" class="studio-3d-section">
+      <div class="container">
+        <div class="section-head reveal"><h2>Khám phá không gian 3D</h2></div>
+
+        <div class="studio-3d-grid reveal delay-1">
+          <div class="studio-viewport-card">
+            <div class="studio-canvas-stage">
+              <canvas id="studio-3d-canvas" role="img" aria-label="Khung mô hình 3D tương tác hiển thị phép chiếu vuông góc, elipxoit SVD và mặt bậc hai dạng toàn phương"></canvas>
+              <div class="studio-hud-top">
+                <span id="studio-scene-tag" class="studio-hud-badge">Kéo để xoay</span>
+                <div class="studio-hud-controls">
+                  <button type="button" id="studio-zoom-in" class="studio-mini-btn" title="Phóng to" aria-label="Phóng to">+</button>
+                  <button type="button" id="studio-zoom-out" class="studio-mini-btn" title="Thu nhỏ" aria-label="Thu nhỏ">−</button>
+                  <button type="button" id="studio-reset-cam" class="studio-mini-btn">Đặt lại góc</button>
+                </div>
+              </div>
+            </div>
+            <div class="studio-hud-bottom">
+              <div id="studio-3d-stats">Đang khởi tạo mô hình 3D...</div>
+              <a id="studio-open-tool" class="btn btn-accent btn-sm" href="app.html#/tools/projection">Mở công cụ →</a>
+            </div>
+          </div>
+
+          <div class="studio-side-panel">
+            <button type="button" class="studio-scene-btn active" data-studio-scene="projection3d">
+              <img loading="lazy" class="studio-scene-thumb" src="assets/images/tool-projection-3d.jpg" alt="Hình 3D phép chiếu vuông góc lên mặt phẳng">
+              <div>
+                <strong>Phép chiếu vuông góc</strong><span>Bài 9 · Chiếu vectơ lên mặt phẳng</span>
+              </div>
+            </button>
+
+            <button type="button" class="studio-scene-btn" data-studio-scene="svd3d">
+              <img loading="lazy" class="studio-scene-thumb" src="assets/images/tool-svd-3d.jpg" alt="Hình 3D biến dạng hình cầu đơn vị thành elipxoit SVD">
+              <div>
+                <strong>Elipxoit SVD</strong><span>Bài 11 và 13 · Biến đổi mặt cầu</span>
+              </div>
+            </button>
+
+            <button type="button" class="studio-scene-btn" data-studio-scene="quadratic3d">
+              <img loading="lazy" class="studio-scene-thumb" src="assets/images/tool-symmetric-3d.jpg" alt="Hình 3D mặt paraboloid dạng toàn phương xác định dương">
+              <div>
+                <strong>Mặt bậc hai</strong><span>Bài 10 · Dạng toàn phương</span>
+              </div>
+            </button>
+
+            <div id="studio-subpresets" class="studio-subpresets" hidden>
+              <div id="studio-preset-buttons" class="preset-row"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="xac-suat" class="section">
+      <div class="container">
+        <div class="section-head reveal"><h2>Khám phá xác suất và thống kê</h2></div>
+        <div class="studio-3d-grid">
+          <div id="probability-stage" aria-label="Thử nghiệm xác suất"></div>
+          <div class="studio-side-panel" id="probability-options" role="group" aria-label="Chọn mô phỏng xác suất">
+            <button class="studio-scene-btn active" type="button" data-prob="0"><span><strong>Tung đồng xu</strong><span>Quan sát tần suất khi số lần tung tăng</span></span></button>
+            <button class="studio-scene-btn" type="button" data-prob="7"><span><strong>Phân phối chuẩn</strong><span>Đổi hai mốc để đo diện tích dưới đường cong</span></span></button>
+            <button class="studio-scene-btn" type="button" data-prob="2"><span><strong>Cây xác suất Bayes</strong><span>Dự đoán rồi mở từng nhánh</span></span></button>
+            <button class="studio-scene-btn" type="button" data-prob="13"><span><strong>Hồi quy tuyến tính</strong><span>Tìm đường thẳng có tổng bình phương sai số nhỏ nhất</span></span></button>
+            <button class="studio-scene-btn" type="button" data-prob="9"><span><strong>Khoảng tin cậy</strong><span>So sánh kết quả của 40 mẫu ngẫu nhiên</span></span></button>
+            <a class="btn btn-primary btn-sm" id="probability-lesson" href="app.html#/xstk/lesson/1">Học bài này →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tools -->
+    <section id="cong-cu" class="section section-white">
+      <div class="container">
+        <div class="section-head reveal"><h2>Công cụ tính toán</h2></div>
+        <h3 class="tools-course">Đại số tuyến tính</h3>
+        <div class="tools-grid">
+          <article class="card tool-card tilt-3d reveal delay-1">
+            <div class="tool-art-wrap">
+              <img loading="lazy" class="tool-art-img" src="assets/images/tool-projection-3d.jpg" alt="Hình ảnh 3D minh họa phép chiếu vuông góc và sai số bình phương tối thiểu">
+              
+            </div>
+            <div class="tool-card-body">
+              <h3>Phép chiếu và bình phương tối thiểu</h3>
+              <a class="btn btn-secondary" href="app.html#/tools/projection">Mở công cụ →</a>
+            </div>
+          </article>
+
+          <article class="card tool-card tilt-3d reveal delay-2">
+            <div class="tool-art-wrap">
+              <img loading="lazy" class="tool-art-img" src="assets/images/tool-svd-3d.jpg" alt="Hình ảnh 3D minh họa elipxoit phân tích giá trị kỳ dị SVD">
+              
+            </div>
+            <div class="tool-card-body">
+              <h3>SVD và giả nghịch đảo A⁺</h3>
+              <a class="btn btn-secondary" href="app.html#/tools/svd">Mở công cụ →</a>
+            </div>
+          </article>
+
+          <article class="card tool-card tilt-3d reveal delay-3">
+            <div class="tool-art-wrap">
+              <img loading="lazy" class="tool-art-img" src="assets/images/tool-symmetric-3d.jpg" alt="Hình ảnh 3D minh họa mặt paraboloid xác định dương và đường đồng mức">
+              
+            </div>
+            <div class="tool-card-body">
+              <h3>Ma trận đối xứng và Cholesky</h3>
+              <a class="btn btn-secondary" href="app.html#/tools/symmetric">Mở công cụ →</a>
+            </div>
+          </article>
+        </div>
+
+        <h3 class="tools-course">Xác suất thống kê</h3>
+        <div class="tools-grid xs-tools-grid" id="xstk-tool-cards"></div>
+      </div>
+    </section>
+
+    <!-- Feedback & Continue Learning Section -->
+    <section id="gop-y" class="section section-white">
+      <div class="container">
+        <div class="section-head reveal"><h2>Ghi chú cá nhân</h2></div>
+
+        <div class="feedback-grid reveal">
+          <div class="card">
+            <h3 style="margin-bottom: 0.9rem;">Thêm ghi chú</h3>
+            <form id="feedback-form" novalidate>
+              <div class="form-row-2">
+                <div class="form-field">
+                  <label for="fb-name">Tên hoặc biệt danh</label>
+                  <input id="fb-name" class="input" type="text" maxlength="90" placeholder="Ví dụ: Minh — K65 CNTT" required>
+                </div>
+                <div class="form-field">
+                  <label for="fb-topic">Chủ đề</label>
+                  <select id="fb-topic" class="select">
+                    <option value="Đối chiếu công thức / tài liệu">Đối chiếu công thức / tài liệu</option>
+                    <option value="Đề xuất thêm ví dụ / bài tập">Đề xuất thêm ví dụ / bài tập</option>
+                    <option value="Phản hồi công cụ tính toán">Phản hồi công cụ tính toán</option>
+                    <option value="Góp ý giao diện &amp; trải nghiệm">Góp ý giao diện &amp; trải nghiệm</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="fb-message">Nội dung</label>
+                <textarea id="fb-message" class="textarea" rows="4" maxlength="1800" placeholder="Viết ít nhất 6 ký tự…" required></textarea>
+                <small id="note-scope">Giữ 15 ghi chú gần nhất trên trình duyệt này.</small>
+              </div>
+
+              <div id="fb-status" role="status" aria-live="polite" style="margin-bottom:0.8rem;"></div>
+
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
+                <button type="submit" class="btn btn-primary">Lưu ghi chú</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Ghi chú đã lưu</h3>
+            <div id="saved-notes-list" class="saved-notes-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="study-choice" class="modal-backdrop" aria-labelledby="choice-title">
+    <section class="modal-dialog">
+      <div class="modal-head"><h2 id="choice-title">Bạn muốn học môn nào?</h2>
+        <button class="modal-close" type="button" aria-label="Đóng">×</button>
+      </div>
+      <div class="mh-guide" id="choice-list"></div>
+    </section>
+  </dialog>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <a href="#gioi-thieu" aria-label="MathHelp — Trang giới thiệu"><strong>MathHelp</strong></a>
+        <nav aria-label="Liên kết cuối trang"><a data-course-home href="app.html#/home">Trang chủ</a><a href="settings.html">Cài đặt</a><a href="#gioi-thieu">Về đầu trang ↑</a></nav>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/math-render.js"></script>
+  <script src="js/course-registry.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/learning.js"></script>
+  <script src="js/tutor.js"></script>
+  <script src="js/ui-fx.js"></script>
+  <script src="js/models-3d.js"></script>
+  <script src="js/xstk-engine.js"></script>
+  <script src="js/xstk-charts.js"></script>
+  <script src="js/subjects.js"></script>
+  <script src="js/probability-preview.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+</html>

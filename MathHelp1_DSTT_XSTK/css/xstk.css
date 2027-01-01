@@ -1,0 +1,107 @@
+/* MathHelp — biểu đồ và công cụ Xác suất thống kê. */
+:root { --c1: #1d62c4; --c2: #cc5233; --c2-text: #94351f; }
+[data-theme="dark"] { --c1: #4b8df0; --c2: #e0704f; --c2-text: #f6ab98; }
+
+.course-line { color: var(--text-muted); font-size: .92rem; }
+.lesson-source { margin-top: 10px; color: var(--ink-2); font-size: .88rem; }
+.lesson-source summary, .xs-alt summary, .lab-ask summary { cursor: pointer; font-weight: 650; padding: 10px 0; }
+.lesson-source p { margin: 0 0 .4rem; }
+.tool-back { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0 8px; font-weight: 650; }
+.practice-filter { display: grid; gap: 4px; min-width: min(100%, 300px); font-size: .88rem; font-weight: 700; }
+.practice-filter .select { font-weight: 500; min-height: 44px; max-width: 100%; }
+.continue-banner-chart { width: 300px; }
+@media (max-width: 760px) { .continue-banner-chart { display: none; } }
+
+/* Biểu đồ */
+.xs-chart { position: relative; min-width: 0; }
+.xs-chart > div:first-child { min-height: 40px; }
+.xs-svg { display: block; max-width: 100%; font-family: inherit; }
+.xs-svg text { fill: var(--ink-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.xs-svg .label { fill: var(--ink-3); }
+.xs-svg .strong { fill: var(--ink); font-weight: 700; }
+.xs-svg .halo { paint-order: stroke; stroke: var(--paper-raised); stroke-width: 4px; stroke-linejoin: round; }
+.xs-svg .grid { stroke: var(--border); }
+.xs-svg .axis { stroke: var(--ink-3); }
+.xs-svg .ln { fill: none; stroke: var(--c1); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.xs-svg .ln.c2 { stroke: var(--c2); }
+.xs-svg .ln.ink { stroke: var(--ink); }
+.xs-svg .ln.thin { stroke-width: 1.4; }
+.xs-svg .ln.dash { stroke-dasharray: 4 4; stroke-width: 1.6; }
+.xs-svg .fill { fill: var(--c1); }
+.xs-svg .fill.c2 { fill: var(--c2); }
+.xs-svg path.fill { fill-opacity: .42; }
+.xs-svg .fill.soft { fill: var(--ink-3); fill-opacity: .3; }
+.xs-svg .dot { fill: var(--c1); stroke: var(--paper-raised); stroke-width: 1.5; }
+.xs-svg .dot.c2 { fill: var(--c2); }
+.xs-svg .dot.ink { fill: var(--ink); }
+.xs-svg .hit { fill: transparent; }
+.xs-svg .node { fill: var(--paper-raised); stroke: var(--border-strong); }
+.xs-svg .node.hot { fill: var(--coral-100); stroke: var(--c2); stroke-width: 1.6; }
+.xs-svg .node.closed { stroke-dasharray: 4 4; }
+.xs-tip { position: absolute; z-index: 5; width: max-content; max-width: 220px; padding: 6px 9px; border-radius: 7px; background: var(--ink); color: var(--paper-raised); font-size: .8rem; line-height: 1.4; white-space: pre-line; pointer-events: none; }
+.xs-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 6px 0; color: var(--ink-2); font-size: .83rem; }
+.xs-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.xs-legend i { width: 13px; height: 13px; border-radius: 3px; background: var(--c1); }
+.xs-legend i.c2 { background: var(--c2); }
+.xs-legend i.ink { background: var(--ink); }
+.xs-legend i.soft { background: var(--ink-3); opacity: .45; }
+.xs-legend i.dot { width: 9px; height: 9px; border-radius: 50%; }
+.xs-legend i.rule { width: 18px; height: 3px; border-radius: 2px; }
+.xs-legend i.dash { height: 0; border-top: 3px dashed var(--c2); background: none; }
+
+.xs-table { width: 100%; margin: .4rem 0 .8rem; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.xs-table caption { padding: 4px 0; text-align: left; font-weight: 700; }
+.xs-table :is(th, td) { padding: 6px 9px; border: 1px solid var(--border); text-align: left; }
+.xs-table thead th { background: var(--paper-sunk); }
+.xs-scroll { max-height: 320px; overflow: auto; }
+.tool-grid .xs-scroll table { display: table; overflow: visible; }
+
+/* Mô hình trong bài */
+.xs-lab .lab-stage { padding: 0 8px 6px; }
+.xs-lab :is(.lab-stage, .lab-controls)[hidden] { display: none; }
+.xs-lab .lab-intro > * { margin: .4rem 1rem .9rem; }
+.xs-lab .lab-intro .lab-ask { font-size: 1rem; line-height: 1.5; }
+.xs-lab button { min-height: 44px; }
+.xs-lab header span { white-space: nowrap; }
+.xs-lab button.is-main { background: var(--grad-primary); border-color: transparent; color: #fff; }
+.xs-lab .lab-slider input { height: 44px; accent-color: var(--c2); }
+.xs-lab .lab-slider output { color: var(--c2-text); }
+.xs-lab [data-buttons]:empty { display: none; }
+.xs-lab details p { margin: 0 0 .5rem; line-height: 1.55; }
+
+/* Công cụ */
+.xs-presets, .xs-row { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+.xs-presets { margin-bottom: 14px; }
+.xs-presets .btn[aria-pressed=true] { border-color: var(--coral); box-shadow: inset 0 -2px 0 var(--coral); }
+.xs-tool .btn { min-height: 44px; }
+.xs-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; margin-bottom: 14px; }
+.xs-field { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.xs-field.is-wide { grid-column: 1 / -1; }
+.xs-field label { font-size: .88rem; font-weight: 700; }
+.xs-field :is(.input, .select, .textarea) { width: 100%; min-width: 0; min-height: 44px; }
+.xs-field textarea { font-family: var(--font-mono); tab-size: 8; }
+.xs-field small { color: var(--text-muted); line-height: 1.4; }
+.xs-field small:empty { display: none; }
+.xs-field .xs-error { color: var(--rose); font-weight: 700; }
+.xs-field .is-invalid { border-color: var(--rose); }
+.xs-output { min-width: 0; }
+.xs-output .kv-grid { margin-bottom: 10px; }
+.xs-output :is(.callout-title, .kv-item span) { text-transform: none; letter-spacing: 0; }
+.xs-output .callout-title { font-size: 1.05rem; }
+.xs-output .kv-item span { font-size: .8rem; }
+.xs-output .step-list { padding-left: 1.4rem; }
+.xs-output .callout p { margin: .4rem 0 0; }
+.xs-stale { padding: 1.4rem .5rem; text-align: center; color: var(--ink-2); }
+.xs-chart-title { font-size: .95rem; margin: .8rem 0 .2rem; }
+.xs-plot { margin: 10px 0 4px; }
+.xs-sim label { display: grid; gap: 4px; font-size: .85rem; font-weight: 700; }
+.xs-sim .select { min-height: 44px; }
+.xs-sim p { margin: .6rem 0 0; }
+
+@media (max-width: 760px) {
+  .tool-tabs-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 400px) {
+  .tool-tabs-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) { .xs-fields { grid-template-columns: minmax(0, 1fr); } }
