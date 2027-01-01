@@ -24,7 +24,7 @@
         { id: 'ch3', num: '03', label: 'Chương 3', title: 'Chương 3. Trị riêng & Phép chiếu', ids: [7, 8, 9] },
         { id: 'ch4', num: '04', label: 'Chương 4', title: 'Chương 4. Đối xứng, SVD & A⁺', ids: [10, 11, 12, 13] }
       ],
-      openFolders: ['ch3', 'ch4', 'tools'],
+      openFolders: ['ch3', 'ch4'],
       tools: [
         { id: 'projection', tab: 'Phép chiếu', label: 'Phép chiếu & Bình phương TT', title: 'Phép chiếu & Bình phương tối thiểu', sub: 'Bài 9 · Hệ chuẩn tắc, cột trụ D & khớp parabol', lessonId: 9 },
         { id: 'svd', tab: 'SVD', label: 'SVD & Giả nghịch đảo A⁺', title: 'SVD & Giả nghịch đảo Moore–Penrose A⁺', sub: 'Bài 11 & 13 · 4 không gian cơ bản & 4 tiên đề', lessonId: 13 },
@@ -48,7 +48,7 @@
         { id: 'xs3', num: '03', label: 'Chương 3', title: 'Chương 3. Mẫu & Ước lượng', ids: [8, 9, 10] },
         { id: 'xs4', num: '04', label: 'Chương 4', title: 'Chương 4. Kiểm định & Hồi quy', ids: [11, 12, 13, 14] }
       ],
-      openFolders: ['xs1', 'tools'],
+      openFolders: ['xs1'],
       tools: [
         { id: 'bayes', tab: 'Bayes', label: 'Cây xác suất & Bayes', title: 'Cây xác suất và Bayes', sub: 'Bài 2 · Xác suất đầy đủ, đổi chiều điều kiện', lessonId: 2,
           presets: ['loi_san_pham', 'ty_le_nen_cao', 'chuyen_bay', 'mau_so_khong'] },

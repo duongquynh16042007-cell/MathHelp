@@ -175,6 +175,7 @@ test('Chọn môn trên Trang chủ, mở đúng lộ trình và tiếp tục đ
       }
       assert.deepEqual(await page.eval(() => [...document.querySelectorAll('#app-content .home-courses [data-course]')].map(a => a.hash)), ['#/roadmap', '#/xstk/roadmap']);
       assert.equal(await page.eval(() => document.querySelectorAll('.course-bar, .al-sidebar [data-course]').length), 0);
+      assert.equal(await page.eval(() => document.querySelectorAll('#sidebar-tree-root a:not([href*="/lesson/"])').length), 0);
       await page.click('.home-courses [data-course=' + id + ']');
       await settled(page, hash);
       assert.equal(await page.eval(() => document.querySelector('#btn-menu-open').getAttribute('aria-expanded')), String(size[0] >= 1260));

@@ -170,7 +170,10 @@
   }
 
   function showGuide() {
-    if (document.getElementById('account-dialog')) return;
+    // Hộp thoại vừa đóng có thể chưa kịp gỡ khỏi trang.
+    const previous = document.getElementById('account-dialog');
+    if (previous?.open) return;
+    previous?.remove();
     const dialog = document.createElement('dialog');
     dialog.id = 'account-dialog';
     dialog.className = 'modal-backdrop';

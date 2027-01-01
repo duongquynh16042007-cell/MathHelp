@@ -236,8 +236,6 @@
       if (route.segments[0] === 'lesson') {
         const ch = getChapterForLesson(Number(route.segments[1]));
         if (ch) openFolders.add(ch.id);
-      } else if (route.segments[0] === 'tools' || route.segments[0] === 'practice') {
-        openFolders.add('tools');
       }
 
       const levels = lessonLevels();
@@ -293,22 +291,7 @@
         );
       }).join('');
 
-      const toolsHTML = course.tools
-        .map((t) => ({ route: '/tools/' + t.id, label: t.label }))
-        .concat({ route: '/practice', label: 'Luyện tập (' + QUIZZES.length + ' câu hỏi)' })
-        .map((t) => {
-          const isActive = route.path === t.route;
-          return (
-            '<li><a class="tree-item' + (isActive ? ' active' : '') + '" href="' + link(t.route) + '">' +
-            '<span class="tree-item-main"><span class="tree-item-text">' + MR.escapeHTML(t.label) + '</span></span>' +
-            '</a></li>'
-          );
-        })
-        .join('');
-
-      treeRoot.innerHTML =
-        chaptersHTML +
-        makeFolder("tools", "Phòng thí nghiệm & Bài tập", String(course.tools.length + 1), toolsHTML);
+      treeRoot.innerHTML = chaptersHTML;
       treeRoot.querySelectorAll('.tree-folder-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const grp = btn.closest('.tree-group');

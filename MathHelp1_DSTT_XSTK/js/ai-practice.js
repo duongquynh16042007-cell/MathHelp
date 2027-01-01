@@ -6,7 +6,10 @@
   const Courses = window.MathHelpCourses;
 
   function openDialog(title, body) {
-    if (document.getElementById('account-dialog')) return null;
+    // Hộp thoại vừa đóng có thể chưa kịp gỡ khỏi trang.
+    const previous = document.getElementById('account-dialog');
+    if (previous?.open) return null;
+    previous?.remove();
     const dialog = document.createElement('dialog');
     // Dùng chung mã với hộp thoại trợ lý để chuyển trang hoặc đăng xuất cũng đóng hộp thoại này.
     dialog.id = 'account-dialog';

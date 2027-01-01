@@ -117,7 +117,10 @@
 
   // request: { quizId, lessonId, question, context } để gửi ngay một câu hỏi mà người học vừa bấm chọn.
   async function open(request = {}) {
-    if (document.getElementById('account-dialog')) return;
+    // Hộp thoại vừa đóng có thể chưa kịp gỡ khỏi trang.
+    const previous = document.getElementById('account-dialog');
+    if (previous?.open) return;
+    previous?.remove();
     const dialog = document.createElement('dialog');
     dialog.id = 'account-dialog';
     dialog.className = 'modal-backdrop';
