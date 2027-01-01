@@ -5,7 +5,7 @@
 .course-line { color: var(--text-muted); font-size: .92rem; }
 .lesson-source { margin-top: 10px; color: var(--ink-2); font-size: .88rem; }
 .lesson-source summary, .xs-alt summary, .lab-ask summary { cursor: pointer; font-weight: 650; padding: 10px 0; }
-.lesson-source p { margin: 0 0 .4rem; }
+.lesson-source p { margin: 0 0 .4rem; max-width: 42rem; font-size: 1rem; color: var(--ink); }
 .tool-back { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0 8px; font-weight: 650; }
 .practice-filter { display: grid; gap: 4px; min-width: min(100%, 300px); font-size: .88rem; font-weight: 700; }
 .practice-filter .select { font-weight: 500; min-height: 44px; max-width: 100%; }

@@ -1115,6 +1115,11 @@ p {
   color: var(--ink);
 }
 
+/* Chỉ số trên, dưới phải dính vào ký hiệu, không tách thành phần tử flex riêng. */
+.math-eq:has(> sub, > sup) {
+  display: inline-block;
+}
+
 .math-inline {
   font-family: var(--font-math);
   font-size: 1.03em;

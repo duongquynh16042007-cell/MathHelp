@@ -1462,9 +1462,6 @@ body.app-body {
     gap: 8px;
   }
 
-  .side-arrow-open { top: 64px; width: 26px; }
-  .side-arrow-open:not([hidden]) ~ .al-main { padding-inline-start: 32px; }
-
   .al-topbar-left {
     gap: 8px;
   }
@@ -1501,6 +1498,8 @@ body.app-body {
 .study-recommend > div, .study-insights li > div { flex:1 1 240px; min-width:0; }
 .study-insights h2 { font-size:1.13rem; margin:.6rem 0 .3rem; }
 .study-insights p { color:var(--ink-2); margin:0; line-height:1.55; }
+/* Giữ dòng chữ dài không quá bề rộng cột bài học. */
+.study-insights :is(p, small) { max-width:42rem; text-wrap:pretty; }
 .study-insights details { margin-top:1rem; border-top:1px solid var(--border); }
 .study-insights summary { font-weight:650; padding:.9rem 0 0; cursor:pointer; }
 .study-insights details[open] summary { padding-bottom:.65rem; }
@@ -1559,6 +1558,17 @@ body.app-body {
   .al-nav-link svg { display: none; }
 }
 @media (max-width: 900px) {
+  /* Nút mở danh mục nằm trong thanh trên, để bài học dùng hết bề rộng màn hình. */
+  .side-arrow-open {
+    top: 10px;
+    left: 10px;
+    z-index: 230;
+    width: 40px;
+    border-left: 1px solid var(--border);
+    border-radius: var(--r-ctl);
+  }
+  .side-arrow-open:not([hidden]) ~ .al-main { padding-inline-start: 10px; }
+  .al-topbar-left { padding-left: 46px; }
 
   .al-side-home {
     display:flex;
@@ -1602,7 +1612,11 @@ body.app-body {
   .tree-item, .tree-folder-btn { min-height: 42px; }
   .al-sidebar { width: min(360px,95vw); }
 }
+@media (max-width: 760px) {
+  .side-arrow-open { top: 6px; }
+}
 @media (max-width: 370px) {
+  .al-brand-tile { display: none; }
   .home-course { gap:6px; padding-inline:9px; }
   .home-course .home-course-icon { width:34px; height:34px; }
   .al-topbar { padding-inline: 6px; }
@@ -1618,7 +1632,7 @@ body.app-body {
   #lesson-lab .lab-tools { display:none; }
   #lesson-lab .math-lab canvas { height:200px; touch-action:pan-y; }
   #lesson-lab .lab-controls { padding:6px 10px 10px; }
-  #lesson-lab .lab-slider { flex-wrap:nowrap; font-size:.84rem; }
+  #lesson-lab .lab-slider { flex-wrap:nowrap; }
   #lesson-lab .lab-slider > span { flex:0 0 45%; }
   #lesson-lab .lab-slider input { flex:1 1 0; height:44px; }
   .reader-screen #lesson-lab .lab-tools { display:flex; }
