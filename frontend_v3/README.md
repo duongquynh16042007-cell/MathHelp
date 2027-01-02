@@ -1,6 +1,12 @@
 # MathHelp · Hai môn học
 
+**[Mở MathHelp trực tuyến](https://pro-2684.codeberg.page/GitHub-Preview/?url=https%3A%2F%2Fraw.githubusercontent.com%2Fduongquynh16042007-cell%2FMathHelp%2FDuongQuynh%2Ffrontend_v3%2Findex.html&preview=1)**
+
 Bản giao diện tiếng Việt cho **Đại số tuyến tính** và **Giải tích hàm một biến**. Mỗi môn có 13 bài, hai chế độ đọc, mô hình tương tác và ba công cụ. Đại số có 16 câu luyện tập, Giải tích có 30 câu.
+
+Để thử ngay, chọn **Đăng nhập** rồi chọn một hồ sơ mẫu. Chỉ dùng dữ liệu thử trên trang xem trước.
+
+Liên kết trên luôn trỏ tới `frontend_v3` trên nhánh `DuongQuynh`. Sau mỗi lần push, bản xem trước tự cập nhật và có thể trễ vài phút do bộ nhớ đệm. Nếu đang mở trang, hãy tải lại để xem thay đổi.
 
 ## Chạy trên máy
 
