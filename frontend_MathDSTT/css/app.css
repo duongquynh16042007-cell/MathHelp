@@ -1422,6 +1422,18 @@ body.app-body {
 .al-mini-text-btn { min-height: 32px; }
 .al-step-body { font-size: 1rem; line-height: 1.65; }
 .al-code-body { font-size: .88rem; }
+.al-code-line > span:last-child {
+  min-width: 0;
+  font-family: var(--font-math);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.al-code-line + .al-code-line { margin-top: .25rem; }
+.al-rail .tree-item[aria-current="location"] {
+  color: var(--coral-ink);
+  background: var(--coral-100);
+  font-weight: 700;
+}
 #app-role-modal [data-app-role] { flex-wrap: wrap; gap: .4rem; }
 #app-role-modal [aria-pressed=true] { background: var(--primary-soft); border-color: var(--primary); }
 /* Motion in the learning workspace */

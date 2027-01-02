@@ -400,7 +400,7 @@
           </label>
           <div class="lab-actions">
             <button type="button" data-act="play">Phát lại</button>
-            <button type="button" data-act="step">Từng bước</button>
+            <button type="button" data-act="step">${input ? 'Từng bước' : 'Bước mô phỏng'}</button>
             <button type="button" data-act="ghost" aria-expanded="false" aria-controls="lab-compare">Đối chiếu bóng ma</button>
           </div>
           <div id="lab-compare" hidden>

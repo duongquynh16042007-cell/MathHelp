@@ -33,7 +33,9 @@
     const switched = user.id !== sessionUser.id || user.role !== sessionUser.role;
     sessionUser = user;
     if (switched) routeApp();
-    else renderSidebar();
+    else if (reader && appContent.dataset.view === 'lesson' && reader.showNotes !== Store.getSettings().showSlideNotes) {
+      renderLessonDetail(reader.lessonId);
+    } else renderSidebar();
   });
   const M3D = window.MathHelp3D;
   const LESSONS = window.MATHHELP_LESSONS || [];
@@ -43,8 +45,8 @@
   let activeLesson3D = null;
   let quickCheckToast;
   let lessonReadMode = 'steps'; // 'steps' (Algo Lab 3-column) | 'full' (full-article)
-  let activeStepIndex = 0;
-  let activeLessonRef = null;
+  const Reader = window.MathLessonReader;
+  let reader = null;
   const openFolders = new Set(['ch3', 'ch4', 'tools']);
 
   const COURSE_CHAPTERS = [
@@ -57,44 +59,6 @@
   function getChapterForLesson(lessonId) {
     return COURSE_CHAPTERS.find((ch) => ch.ids.includes(Number(lessonId))) || COURSE_CHAPTERS[0];
   }
-
-  const FORMULA_SNIPPETS = {
-    9: [
-      'Aᵀ A x̂ = Aᵀ b          // Hệ phương trình chuẩn tắc',
-      'p = A x̂ = P b          // Hình chiếu vuông góc ∈ C(A)',
-      'P = A (Aᵀ A)⁻¹ Aᵀ      // Khi A đủ hạng cột r(A) = n',
-      'e = b − p  ⊥  C(A)      // Aᵀ e = 0, sai số cực tiểu',
-      'D = cột trụ(A)          // TH2 thiếu hạng: x̂_D = (DᵀD)⁻¹Dᵀb'
-    ],
-    10: [
-      'A = Aᵀ = Q Λ Qᵀ        // Phân tích phổ trực giao',
-      'f(x) = xᵀ A x > 0      // Ma trận xác định dương (SPD)',
-      'λᵢ > 0  ⇔  Δₖ > 0       // Trị riêng & định thức con chính',
-      'A = L Lᵀ = L₁ D L₁ᵀ    // Phân tích Cholesky (khi SPD)',
-      '||A||₂ = √λ_max(AᵀA)    // Chuẩn phổ & chuẩn Frobenius ||A||_F'
-    ],
-    11: [
-      'B = M⁻¹ A M            // Hai ma trận đồng dạng',
-      'tr, det, rank, λᵢ      // 6 bất biến qua phép đồng dạng',
-      'A = U Σ Vᵀ             // Phân tích giá trị kỳ dị (SVD)',
-      'A vᵢ = σᵢ uᵢ           // σ₁ ≥ σ₂ ≥ … ≥ σᵣ > 0',
-      'C(A), N(Aᵀ), C(Aᵀ), N(A) // 4 cơ sở trực chuẩn từ U và V'
-    ],
-    13: [
-      'A = U Σ Vᵀ  (m × n)    // Chéo hóa tổng quát U⁻¹ A V = Σ',
-      'A⁺ = V Σ⁺ Uᵀ           // Giả nghịch đảo Moore–Penrose',
-      'A A⁺ A = A, A⁺ A A⁺ = A⁺ // Tiên đề (1) & (2)',
-      '(A A⁺)ᵀ = A A⁺         // Tiên đề (3) & (4) đối xứng',
-      'x⁺ = A⁺ b              // Nghiệm bình phương TT chuẩn min'
-    ],
-    default: [
-      'A x = b                // Hệ phương trình tuyến tính',
-      'RREF([A | b])          // Khử Gauss–Jordan tìm cột trụ',
-      'rank(A) + dim N(A) = n // Định lý hạng – số chiều',
-      'A v = λ v              // Bài toán giá trị riêng – vector riêng',
-      'det(A − λ I) = 0       // Đa thức đặc trưng của ma trận'
-    ]
-  };
 
   const appContent = document.getElementById('app-content');
   const breadcrumbEl = document.getElementById('app-breadcrumb');
@@ -491,78 +455,7 @@
   }
 
   // Lesson reader
-  function buildLessonSteps(lesson, examplesHTML, cautionsHTML, quickCheckHTML) {
-    const steps = [];
-    steps.push({
-      id: 'sec-objectives',
-      title: 'Mục tiêu học tập',
-      codeLine: 0,
-      html:
-        '<ul class="step-list">' +
-        lesson.objectives.map((o) => '<li>' + MR.escapeHTML(o) + '</li>').join('') +
-        '</ul>'
-    });
-
-    lesson.sections.forEach((sec, i) => {
-      steps.push({
-        id: sec.id,
-        title: sec.title,
-        codeLine: Math.min(3, i + 1),
-        html: sec.html
-      });
-    });
-
-    steps.push({
-      id: 'sec-examples',
-      title: 'Ví dụ từng bước',
-      codeLine: 4,
-      html: examplesHTML
-    });
-
-    if (cautionsHTML) {
-      steps.push({
-        id: 'sec-cautions',
-        title: 'Lưu ý khi đọc tài liệu',
-        codeLine: 4,
-        html:
-          '<div class="slide-note-callout">' +
-          lesson.cautions
-            .map(
-              (c) =>
-                '<div class="callout callout-warn">' +
-                '<div class="callout-title">⚠ ' + MR.escapeHTML(c.title) + '</div>' +
-                '<div>' + MR.escapeHTML(c.body) + '</div>' +
-                '</div>'
-            )
-            .join('') +
-          '</div>'
-      });
-    }
-
-    steps.push({
-      id: 'sec-mistakes',
-      title: 'Lỗi thường gặp cần tránh',
-      codeLine: 3,
-      html:
-        '<ul class="step-list">' +
-        lesson.mistakes.map((m) => '<li>' + MR.escapeHTML(m) + '</li>').join('') +
-        '</ul>'
-    });
-
-    if (lesson.quickCheck) {
-      steps.push({
-        id: 'sec-quickcheck',
-        title: 'Tự kiểm tra nhanh cuối bài',
-        codeLine: 2,
-        html: quickCheckHTML,
-        isQuickCheck: true
-      });
-    }
-
-    return steps;
-  }
-
-  function renderLessonDetail(lessonId, initialStep) {
+  function renderLessonDetail(lessonId) {
     quickCheckToast?.remove();
     const lesson = LESSONS.find((l) => l.id === Number(lessonId));
     if (!lesson) {
@@ -589,110 +482,28 @@
     breadcrumbEl.innerHTML =
       'MathHelp / Bài học / <strong>' + MR.escapeHTML(lesson.code + ': ' + lesson.shortTitle) + '</strong>';
 
-    const cautionsHTML =
-      state.settings.showSlideNotes && lesson.cautions && lesson.cautions.length
-        ? '<section id="sec-cautions" class="lesson-section slide-note-callout">' +
-          '<h2>Lưu ý khi đọc tài liệu</h2>' +
-          lesson.cautions
-            .map(
-              (c) =>
-                '<div class="callout callout-warn">' +
-                '<div class="callout-title">⚠ ' + MR.escapeHTML(c.title) + '</div>' +
-                '<div>' + MR.escapeHTML(c.body) + '</div>' +
-                '</div>'
-            )
-            .join('') +
-          '</section>'
-        : '';
+    const steps = Reader.buildSteps(lesson, state.settings.showSlideNotes);
+    const codeLines = Reader.formulas(lesson);
+    if (reader?.lessonId !== lesson.id || reader.userId !== sessionUser.id) {
+      reader = { lessonId: lesson.id, userId: sessionUser.id, sectionId: steps[0].id, check: {} };
+    }
+    reader.showNotes = state.settings.showSlideNotes;
+    // When notes are disabled while open, continue at the following section.
+    if (reader.sectionId === 'sec-cautions' && !reader.showNotes) reader.sectionId = 'sec-mistakes';
+    let activeStepIndex = Math.max(0, steps.findIndex(step => step.id === reader.sectionId));
+    const chapter = getChapterForLesson(lesson.id);
 
     const instructorBanner =
-      state.role === 'instructor' && cautionsHTML
+      state.role === 'instructor' && steps.some(step => step.id === 'sec-cautions')
         ? '<div class="callout callout-warn" style="margin:0 0 8px;">' +
           '<div class="callout-title">Chế độ Giảng viên: ' + lesson.cautions.length + ' lưu ý đối chiếu tài liệu</div>' +
           'Xem mục “Lưu ý khi đọc tài liệu”.' +
           '</div>'
         : '';
 
-    const examplesHTML = lesson.examples
-      .map((ex) => {
-        const linkHref = ex.toolLink
-          ? ex.toolLink.route + (ex.toolLink.preset ? '?preset=' + encodeURIComponent(ex.toolLink.preset) : '')
-          : '';
-        return (
-          '<div class="example-card">' +
-          '<div class="example-head">' +
-          '<h3 style="margin:0; font-size:0.98rem;">' + MR.escapeHTML(ex.title) + '</h3>' +
-          (ex.toolLink
-            ? '<a class="btn btn-primary btn-sm" href="' + linkHref + '">' + MR.escapeHTML(ex.toolLink.label) + '</a>'
-            : '') +
-          '</div>' +
-          '<div class="math-scroll" style="font-weight:600; margin-bottom:0.4rem;">' + ex.statementHTML + '</div>' +
-          '<ol class="step-list">' +
-          ex.stepsHTML.map((st) => '<li class="math-scroll">' + st + '</li>').join('') +
-          '</ol>' +
-          '</div>'
-        );
-      })
-      .join('');
-
-    const qc = lesson.quickCheck;
-    const quickCheckInnerHTML = qc
-      ? '<div class="mini-check-box">' +
-        '<p style="font-weight:650; margin-bottom:0.75rem;">' + qc.questionHTML + '</p>' +
-        '<div class="quiz-options" role="radiogroup" aria-label="Phương án tự kiểm tra">' +
-        qc.options
-          .map(
-            (opt) =>
-              '<label class="quiz-opt">' +
-              '<input type="radio" name="lesson-qc" value="' + opt.id + '">' +
-              '<span>' + MR.escapeHTML(opt.text) + '</span>' +
-              '</label>'
-          )
-          .join('') +
-        '</div>' +
-        '<div class="quiz-actions-row">' +
-        '<button type="button" id="btn-qc-check" class="btn btn-primary btn-sm">Kiểm tra</button>' +
-        '<button type="button" id="btn-qc-hint" class="btn btn-secondary btn-sm">Xem gợi ý</button>' +
-        '</div>' +
-        '<div id="qc-hint-box" class="hint-box" hidden><strong>Gợi ý:</strong> ' + MR.escapeHTML(qc.hint) + '</div>' +
-        '<div id="qc-feedback" role="status" aria-live="polite" style="margin-top:0.75rem;"></div>' +
-        '</div>'
-      : '';
-
-    const steps = buildLessonSteps(lesson, examplesHTML, cautionsHTML, quickCheckInnerHTML);
-    if (activeLessonRef !== lesson.id) {
-      activeLessonRef = lesson.id;
-      activeStepIndex = typeof initialStep === 'number' ? Math.max(0, Math.min(steps.length - 1, initialStep)) : 0;
-    } else if (typeof initialStep === 'number') {
-      activeStepIndex = Math.max(0, Math.min(steps.length - 1, initialStep));
-    } else {
-      activeStepIndex = Math.max(0, Math.min(steps.length - 1, activeStepIndex));
-    }
-
-    const codeLines = FORMULA_SNIPPETS[lesson.id] || FORMULA_SNIPPETS.default;
-    const chapter = getChapterForLesson(lesson.id);
-
-    const fullArticleHTML =
+    const fullArticleHTML = lessonReadMode === 'full' &&
       '<div class="al-full-article">' +
-      '<section id="sec-objectives" class="lesson-section">' +
-      '<h2>Mục tiêu học tập</h2>' +
-      '<ul class="step-list">' + lesson.objectives.map((o) => '<li>' + MR.escapeHTML(o) + '</li>').join('') + '</ul>' +
-      '</section>' +
-      lesson.sections
-        .map(
-          (sec) =>
-            '<section id="' + sec.id + '" class="lesson-section">' +
-            '<h2>' + MR.escapeHTML(sec.title) + '</h2>' +
-            sec.html +
-            '</section>'
-        )
-        .join('') +
-      '<section id="sec-examples" class="lesson-section"><h2>Ví dụ từng bước</h2>' + examplesHTML + '</section>' +
-      cautionsHTML +
-      '<section id="sec-mistakes" class="lesson-section"><h2>Lỗi thường gặp cần tránh</h2><ul class="step-list">' +
-      lesson.mistakes.map((m) => '<li>' + MR.escapeHTML(m) + '</li>').join('') +
-      '</ul></section>' +
-      (qc ? '<section id="sec-quickcheck" class="lesson-section"><h2>Tự kiểm tra nhanh cuối bài</h2>' + quickCheckInnerHTML + '</section>' : '') +
+      steps.map(step => Reader.sectionHTML(step, true)).join('') +
       '<nav class="lesson-pager" aria-label="Chuyển bài trước và bài tiếp theo">' +
       (prevLes ? '<a class="btn btn-secondary" href="#/lesson/' + prevLes.id + '">← ' + MR.escapeHTML(prevLes.code + ': ' + prevLes.shortTitle) + '</a>' : '<span></span>') +
       (nextLes ? '<a class="btn btn-primary" href="#/lesson/' + nextLes.id + '">' + MR.escapeHTML(nextLes.code + ': ' + nextLes.shortTitle) + ' →</a>' : '<a class="btn btn-primary" href="#/practice">Chuyển sang Luyện tập →</a>') +
@@ -746,7 +557,7 @@
         : '<article class="al-step-card">' +
               '<h2 class="al-step-title">Mục lục ' + MR.escapeHTML(lesson.code) + '</h2>' +
           '<div style="display:grid; gap:4px;">' +
-          steps.map((st, i) => '<button type="button" class="tree-item" data-scroll-to="' + st.id + '"><span class="tabular">' + (i + 1) + '. ' + MR.escapeHTML(st.title) + '</span></button>').join('') +
+          steps.map((st, i) => '<button type="button" class="tree-item" data-scroll-to="' + st.id + '"><span class="tabular">' + (i + 1) + '. ' + MR.escapeHTML(Reader.navigationTitle(st)) + '</span></button>').join('') +
           '</div>' +
           '</article>') +
 
@@ -764,7 +575,7 @@
           (line, li) =>
             '<div class="al-code-line" data-code-ln="' + li + '">' +
             '<span class="al-code-ln">' + (li + 1) + '</span>' +
-            '<span>' + MR.escapeHTML(line) + '</span>' +
+            '<span>' + MR.escapeHTML(line.text) + '</span>' +
             '</div>'
         )
         .join('') +
@@ -786,52 +597,95 @@
       '</aside>' +
       '</div>';
 
-    // Bind Quick Check interactive widget (works in both Steps and Full modes)
+    // Keep the in-progress self-check only for this lesson and user.
     function bindQuickCheck() {
-      if (!qc) return;
-      const btnHint = document.getElementById('btn-qc-hint');
+      if (!lesson.quickCheck) return;
+      const qc = lesson.quickCheck;
+      const answer = reader.check;
+      const hintButton = document.getElementById('btn-qc-hint');
       const hintBox = document.getElementById('qc-hint-box');
-      const btnCheck = document.getElementById('btn-qc-check');
-      const fbBox = document.getElementById('qc-feedback');
-      if (!btnCheck || !btnHint) return;
+      const feedback = document.getElementById('qc-feedback');
+      const checkButton = document.getElementById('btn-qc-check');
+      const options = appContent.querySelectorAll('input[name="lesson-qc"]');
 
-      btnHint.addEventListener('click', () => {
-        hintBox.hidden = !hintBox.hidden;
-        btnHint.textContent = hintBox.hidden ? 'Xem gợi ý' : 'Ẩn gợi ý';
-      });
+      function updateHint() {
+        hintBox.hidden = !answer.hint;
+        hintButton.setAttribute('aria-expanded', String(!!answer.hint));
+        hintButton.textContent = answer.hint ? 'Ẩn gợi ý' : 'Xem gợi ý';
+      }
 
-      btnCheck.addEventListener('click', () => {
-        quickCheckToast?.remove();
-        const picked = appContent.querySelector('input[name="lesson-qc"]:checked');
+      function updateFeedback(announce) {
+        feedback.replaceChildren();
+        if (!answer.checked) return;
+        const picked = qc.options.find(o => o.id === answer.value);
         if (!picked) {
-          fbBox.innerHTML = '<div class="callout callout-warn" style="margin:0;">Hãy chọn một phương án trước khi kiểm tra.</div>';
+          feedback.innerHTML = '<div class="callout callout-warn" style="margin:0;">Hãy chọn một phương án trước khi kiểm tra.</div>';
           return;
         }
-        const opt = qc.options.find((o) => o.id === picked.value);
-        if (opt && opt.correct) {
-          fbBox.innerHTML =
-            '<div class="callout callout-ok" style="margin:0;"><strong>Chính xác!</strong> ' + MR.escapeHTML(qc.explanation) + '</div>';
-          if (FX) {
-            FX.burst();
-            quickCheckToast = FX.toast('Chính xác!', 'success');
-          }
-        } else {
-          fbBox.innerHTML =
-            '<div class="callout callout-err" style="margin:0;"><strong>Chưa đúng.</strong> ' + MR.escapeHTML(qc.explanation) + '</div>';
+        const result = picked.correct ? 'Chính xác!' : 'Chưa đúng.';
+        feedback.innerHTML = '<div class="callout ' + (picked.correct ? 'callout-ok' : 'callout-err') +
+          '" style="margin:0;"><strong>' + result + '</strong> ' + MR.escapeHTML(qc.explanation) + '</div>';
+        if (announce && picked.correct && FX) {
+          FX.burst();
+          quickCheckToast = FX.toast(result, 'success');
         }
+      }
+
+      options.forEach(input => {
+        input.checked = input.value === answer.value;
+        input.addEventListener('change', () => {
+          quickCheckToast?.remove();
+          answer.value = input.value;
+          answer.checked = false;
+          updateFeedback(false);
+        });
       });
+      hintButton.addEventListener('click', () => {
+        answer.hint = !answer.hint;
+        updateHint();
+      });
+      checkButton.addEventListener('click', () => {
+        quickCheckToast?.remove();
+        answer.checked = true;
+        updateFeedback(true);
+      });
+      updateHint();
+      updateFeedback(false);
+    }
+
+    function selectSection(id) {
+      reader.sectionId = id;
+      appContent.querySelectorAll('[data-code-ln]').forEach(line => {
+        line.classList.toggle('is-focus', codeLines[Number(line.dataset.codeLn)].targets.includes(id));
+      });
+      appContent.querySelectorAll('[data-scroll-to]').forEach(btn => {
+        if (btn.dataset.scrollTo === id) btn.setAttribute('aria-current', 'location');
+        else btn.removeAttribute('aria-current');
+      });
+    }
+
+    function goToSection(target) {
+      target.tabIndex = -1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:'start', behavior:'instant'});
     }
 
     appContent.querySelectorAll('[data-set-status]').forEach(btn => {
       btn.setAttribute('aria-pressed', btn.dataset.setStatus === curStatus);
     });
-    // Bind Mode Toggle (Steps vs Full)
-    appContent.querySelectorAll('[data-read-mode]').forEach((btn) => {
+    appContent.querySelectorAll('[data-read-mode]').forEach(btn => {
       btn.setAttribute('aria-pressed', btn.dataset.readMode === lessonReadMode);
       btn.addEventListener('click', () => {
+        if (lessonReadMode === btn.dataset.readMode) return;
         lessonReadMode = btn.dataset.readMode;
-        renderLessonDetail(lesson.id, activeStepIndex);
-        appContent.querySelector('.al-mode-btn.active').focus({preventScroll:true});
+        renderLessonDetail(lesson.id);
+        if (reader.sectionId === 'sec-objectives') {
+          appContent.querySelector('.al-mode-btn.active').focus({preventScroll:true});
+        } else {
+          const section = lessonReadMode === 'full' ? document.getElementById(reader.sectionId) :
+            document.getElementById('al-step-card');
+          goToSection(section);
+        }
       });
     });
 
@@ -843,19 +697,27 @@
           FX.burst();
           FX.toast('Chúc mừng! Bạn đã hoàn thành ' + lesson.code + '.', 'success');
         }
-        renderLessonDetail(lesson.id, activeStepIndex);
+        renderLessonDetail(lesson.id);
       });
     });
 
     FX.initReveal(appContent);
     if (lessonReadMode === 'full') {
-      appContent.querySelectorAll('[data-scroll-to]').forEach((a) => {
-        a.addEventListener('click', (e) => {
-          e.preventDefault();
-          const target = document.getElementById(a.dataset.scrollTo);
-          if (target) { target.tabIndex = -1; target.focus({preventScroll:true}); target.scrollIntoView(); }
+
+      selectSection(steps[activeStepIndex].id);
+      appContent.querySelectorAll('[data-scroll-to]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectSection(btn.dataset.scrollTo);
+          goToSection(document.getElementById(btn.dataset.scrollTo));
         });
       });
+      const article = appContent.querySelector('.al-full-article');
+      function rememberSection(event) {
+        const section = event.target.closest('.lesson-section');
+        if (section && section.id !== reader.sectionId) selectSection(section.id);
+      }
+      article.addEventListener('click', rememberSection);
+      article.addEventListener('focusin', rememberSection);
       bindQuickCheck();
       return;
     }
@@ -885,13 +747,14 @@
       if (stepTrack) {
         stepTrack.innerHTML = steps
           .map((item, i) => {
+            const label = MR.escapeHTML(Reader.navigationTitle(item));
             const cls = i === activeStepIndex ? 'active' : i < activeStepIndex ? 'done' : '';
             const conn = i < steps.length - 1
               ? '<span class="al-step-connector' + (i < activeStepIndex ? ' done' : '') + '" aria-hidden="true"></span>'
               : '';
             return (
               '<span class="al-step-node">' +
-              '<button type="button" class="al-step-circle ' + cls + '" data-jump-step="' + i + '" title="' + MR.escapeHTML(item.title) + '" aria-current="' + (i === activeStepIndex ? 'step' : 'false') + '">' +
+              '<button type="button" aria-label="Phần ' + (i + 1) + ': ' + label + '" class="al-step-circle ' + cls + '" data-jump-step="' + i + '" title="' + label + '" aria-current="' + (i === activeStepIndex ? 'step' : 'false') + '">' +
               (i + 1) +
               '</button>' +
               conn +
@@ -903,7 +766,8 @@
         stepTrack.querySelectorAll('[data-jump-step]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const targetIdx = Number(btn.dataset.jumpStep);
-            const dir = targetIdx >= activeStepIndex ? 'next' : 'prev';
+            if (targetIdx === activeStepIndex) return;
+            const dir = targetIdx > activeStepIndex ? 'next' : 'prev';
             activeStepIndex = targetIdx;
             syncActiveStep(dir);
           });
@@ -913,12 +777,9 @@
         if (activeBtn) stepTrack.scrollLeft += activeBtn.getBoundingClientRect().left - stepTrack.getBoundingClientRect().left + (activeBtn.offsetWidth - stepTrack.clientWidth) / 2;
       }
 
-      // Highlight matching line in dark formula card
-      document.querySelectorAll('#al-code-body .al-code-line').forEach((lnEl) => {
-        lnEl.classList.toggle('is-focus', Number(lnEl.dataset.codeLn) === st.codeLine);
-      });
+      quickCheckToast?.remove();
+      selectSection(st.id);
 
-      // Render Right Rail Step Explanation Card (100% verbatim section HTML!)
       if (stepCard) {
         const nextLabel = nextSt
           ? 'Phần tiếp theo'
@@ -932,8 +793,7 @@
         else if (direction === 'prev') stepCard.classList.add('step-anim-prev');
 
         stepCard.innerHTML =
-          '<h2 class="al-step-title">' + MR.escapeHTML(st.title) + '</h2>' +
-          '<div class="al-step-body">' + st.html + '</div>' +
+          Reader.sectionHTML(st, false) +
           '<div class="al-step-nav">' +
           '<button type="button" id="al-btn-back" class="btn btn-secondary btn-sm"' + (activeStepIndex === 0 ? ' disabled' : '') + '>← Trước</button>' +
           '<button type="button" id="al-btn-next" class="btn btn-primary btn-sm" title="' + MR.escapeHTML(nextLabel) + '"><span class="al-btn-ellipsis">' + MR.escapeHTML(nextLabel) + '</span><span aria-hidden="true">→</span></button>' +
@@ -960,7 +820,7 @@
           }
         });
 
-        if (st.isQuickCheck) bindQuickCheck();
+        if (st.id === 'sec-quickcheck') bindQuickCheck();
         if (direction) {
           const heading = stepCard.querySelector('h2');
           heading.tabIndex = -1;
@@ -2583,13 +2443,13 @@
     if (searchModal.open || sidebarEl.classList.contains('open') || e.altKey || e.ctrlKey || e.metaKey) return;
     // ArrowLeft / ArrowRight step navigation when reading a lesson (outside form fields)
     const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
-    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'canvas') return;
     if (e.key === 'ArrowRight') {
       const nextBtn = document.getElementById('al-next-arrow');
-      if (nextBtn && !nextBtn.disabled) nextBtn.click();
+      if (nextBtn && !nextBtn.disabled) { e.preventDefault(); nextBtn.click(); }
     } else if (e.key === 'ArrowLeft') {
       const prevBtn = document.getElementById('al-prev-arrow');
-      if (prevBtn && !prevBtn.disabled) prevBtn.click();
+      if (prevBtn && !prevBtn.disabled) { e.preventDefault(); prevBtn.click(); }
     }
   });
 
