@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html data-course="gthmb" lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cài đặt trang web — MathHelp</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/auth-settings.css">
+  <link rel="stylesheet" href="../shared/interface.css">
+</head>
+<body>
+  <a class="skip-link" href="#settings-main">Chuyển đến nội dung cài đặt</a>
+
+  <!-- Header -->
+  <header class="settings-header">
+    <div class="container settings-nav">
+      <a class="brand" href="index.html" aria-label="MathHelp — Trang giới thiệu" style="display:inline-flex; align-items:center; gap:0.62rem; color:var(--text); font-weight:800; font-size:1.08rem; text-decoration:none;">
+        <span class="brand-tile" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L21 8L12 13L3 8L12 3Z" fill="#f9f7f2" stroke="#2a2b2f" stroke-width="1.3"/>
+            <path d="M3 12.5L12 17.5L21 12.5" stroke="#e2705a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 16.5L12 21.5L21 16.5" stroke="#f7cec0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="al-wordmark">Math<mark>Help</mark></span>
+      </a>
+
+      <div class="settings-actions">
+        <a class="btn btn-secondary btn-sm" data-settings-back href="index.html">Quay lại</a>
+        <div class="nav-auth-slot" data-nav-auth-slot data-members-only hidden></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="settings-hero">
+    <div class="container">
+      <h1>Cài đặt</h1>
+    </div>
+  </section>
+
+  <!-- Main Settings Layout -->
+  <main id="settings-main" class="container settings-layout">
+    <!-- Left Settings Navigation -->
+    <aside class="card settings-menu" aria-label="Danh mục cài đặt">
+      <button type="button" class="settings-menu-btn active" data-sec-jump="sec-account">Tài khoản</button>
+      <button type="button" class="settings-menu-btn" data-sec-jump="sec-appearance">Giao diện</button>
+      <button type="button" class="settings-menu-btn" data-sec-jump="sec-motion">Chuyển động</button>
+      <button type="button" class="settings-menu-btn" data-sec-jump="sec-reading">Đọc bài</button>
+    </aside>
+
+    <!-- Right Settings Cards Stack -->
+    <div class="settings-panel-stack">
+      <section id="sec-account" class="card">
+        <div class="settings-card-head">
+          <h2>Tài khoản</h2>
+          <span id="account-status-badge" class="pill pill-amber">Chưa đăng nhập</span>
+        </div>
+        <div id="account-access" class="profile-actions">
+          <a class="btn btn-primary btn-sm" href="login.html">Đăng nhập</a>
+          <a class="btn btn-secondary btn-sm" href="register.html">Đăng ký</a>
+        </div>
+        <div id="settings-account-body" hidden>
+          <form id="profile-edit-form" class="profile-form">
+            <div class="profile-identity">
+              <span class="profile-photo" id="photo-preview" aria-hidden="true"></span>
+              <div class="profile-contact">
+                <strong id="profile-display"></strong>
+                <span id="profile-email"></span>
+              </div>
+              <div class="profile-actions">
+                <input id="prof-photo" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                <button type="button" class="btn btn-secondary btn-sm" id="choose-photo" aria-describedby="photo-hint">Đổi ảnh đại diện</button>
+                <button type="button" class="btn btn-danger-outline btn-sm" id="remove-photo" hidden>Gỡ ảnh</button>
+                <small id="photo-hint">JPG, PNG hoặc WebP · Tối đa 5 MB</small>
+              </div>
+            </div>
+            <div class="profile-grid">
+              <label class="field-group">Tên hiển thị
+                <input id="prof-name" class="input" autocomplete="name" minlength="2" required>
+              </label>
+              <label class="field-group">Vai trò
+                <select id="prof-role" class="select">
+                  <option value="student">Sinh viên tự học</option>
+                  <option value="instructor">Giảng viên (Xem trước)</option>
+                </select>
+              </label>
+            </div>
+            <label class="field-group">Mục tiêu học tập
+              <input id="prof-goal" class="input">
+            </label>
+            <div class="profile-actions">
+              <button type="submit" class="btn btn-primary btn-sm">Lưu thay đổi</button>
+              <span id="prof-feedback" role="status"></span>
+            </div>
+          </form>
+          <details class="password-panel">
+            <summary>Đổi mật khẩu</summary>
+            <form id="password-form" class="profile-form">
+              <input type="text" id="password-user" autocomplete="username" hidden>
+              <label class="field-group">Mật khẩu hiện tại
+                <input id="current-password" class="input" type="password" autocomplete="current-password" required>
+              </label>
+              <div class="profile-grid">
+                <label class="field-group">Mật khẩu mới
+                  <input id="new-password" class="input" type="password" autocomplete="new-password" placeholder="Ít nhất 6 ký tự" minlength="6" required>
+                </label>
+                <label class="field-group">Xác nhận mật khẩu mới
+                  <input id="confirm-password" class="input" type="password" autocomplete="new-password" required>
+                </label>
+              </div>
+              <div class="profile-actions">
+                <button type="submit" class="btn btn-primary btn-sm">Cập nhật mật khẩu</button>
+                <span id="password-feedback" role="status"></span>
+              </div>
+            </form>
+          </details>
+        </div>
+      </section>
+
+      <section id="sec-appearance" class="card">
+        <div class="settings-card-head">
+          <h2>Giao diện</h2>
+        </div>
+
+        <label style="display:block; font-size:0.86rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.55rem;">Chế độ hiển thị</label>
+        <div class="theme-cards-grid" role="group" aria-label="Chọn chế độ hiển thị">
+          <button type="button" class="theme-choice" data-set-theme="light">
+            <div class="theme-preview-box theme-preview-light">
+              <div style="height:8px; width:45%; border-radius:4px; background:#e2705a;"></div>
+              <div style="height:6px; width:80%; border-radius:4px; background:#cfc9bf;"></div>
+            </div>
+            <strong>Sáng</strong>
+          </button>
+
+          <button type="button" class="theme-choice" data-set-theme="dark">
+            <div class="theme-preview-box theme-preview-dark">
+              <div style="height:8px; width:45%; border-radius:4px; background:#e8694e;"></div>
+              <div style="height:6px; width:80%; border-radius:4px; background:#26282d;"></div>
+            </div>
+            <strong>Tối</strong>
+          </button>
+
+          <button type="button" class="theme-choice" data-set-theme="system">
+            <div class="theme-preview-box theme-preview-system">
+              <div style="height:8px; width:45%; border-radius:4px; background:#38bdf8;"></div>
+              <div style="height:6px; width:80%; border-radius:4px; background:#94a3b8;"></div>
+            </div>
+            <strong>Theo hệ thống</strong>
+          </button>
+        </div>
+
+        <label style="display:block; font-size:0.86rem; font-weight:700; color:var(--text-secondary); margin-bottom:0.55rem;">Màu nhấn</label>
+        <div class="accent-orbs-row" role="group" aria-label="Chọn màu nhấn">
+          <button type="button" class="accent-orb-btn" data-set-accent="coral"><span class="accent-dot" style="background:#e2705a;"></span>San hô</button>
+          <button type="button" class="accent-orb-btn" data-set-accent="blue"><span class="accent-dot" style="background:#2563eb;"></span>Xanh lam</button>
+          <button type="button" class="accent-orb-btn" data-set-accent="cyan"><span class="accent-dot" style="background:#0e7490;"></span>Xanh ngọc</button>
+          <button type="button" class="accent-orb-btn" data-set-accent="violet"><span class="accent-dot" style="background:#6d28d9;"></span>Tím</button>
+          <button type="button" class="accent-orb-btn" data-set-accent="emerald"><span class="accent-dot" style="background:#059669;"></span>Lục bảo</button>
+        </div>
+      </section>
+
+      <section id="sec-motion" class="card">
+        <div class="settings-card-head">
+          <h2>Chuyển động và mô hình 3D</h2>
+        </div>
+
+        <div class="toggle-list">
+          <div class="toggle-row">
+            <div>
+              <strong id="opt-animations-label">Hoạt ảnh giao diện</strong>
+            </div>
+            <label class="switch">
+              <input id="opt-animations" aria-labelledby="opt-animations-label" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong id="opt-motion3d-label">Tự động xoay mô hình 3D</strong>
+            </div>
+            <label class="switch">
+              <input id="opt-motion3d" aria-labelledby="opt-motion3d-label" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong id="opt-tilt-label">Nghiêng thẻ khi rê chuột</strong>
+            </div>
+            <label class="switch">
+              <input id="opt-tilt" aria-labelledby="opt-tilt-label" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong id="opt-particles-label">Họa tiết chuyển động ở nền</strong>
+            </div>
+            <label class="switch">
+              <input id="opt-particles" aria-labelledby="opt-particles-label" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-reading" class="card">
+        <div class="settings-card-head">
+          <h2>Đọc bài giảng</h2>
+        </div>
+
+        <div style="display:grid; gap:1rem; margin-bottom:1rem;">
+          <div class="toggle-row">
+            <div>
+              <strong>Cỡ chữ</strong>
+            </div>
+            <div class="segmented-group" role="group" aria-label="Chọn cỡ chữ">
+              <button type="button" class="seg-btn" data-set-font="sm">Nhỏ</button>
+              <button type="button" class="seg-btn" data-set-font="md">Chuẩn</button>
+              <button type="button" class="seg-btn" data-set-font="lg">Lớn</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong>Độ rộng bài học</strong>
+            </div>
+            <div class="segmented-group" role="group" aria-label="Chọn độ rộng đọc bài">
+              <button type="button" class="seg-btn" data-set-width="compact">Gọn</button>
+              <button type="button" class="seg-btn" data-set-width="standard">Chuẩn</button>
+              <button type="button" class="seg-btn" data-set-width="wide">Rộng</button>
+            </div>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <strong id="opt-slide-notes-label">Ghi chú đối chiếu tài liệu</strong>
+            </div>
+            <label class="switch">
+              <input id="opt-slide-notes" aria-labelledby="opt-slide-notes-label" type="checkbox">
+              <span class="switch-track"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="math-block" aria-label="Xem trước hiển thị công thức toán">
+          <div style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-bottom:0.35rem;">XEM TRƯỚC CÔNG THỨC TOÁN</div>
+          <div id="settings-math-preview"></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="js/math-render.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="js/tutor.js"></script>
+  <script src="js/ui-fx.js"></script>
+  <script src="js/data-lessons.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="../shared/interface.js"></script>
+</body>
+</html>

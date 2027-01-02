@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi" data-course="gthmb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chọn môn học · MathHelp</title>
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/landing.css">
+  <link rel="stylesheet" href="../shared/courses.css">
+  <link rel="stylesheet" href="../shared/interface.css">
+</head>
+<body class="mh-picker">
+  <a href="#start" class="skip-link">Chuyển đến chọn môn học</a>
+  <header class="site-header"><div class="container nav-bar">
+    <a class="brand" href="index.html" aria-label="MathHelp — Trang giới thiệu">
+        <span class="brand-tile" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3L21 8L12 13L3 8L12 3Z" fill="#f9f7f2" stroke="#2a2b2f" stroke-width="1.3"/>
+            <path d="M3 12.5L12 17.5L21 12.5" stroke="#e2705a" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M3 16.5L12 21.5L21 16.5" stroke="#f7cec0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span>
+          <span class="al-wordmark">Math<mark>Help</mark></span>
+        </span>
+      </a>
+    <div class="nav-actions"><div data-nav-auth-slot data-members-only></div></div>
+  </div></header>
+  <main id="start" class="container mh-choice" hidden>
+    <div class="mh-welcome"><p id="welcome-name"></p><h1>Chọn môn học</h1></div>
+    <nav class="mh-courses"  aria-label="Chọn môn học">
+        <a class="mh-subject" data-subject="dstt" data-total="13" id="mon-dstt" href="../dai-so-tuyen-tinh/app.html#/home"><span class="mh-art"><canvas class="mh-illustration" width="656" height="400" aria-hidden="true"></canvas></span><span class="mh-details"><span class="mh-meta"><span class="mh-code">Học phần 01</span><span aria-hidden="true" class="mh-course-dot">·</span><span class="mh-fraction">Hoàn thành 0/13</span></span><strong class="mh-course-name">Đại số tuyến tính</strong><span class="mh-open">Vào học <span aria-hidden="true">→</span></span></span></a>
+        <a class="mh-subject" data-subject="gthmb" data-total="13" id="mon-gthmb" href="../giai-tich-ham-mot-bien/app.html#/home"><span class="mh-art"><canvas class="mh-illustration" width="656" height="400" aria-hidden="true"></canvas></span><span class="mh-details"><span class="mh-meta"><span class="mh-code">Học phần 02</span><span aria-hidden="true" class="mh-course-dot">·</span><span class="mh-fraction">Hoàn thành 0/13</span></span><strong class="mh-course-name">Giải tích hàm một biến</strong><span class="mh-open">Vào học <span aria-hidden="true">→</span></span></span></a></nav>
+    <a class="mh-back" href="index.html">← Trang giới thiệu</a>
+  </main>
+  <script src="../shared/storage.js"></script>
+  <script src="js/tutor.js"></script>
+  <script src="js/ui-fx.js"></script>
+  <script src="../shared/courses.js"></script>
+  <script src="../shared/course-art.js"></script>
+  <script src="../shared/interface.js"></script>
+</body>
+</html>

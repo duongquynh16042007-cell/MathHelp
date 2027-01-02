@@ -1,0 +1,73 @@
+/* Shared course navigation and motion preferences */
+[hidden]{display:none!important}
+.mh-picker{min-height:100dvh;background:radial-gradient(ellipse at 65% 20%,var(--coral-50),transparent 60%),var(--page)}
+.mh-picker .nav-bar{justify-content:space-between}
+.mh-picker .mh-choice{max-width:840px;padding-block:clamp(32px,6vh,78px);text-align:center}
+.mh-welcome{margin:0 auto clamp(22px,4vh,42px)}
+.mh-welcome p{color:var(--ink-2);font-weight:600;margin-bottom:.4rem;overflow-wrap:anywhere}
+.mh-welcome h1{font-size:clamp(1.8rem,4.6vw,3.35rem);letter-spacing:-.045em;line-height:1.1;margin:0}
+.mh-picker .mh-courses{gap:clamp(16px,3cqw,26px);align-items:stretch}
+.mh-picker .mh-subject{display:flex;flex-direction:column;box-shadow:0 9px 26px -16px #1720344d}
+.mh-picker .mh-details{display:flex;flex-direction:column;flex:1;gap:.48rem}
+.mh-picker .mh-art{width:100%}
+.mh-picker .mh-course-name{margin:0 0 12px}
+.mh-picker .mh-open{margin-top:auto;color:var(--tint);display:flex;gap:.5em;align-items:center;font-weight:700}
+.mh-picker .mh-back{display:inline-block;margin-top:26px;font-weight:600;color:var(--ink-2);padding:.55rem}
+.mh-course-id{display:inline-flex;align-items:center;color:var(--primary);font-weight:650;font-size:.9rem;min-height:32px;margin-bottom:8px}
+.nav-links a[aria-current=location]{color:var(--primary);background:var(--coral-50)}
+.mh-motion{flex-shrink:0;min-height:36px;min-width:36px}
+.mh-motion:disabled{opacity:.7}
+.mh-motion svg{display:block}
+.mh-subject:focus-visible,.mh-course-id:focus-visible,.mh-back:focus-visible{outline:3px solid var(--primary);outline-offset:4px}
+.mh-subject,.mh-subject *{min-width:0}
+.mh-course-dot{display:inline}
+.mh-picker .mh-meta{font-size:.9rem}
+.mh-picker .mh-choice[hidden]{display:none}
+.mh-picker .mh-subject:hover .mh-open{text-decoration:underline;text-underline-offset:4px}
+.mh-picker .mh-subject:active{translate:0 0}
+@media(max-width:625px){
+ .mh-picker .mh-choice{max-width:440px;padding-block:24px}
+ .mh-picker .mh-courses{grid-template-columns:minmax(0,1fr)}
+ .mh-picker .mh-subject{display:grid;grid-template-columns:37% 1fr;min-height:153px}
+ .mh-picker .mh-art{aspect-ratio:auto;height:100%;position:relative}
+ .mh-picker .mh-art canvas{position:absolute;inset:0}
+ .mh-picker .mh-details{padding:15px 12px;gap:.4rem}
+ .mh-picker .mh-course-name{font-size:1.1rem;margin:0 0 4px}
+ .mh-picker .mh-meta{font-size:.8rem}
+ .mh-picker .mh-open{font-size:.88rem}
+ .mh-picker .mh-back{margin-top:17px}
+ .mh-picker .nav-actions{margin-left:auto}
+}
+@media(max-width:485px){
+ .mh-picker .mh-meta{align-items:flex-start;flex-direction:column;gap:1px}
+ .mh-picker .mh-course-dot{display:none}
+ .settings-actions{gap:.35rem}
+ .settings-actions [data-settings-back]{padding-inline:.48rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.reduce-motion) .mh-picker .mh-subject,
+ html:not(.reduce-motion) .auth-card,
+ html:not(.reduce-motion) .mh-course-id{animation:mhCourseIn .28s ease-out backwards}
+ html:not(.reduce-motion) .mh-picker .mh-subject:nth-child(2){animation-delay:65ms}
+}
+@keyframes mhCourseIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.reduce-motion .reveal{opacity:1!important;transform:none!important}
+
+/* Controls remain legible before entry motion settles. */
+.mh-picker .mh-subject .mh-art {flex-shrink:0}
+@media (prefers-reduced-motion:no-preference) {
+  html:not(.reduce-motion) .mh-tabs-in > * { animation-name:mhTabsFast;animation-duration:.21s;animation-delay:0s }
+  html:not(.reduce-motion) .mh-tabs-in > :nth-child(2) {animation-delay:.025s}
+  html:not(.reduce-motion) .mh-tabs-in > :nth-child(n+3) {animation-delay:.05s}
+  @keyframes mhTabsFast {from{opacity:.78;translate:0 4px}to{opacity:1;translate:none}}
+}
+@media(max-width:370px){
+ .signed-in .nav-bar,.signed-in .nav-actions,.signed-in .al-topbar-right {gap:3px}
+ .signed-in .al-topbar-right .mh-motion,.signed-in .nav-actions .mh-motion{min-width:32px;width:32px;height:36px}
+ .signed-in .nav-bar .nav-toggle{padding:5px 7px}
+ .auth-topbar .btn{padding-inline:7px}
+}

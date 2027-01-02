@@ -1,0 +1,13 @@
+{
+  "name": "mathhelp-frontend-v3",
+  "version": "3.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "playwright test",
+    "test:unit": "node --test tests/storage.test.cjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}
