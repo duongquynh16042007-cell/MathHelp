@@ -1,0 +1,71 @@
+.roadmap-title { font-size: clamp(1.55rem, 4vw, 2rem); margin: 0 0 1rem; }
+.roadmap-chapter { grid-column: 1/-1; margin: .6rem 0 .15rem; font-size: 1.1rem; }
+.roadmap-chapter:first-child { margin-top: 0; }
+#lesson-lab, #calc-lab { min-width: 0; width: 100%; container-type: inline-size; }
+#calc-lab { margin-bottom: 1rem; }
+.math-lab {
+  --plot: #f5f9ff;
+  --edge: #d7e1ef;
+  --blue: #1b4dab;
+  --bad: #a61343;
+  --good: #006651;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  background: var(--plot);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-size: .89rem;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme="dark"] .math-lab {
+  --plot: #111a2a;
+  --edge: #354660;
+  --blue: #a6c9ff;
+  --bad: #ff99b7;
+  --good: #67ebcc;
+}
+.math-lab header { display:flex; align-items:center; justify-content:space-between; gap:.6rem; padding: 14px 16px 2px; }
+.math-lab header strong { font-size: 1rem; line-height: 1.35; }
+.math-lab header span { padding: 2px 8px; border: 1px solid var(--edge); border-radius: 6px; font-size: .74rem; font-weight: 750; color: var(--blue); }
+.math-lab .lab-fact { margin: .35rem 1rem .55rem; color: var(--blue); font-weight: 650; line-height: 1.55; }
+.math-lab canvas { display:block; width:100%; height: clamp(246px, 59cqw, 370px); }
+.math-lab:has([data-act=left]) canvas { cursor: grab; touch-action:none; }
+.math-lab canvas:active { cursor:grabbing; }
+.lab-tools,.lab-actions { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.lab-tools { justify-content:center; padding: 10px; }
+.math-lab button { min-width: 38px; min-height: 38px; padding: 6px 10px; font: inherit; font-size: .84rem; font-weight: 650; border:1px solid var(--edge); border-radius: 9px; background:var(--paper-raised); color:var(--ink); cursor:pointer; }
+.math-lab button:hover, .math-lab button[aria-pressed=true] { color: var(--blue); border-color: currentColor; }
+.math-lab button[data-act=play] { background:var(--grad-primary); color:#fff; border-color:transparent; }
+.math-lab button[data-act=ghost] { margin-left:auto; color: var(--bad); }
+.math-lab button[aria-expanded=true] { border-color: currentColor; background: color-mix(in srgb,var(--bad) 9%,var(--paper-raised)); }
+.lab-controls { border-top:1px solid var(--edge); background:var(--paper-raised); border-radius:0 0 15px 15px; padding: 10px 14px 14px; }
+.lab-slider { display:flex; align-items:center; gap:.3rem .8rem; flex-wrap:wrap; font-weight:650; line-height:1.4; }
+.lab-slider input { flex:1 1 96px; min-width:0; width:100%; accent-color:var(--good); height:32px; margin:0; cursor:pointer; }
+.lab-slider output { display:inline-block; min-width:3.6ch; margin-left:.25rem; color:var(--good); }
+.lab-actions { margin-top:.45rem; }
+#lab-compare { margin-top:12px; display:grid; gap:7px; }
+#lab-compare p { padding:9px 11px; color:var(--ink); border-radius:7px; margin:0; font-size:.86rem; line-height:1.5; border-left:3px solid var(--good); background:color-mix(in srgb,var(--good) 7%,var(--paper-raised)); }
+#lab-compare b { display:block; color:var(--good); }
+#lab-compare p:first-child { border-left:3px dashed var(--bad); background:color-mix(in srgb,var(--bad) 7%,var(--paper-raised)); }
+#lab-compare p:first-child b, #lab-compare output { color:var(--bad); }
+#lab-compare input { accent-color:var(--bad); }
+#lab-compare[hidden], #calc-lab[hidden], .tool-canvas-box[hidden] { display:none; }
+@container (max-width: 415px) {
+  .lab-actions button { flex:1 1 auto; }
+  .lab-actions button[data-act=ghost] { flex-basis:100%; }
+  .lab-controls { padding: 8px 10px 10px; }
+  .lab-tools { gap:4px; padding:8px 5px; }
+  .math-lab button { padding:6px 8px; }
+  .math-lab header { padding:10px 11px 0; }
+  .math-lab .lab-fact { margin: .4rem 11px; }
+  .lab-slider input { flex-basis:100%; }
+}
+
+.calc-nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:1rem}
+.calc-nav h1{font-size:1.45rem;margin:0}
+.tool-grid h2{margin-bottom:1rem;font-size:1.17rem}
+.calc-input .form-field{font-weight:650;display:grid;gap:.6rem}
+.calc-input select{max-width:100%;min-width:0;width:100%}
+#calc-result{margin:1rem 0;overflow-wrap:anywhere}
+#calc-extra{margin-top:1rem}
+@media (max-width: 600px){.calc-nav nav{width:100%}.calc-nav h1{font-size:1.18rem}}
